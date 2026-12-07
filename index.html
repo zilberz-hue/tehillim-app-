@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:baseline;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:16px}.brand img{width:clamp(84px,14vw,120px);height:auto;flex:none}.tag{margin:6px 0 0;color:var(--green);font-weight:600;font-size:15px}
 h1{font:800 clamp(36px,6vw,52px)/1.05 "Frank Ruhl Libre",serif;margin:0;color:var(--covT)}
-.date{font-size:17px;opacity:.9}
+.date{font-size:17px;opacity:.95;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:end}.date .dh{font:700 20px 'Frank Ruhl Libre',serif;color:var(--covInk,var(--ink))}.date .dg{font-size:15px;opacity:.85}.date .dt{font:700 15px Heebo,sans-serif;color:var(--green)}.date .dl{font-size:14px}.date .dl a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor}@media(max-width:600px){.date{align-items:flex-start;text-align:start}}
 .hs{display:flex;gap:8px;margin-top:18px}.hs input{flex:1;min-height:50px;font-size:17px;border:1px solid var(--cardL);background:var(--card);color:var(--ink);border-radius:12px;padding:0 16px}.hs button{background:var(--green);color:#fff;border:0;font-weight:600;min-width:80px}
 .today{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
 .card{display:block;text-align:start;background:var(--card);border:1px solid var(--cardL);color:var(--covInk);padding:16px 18px;border-radius:14px;min-height:0}
@@ -187,6 +187,17 @@ let fs=st.get('fs',28), noTaam=st.get('nt',false), marks=st.get('marks',[]);
 const applyFs=()=>document.documentElement.style.setProperty('--fs',fs+'px');applyFs();
 const strip=s=>s.replace(/ ?׀/g,'').replace(/[֑-ֽ֯]/g,'');
 const norm=s=>s.replace(/[֑-ׇ]/g,'').replace(/־/g,' ').replace(/[׃]/g,'');
+const TZC={"Asia/Jerusalem": "IL", "Asia/Tel_Aviv": "IL", "Asia/Hebron": "IL", "Asia/Gaza": "IL", "America/New_York": "US", "America/Chicago": "US", "America/Denver": "US", "America/Los_Angeles": "US", "America/Phoenix": "US", "America/Miami": "US", "America/Toronto": "CA", "America/Montreal": "CA", "America/Mexico_City": "MX", "America/Panama": "PA", "America/Sao_Paulo": "BR", "America/Argentina/Buenos_Aires": "AR", "America/Bogota": "CO", "America/Lima": "PE", "Europe/London": "GB", "Europe/Paris": "FR", "Europe/Berlin": "DE", "Europe/Rome": "IT", "Europe/Madrid": "ES", "Europe/Amsterdam": "NL", "Europe/Brussels": "BE", "Europe/Antwerp": "BE", "Europe/Zurich": "CH", "Europe/Vienna": "AT", "Europe/Prague": "CZ", "Europe/Budapest": "HU", "Europe/Warsaw": "PL", "Europe/Athens": "GR", "Europe/Bucharest": "RO", "Europe/Kiev": "UA", "Europe/Kyiv": "UA", "Europe/Moscow": "RU", "Europe/Istanbul": "TR", "Europe/Lisbon": "PT", "Europe/Dublin": "IE", "Asia/Dubai": "AE", "Asia/Tbilisi": "GE", "Asia/Bangkok": "TH", "Asia/Kolkata": "IN", "Asia/Kathmandu": "NP", "Asia/Singapore": "SG", "Asia/Hong_Kong": "HK", "Asia/Shanghai": "CN", "Asia/Tokyo": "JP", "Asia/Ho_Chi_Minh": "VN", "Asia/Manila": "PH", "Australia/Sydney": "AU", "Australia/Melbourne": "AU", "Africa/Johannesburg": "ZA", "Africa/Cairo": "EG", "Africa/Casablanca": "MA"};
+function countryName(){let c=TZC[LOC.tz]||'';if(st.get('geo',null))c=LOC.il?'IL':c;if(!c)return LOC.il?'ישראל':'';try{return new Intl.DisplayNames(['he'],{type:'region'}).of(c)}catch(e){return c=='IL'?'ישראל':c}}
+function fullDate(){const el=$('#hd');if(!el)return;const d=new Date();let after=false;
+ try{const ss=sunAt(d,LOC.lat,LOC.lon,-0.833,0);after=!!ss&&d>ss}catch(e){}
+ const hd=after?new Date(d.getTime()+864e5):d;const wdn=DAYS[d.getDay()];
+ const g=d.toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric'});
+ const wd2=after?DAYS[(d.getDay()+1)%7]:wdn;
+ el.innerHTML=`<span class="dh">${after?'ליל '+(wd2=='שבת'?'שבת':'יום '+wd2):'יום '+wdn}, ${esc(hdate(hd))}</span><span class="dg">${esc(g)}${after?' · אחרי השקיעה':''}</span><span class="dl"><a href="#zmanim">📍 ${esc(LOC.city)}${countryName()?', '+esc(countryName()):''}</a> · ${LOC.il?'מנהג ארץ ישראל':'מנהג חוץ לארץ'} · <span class="dt" id="hclock"></span></span>`;
+ const tick=()=>{const c=$('#hclock');if(c)c.textContent=new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};tick();
+ clearInterval(window.__fdT);window.__fdT=setInterval(()=>{tick();const ss=sunAt(new Date(),LOC.lat,LOC.lon,-0.833,0);if(ss&&!after&&new Date()>ss)fullDate()},30000)}
+
 function renderToday(){
  const last=st.get('last',null);
  let h=`<button class="card" data-go="d${dm}"><small>תהילים · יום ${hebG(dm)} בחודש${lastDay?' (וגם יום ל׳)':''}</small><b>${rlabel(MONTH[dm-1])}${lastDay?' + '+rlabel(MONTH[29]):''}</b></button>
@@ -194,7 +205,7 @@ function renderToday(){
  if(PD){const c=curPar();h+=`<button class="card" data-go="parasha"><small>פרשת השבוע · ${esc(LOC.city)}</small><b>${c[1].map(i=>PD.p[i].he).join('–')}</b></button>`}
  h+=`<button class="card" data-go="daf"><small>הדף היומי בגמרא</small><b>${dafName(DT[0],DT[1])}</b></button>`;
  if(last)h+=`<button class="card" data-go="p${last}"><small>המשך קריאה</small><b>פרק ${heb(last)}</b></button>`;
- $('#today').innerHTML=h;$('#hd').textContent=hdate(now);
+ $('#today').innerHTML=h;fullDate();
 }
 function verses(c,f,t,mark119){
  const vs=P[c-1];f=f||1;t=t||vs.length;let h='';
@@ -303,7 +314,7 @@ function parView(idxs,date){
 function parRoute(v){view2('parasha');const go=()=>{let m=v.match(/^parasha-(\d+)$/);if(m){const i=Math.min(53,+m[1]);const s=SCH().find(x=>x[0]>=ymd(now)&&x[1].includes(i));return parView(s?s[1]:[i],s?s[0]:null)}const c=curPar();parView(c[1],c[0])};
  if(PD)return go();M.innerHTML='<p class="sub">טוען…</p>';fetch('parasha.json').then(r=>r.json()).then(d=>{PD=d;go();renderToday()}).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הפרשות.</div>'})}
 function view2(k){for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',String(b.dataset.v==k))}
-function view(v){viewIn(v);toMain();const a=document.querySelector('#tabs button[aria-current="true"]');if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'})}
+function view(v){viewIn(v);toMain();const a=document.querySelector('#tabs button[aria-current="true"]'),tb=document.getElementById('tabs');if(a&&tb&&tb.scrollWidth>tb.clientWidth){const r=a.getBoundingClientRect(),q=tb.getBoundingClientRect();tb.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2)}}
 function viewIn(v){
  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',String(v.startsWith(b.dataset.v)||(v[0]=='p'&&b.dataset.v=='all')||(v[0]=='d'&&b.dataset.v=='month')||(v[0]=='w'&&/^w\d/.test(v)&&b.dataset.v=='week')||(v[0]=='b'&&/^b\d/.test(v)&&b.dataset.v=='books')));
  let m;
