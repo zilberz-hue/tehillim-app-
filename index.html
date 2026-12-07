@@ -159,6 +159,31 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
 .bigbtn{background:var(--green);color:#fff;border:0;border-radius:14px;padding:14px 26px;font:700 20px Heebo,sans-serif;cursor:pointer}
 .ins ol{margin:6px 0;padding-inline-start:22px;line-height:1.9}
 @media(max-width:600px){.hinst{min-height:34px;padding:0 10px;font-size:13px}}
+@media(max-width:600px){
+ .today,.hinst,.date .dg,.date .dl,.tbprog{display:none!important}
+ .cover{padding:10px 14px 8px!important}.top{flex-direction:row!important;align-items:center!important;gap:10px!important}
+ .brand{gap:8px}.brand img{width:38px!important}.brand h1{font-size:24px!important;margin:0}
+ .topr{width:auto!important;flex:1;justify-content:flex-end!important;gap:8px!important;min-width:0}
+ .date{font-size:12.5px;line-height:1.3;text-align:end!important}.date .dh{font-size:12.5px;font-weight:600}
+ .hsrch{display:grid!important}
+ .topbar{display:none}.sopen .topbar{display:block}.topbar .hs input{font-size:16px}
+ #sBot{display:none!important}
+ .zc{padding:3px!important}.zc>button:not(.zt),.zc #zv{display:none}.zc.open>button:not(.zt){display:inline-grid}.zc .zt{display:grid}
+ .prog{grid-template-columns:1fr 1fr!important;gap:8px!important}.prog>*{padding:10px 12px!important}.prog b{font-size:22px!important}
+ .tabs button{padding:10px 12px!important}
+ .sid .sp{line-height:1.75;margin-bottom:.4em}.hcard{min-height:0}
+ .tabs .grp,.tabs .sep{display:none}
+ .sc{bottom:10px;right:10px;gap:6px}.sc button{width:40px;height:40px;opacity:.88}.sc button svg{width:20px;height:20px}
+ .zc{bottom:10px;left:10px;padding:2px;opacity:.92}.zc #zv{display:none}.zc button{min-width:36px;min-height:36px;font-size:15px;padding:0 6px}
+ main{padding-bottom:84px!important}
+ .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-inline:-4px;padding-inline:4px}.tools::-webkit-scrollbar{display:none}.tools>*{flex:none}
+ h2{font-size:26px}
+ .hcard small{font-size:12px}
+ .top{gap:4px}.topr{width:100%;justify-content:space-between}
+}
+.hsrch{display:none;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;border:1px solid var(--cardL);background:var(--card);color:var(--green);cursor:pointer}
+.sopen .hsrch{background:var(--green);color:#fff}
+.zt{display:none;place-items:center;min-width:38px;min-height:38px;border:0;background:transparent;color:#fff;font:800 15px Heebo,sans-serif;cursor:pointer}
 .onhome .today{display:none}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
 .hcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:var(--card);border:1px solid var(--cardL);border-radius:16px;padding:16px 18px;cursor:pointer;color:var(--ink);position:relative;min-height:118px}
@@ -171,10 +196,10 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
 </head>
 <body>
 <header class="cover"><div class="in">
-  <div class="top"><a class="brand" href="#home" title="לעמוד הבית" aria-label="האור היומי, לעמוד הבית"><img src="logo.png" alt="" width="251" height="149"><div><h1>האור היומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></a><div class="topr"><div class="date" id="hd"></div><a class="hinst" href="#install">📲 התקנה</a><a class="hprog" href="#marks">✓ ההתקדמות שלי</a></div></div>
+  <div class="top"><a class="brand" href="#home" title="לעמוד הבית" aria-label="האור היומי, לעמוד הבית"><img src="logo.png" alt="" width="251" height="149"><div><h1>האור היומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></a><div class="topr"><div class="date" id="hd"></div><button class="hsrch" id="hsrch" aria-label="חיפוש" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><a class="hinst" href="#install">📲 התקנה</a><a class="hprog" href="#marks">✓ ההתקדמות שלי</a></div></div>
   <div class="today" id="today"><div class="card"><small>טוען את הפרקים…</small></div></div>
 </div></header>
-<div class="topbar" id="topbar"><div class="tbin"><form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק (כג או 23) או מילים מתוך הפסוקים" aria-label="חיפוש בתהילים"><button>חפש</button></form><a class="tbprog" href="#marks" aria-label="ההתקדמות שלי" title="ההתקדמות שלי">✓<span class="tx">&nbsp;ההתקדמות שלי</span></a></div></div>
+<div class="topbar" id="topbar"><div class="tbin"><form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק או מילים" aria-label="חיפוש בתהילים"><button>חפש</button></form><a class="tbprog" href="#marks" aria-label="ההתקדמות שלי" title="ההתקדמות שלי">✓<span class="tx">&nbsp;ההתקדמות שלי</span></a></div></div>
 <div class="lay">
 <nav class="tabs" id="tabs" aria-label="ניווט">
   <form class="navs" id="hs2" role="search"><input id="hq2" type="search" placeholder="חיפוש פרק או מילים" aria-label="חיפוש"><button aria-label="חפש">חפש</button></form>
@@ -677,7 +702,7 @@ fetch('psalms.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{P=d;ro
 document.body.insertAdjacentHTML('beforeend','<p class="note" style="max-width:760px;margin:0 auto;padding:0 16px 30px">נוסח: כתב יד לנינגרד (WLC) דרך Open Scriptures, עם הקרי במקום הכתיב. הגמרא ורש״י על הדף היומי, וכן הפירושים (מצודת דוד, מצודת ציון, רש״י, מלבי״ם) מתוך מאגר jbs-text של הטכניון. התאריך העברי מחושב לפי התאריך הלועזי של המכשיר.</p>');
 }
 </script>
-<div class="zc" role="group" aria-label="גודל הטקסט"><button id="zm" aria-label="הקטן טקסט">א−</button><span id="zv">110%</span><button id="zp" aria-label="הגדל טקסט">א+</button></div>
+<div class="zc" id="zc" role="group" aria-label="גודל הטקסט"><button class="zt" id="zt" aria-label="גודל טקסט" aria-expanded="false">אA</button><button id="zm" aria-label="הקטן טקסט">א−</button><span id="zv">110%</span><button id="zp" aria-label="הגדל טקסט">א+</button></div>
 <script>(function(){const Z=[.9,1,1.1,1.2,1.35,1.5,1.7,1.9];let z;try{z=JSON.parse(localStorage.getItem('teh_z'))}catch(e){}if(!Z.includes(z))z=1.1;
 const ap=()=>{document.documentElement.style.setProperty('--z',z);document.getElementById('zv').textContent=Math.round(z*100)+'%';try{localStorage.setItem('teh_z',JSON.stringify(z))}catch(e){}};
 document.getElementById('zm').onclick=()=>{z=Z[Math.max(0,Z.indexOf(z)-1)];ap()};document.getElementById('zp').onclick=()=>{z=Z[Math.min(Z.length-1,Z.indexOf(z)+1)];ap()};ap()})();
@@ -688,5 +713,9 @@ document.getElementById('zm').onclick=()=>{z=Z[Math.max(0,Z.indexOf(z)-1)];ap()}
 const up=()=>{const max=document.documentElement.scrollHeight-innerHeight,y=scrollY;t.classList.toggle('off',y<200);b.classList.toggle('off',max-y<200);rp.style.width=(max>0?Math.min(100,y/max*100):0)+'%'};
 t.onclick=()=>scrollTo({top:0,behavior:'smooth'});b.onclick=()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});
 addEventListener('scroll',up,{passive:true});addEventListener('resize',up);new ResizeObserver(up).observe(document.body);up()})();</script>
+<script>(function(){const b=document.getElementById('hsrch'),z=document.getElementById('zc'),zt=document.getElementById('zt');
+b.onclick=()=>{const o=document.body.classList.toggle('sopen');b.setAttribute('aria-expanded',o);if(o){scrollTo({top:0});setTimeout(()=>document.getElementById('hq').focus(),50)}};
+document.getElementById('hs').addEventListener('submit',()=>{if(matchMedia('(max-width:600px)').matches){document.body.classList.remove('sopen');b.setAttribute('aria-expanded',false)}});
+zt.onclick=()=>{const o=z.classList.toggle('open');zt.setAttribute('aria-expanded',o)}})();</script>
 </body>
 </html>
