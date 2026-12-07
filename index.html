@@ -95,7 +95,6 @@ a{color:var(--wine2)}:root[data-theme=dark] a{color:var(--gold)}
 @media(prefers-reduced-motion:no-preference){main{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 @media(max-width:600px){.top{flex-direction:column;gap:4px}.txt{text-align:start}}
 body{padding-bottom:72px}
-header.cover,.tabs,main,footer{zoom:var(--z,1.1)}
 .zc{position:fixed;bottom:14px;left:14px;z-index:50;display:flex;align-items:center;gap:2px;background:var(--green);border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .zc button{background:transparent;color:light-dark(#fff,#16130e);border:0;font:700 20px Heebo,sans-serif;min-width:48px;min-height:44px;border-radius:999px;cursor:pointer}.zc button:active{background:rgba(255,255,255,.2)}.zc span{color:light-dark(#fff,#16130e);font:600 13px Heebo,sans-serif;padding:0 2px}
 @media(min-width:900px){
@@ -110,12 +109,17 @@ header.cover,.tabs,main,footer{zoom:var(--z,1.1)}
 }
 .chkrow{display:flex;justify-content:flex-end;margin:6px 0 18px}.chkrow .dn,.chkrow .dnall{min-height:44px;padding:0 18px;font-weight:600}
 .grid button.rd{position:relative;background:var(--soft);color:var(--green);border-color:var(--green)}.grid button.rd::after{content:"✓";position:absolute;top:2px;inset-inline-end:5px;font-size:11px;color:var(--green)}
+header.cover,.tabs,main,footer,.topbar{zoom:var(--z,1.1)}
+.topbar{position:sticky;top:0;z-index:8;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,12px);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.tbin{display:flex;gap:8px;align-items:center;max-width:1100px;margin:0 auto}.topbar .hs{margin:0;flex:1}.tbprog{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--green);color:var(--green);font-weight:700;text-decoration:none;white-space:nowrap}@media(max-width:600px){.tbprog{padding:0 14px;font-size:20px}.tbprog .tx{display:none}.topbar .hs button{min-width:56px}}.topbar .hs input{min-height:44px}
+.tabs{top:var(--tbh,62px)!important}
+@media(min-width:900px){.lay .tabs{top:calc(var(--tbh,62px) + 12px)!important;max-height:calc(100vh - var(--tbh,62px) - 24px)}}
 </style>
 </head>
 <body>
+<div class="topbar" id="topbar"><div class="tbin"><form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק (כג או 23) או מילים מתוך הפסוקים" aria-label="חיפוש בתהילים"><button>חפש</button></form><a class="tbprog" href="#marks" aria-label="ההתקדמות שלי" title="ההתקדמות שלי">✓<span class="tx">&nbsp;ההתקדמות שלי</span></a></div></div>
 <header class="cover"><div class="in">
   <div class="top"><div class="brand"><img src="logo.png" alt="" width="251" height="149"><div><h1>ספר תהילים</h1><p class="tag">תהילים · דף יומי · פרשת השבוע</p></div></div><div class="date" id="hd"></div></div>
-  <form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק (כג או 23) או מילים מתוך הפסוקים" aria-label="חיפוש בתהילים"><button>חפש</button></form>
   <div class="today" id="today"><div class="card"><small>טוען את הפרקים…</small></div></div>
 </div></header>
 <div class="lay">
@@ -200,6 +204,7 @@ function reader(title,sub,list,pager,pray){
  h+=list.map(s=>`<section class="chap">${list.length>1||s.f?`<h3>פרק ${heb(s.c)}${s.f?` <small style="font-size:.6em;color:var(--mute)">פסוקים ${heb(s.f)}–${heb(s.t)}</small>`:''}</h3>`:''}<div class="txt${cm?' cmon':''}">${verses(s.c,s.f,s.t)}</div>${one?'':`<div class="chkrow">${doneBtn('ps',s.c,'קראתי את פרק '+heb(s.c))}</div>`}</section>`).join('');
  if(!one){const cs=[...new Set(list.map(s=>s.c))];h+=`<div class="chkrow"><button class="dnall pill" type="button" data-cs="${cs.join(',')}">✓ סמן שקראתי את כל ${cs.length} הפרקים</button></div>`}
  if(pray)h+=prayer('post');
+ if(one)h+=`<div class="chkrow">${doneBtn('ps',c,'קראתי את פרק '+heb(c))}</div>`;
  if(pager)h+=`<div class="pager">${pager}</div>`;
  if(cm&&!C[cm]){M.innerHTML=h;loadCm(cm,()=>reader(title,sub,list,pager,pray));return}
  M.innerHTML=h;bindTools(()=>reader(title,sub,list,pager,pray));
@@ -220,7 +225,7 @@ function dafView(t,n){
  let h=`<h2>דף יומי · ${dafName(t,n)}</h2><p class="sub">${isToday?'הדף של היום, '+esc(hdate(now)):'מסכת '+SH[t][0]+', דף '+hebG(n)} · <a href="${sef}" target="_blank" rel="noopener">לדף בספריא, עם ניקוד ותרגום</a></p>`;
  h+=ins?`<div class="ins"><h4>תובנות מהדף</h4><p style="margin:0;font-size:17px">${esc(ins.s)}</p>${ins.w?`<p class="gl"><b>מילון קצר:</b> ${ins.w.map(([k,v])=>`<span><i>${esc(k)}</i> = ${esc(v)}</span>`).join(' · ')}</p>`:''}${ins.a.map((x,j)=>`<article class="it"><h5>${j+1}. ${esc(x.t)}</h5><p><b class="lb">מה קורה בגמרא</b> ${esc(x.b)}</p>${x.d?`<details class="dd"><summary>עיון מעמיק: המקורות והסוגיה</summary><p>${esc(x.d)}</p></details>`:''}${x.n?`<p class="nw"><b class="lb">ובעולם שלנו</b> ${esc(x.n)}</p>`:''}${x.h?`<p class="hl"><b>הלכה למעשה:</b> ${esc(x.h)}</p>`:''}${x.q?`<p class="qq"><b class="lb">שאלה למחשבה</b>${esc(x.q)}</p>`:''}</article>`).join('')}</div>`:`<div class="ins"><h4>תובנות מהדף</h4><p style="margin:0">עדיין לא נכתבו תובנות לדף הזה. כרגע יש תובנות לדפים ערכין יט עד כה.</p></div>`;
  h+=`<div class="tools"><button id="fm" aria-label="הקטנת גופן">א−</button><button id="fp" aria-label="הגדלת גופן">א+</button><button id="rb" aria-pressed="${showRashi}" class="${showRashi?'pill':''}">${showRashi?'הסתר רש״י':'הצג רש״י'}</button>${doneBtn('daf',`${id}-${n}`,'למדתי את הדף')}<span class="sp"></span>${isToday?'':`<button data-go="daf">לדף של היום</button>`}</div><div id="dt"><p class="sub">טוען את הגמרא…</p></div>`;
- h+=`<div class="pager"><button data-go="daf-${pv[0]}-${pv[1]}">→ ${dafName(pv[0],pv[1])}</button><button data-go="daf-${nx[0]}-${nx[1]}">${dafName(nx[0],nx[1])} ←</button></div>`;
+ h+=`<div class="chkrow">${doneBtn('daf',`${id}-${n}`,'למדתי את הדף')}</div><div class="pager"><button data-go="daf-${pv[0]}-${pv[1]}">→ ${dafName(pv[0],pv[1])}</button><button data-go="daf-${nx[0]}-${nx[1]}">${dafName(nx[0],nx[1])} ←</button></div>`;
  M.innerHTML=h;
  $('#fm').onclick=()=>{fs=Math.max(16,fs-2);st.set('fs',fs);applyFs()};$('#fp').onclick=()=>{fs=Math.min(48,fs+2);st.set('fs',fs);applyFs()};
  $('#rb').onclick=()=>{showRashi=!showRashi;st.set('rashi',showRashi);dafView(t,n)};
@@ -271,7 +276,7 @@ function parView(idxs,date){
  ps.forEach(p=>{const ins=(window.PINS||{})[p.en];if(ins)h+=insHtml(ins,(ins.tag||'תובנות מהפרשה')+(ps.length>1?' · '+p.he:''))});
  if(!ps.some(p=>(window.PINS||{})[p.en]))h+=`<div class="ins"><h4>תורה ורפואה סינית</h4><p style="margin:0">עדיין לא נכתבו תובנות לפרשה הזו. כרגע יש תובנות לפרשות מקץ וויקרא.</p></div>`;
  h+=`<div class="tools"><button id="fm" aria-label="הקטנת גופן">א−</button><button id="fp" aria-label="הגדלת גופן">א+</button><button id="tt" aria-pressed="${!noTaam}">${noTaam?'הצג טעמים':'הסתר טעמים'}</button>${doneBtn('par',ps.map(p=>p.en).join('-'),'למדתי את הפרשה')}<span class="sp"></span>${isCur?'':'<button data-go="parasha">לפרשת השבוע</button>'}</div><div id="pt"><p class="sub">טוען את הפרשה…</p></div>`;
- h+=`<div class="pager"><button data-go="parasha-${pv}">→ ${PD.p[pv].he}</button><button data-go="parasha-${nx}">${PD.p[nx].he} ←</button></div>`;
+ h+=`<div class="chkrow">${doneBtn('par',ps.map(p=>p.en).join('-'),'למדתי את הפרשה')}</div><div class="pager"><button data-go="parasha-${pv}">→ ${PD.p[pv].he}</button><button data-go="parasha-${nx}">${PD.p[nx].he} ←</button></div>`;
  h+=`<h3 style="font:800 22px 'Frank Ruhl Libre',serif;margin:34px 0 10px">כל הפרשות</h3>${['Gen','Exod','Lev','Num','Deut'].map(b=>`<p class="sub" style="margin:14px 0 6px">${BK[b]}</p><div class="list" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${PD.p.map((p,i)=>p.b==b?`<button data-go="parasha-${i}" ${idxs.includes(i)?'class="pill"':''} style="justify-content:center">${p.he}</button>`:'').join('')}</div>`).join('')}`;
  M.innerHTML=h;bindLoc();
  $('#fm').onclick=()=>{fs=Math.max(16,fs-2);st.set('fs',fs);applyFs()};$('#fp').onclick=()=>{fs=Math.min(48,fs+2);st.set('fs',fs);applyFs()};
@@ -313,7 +318,7 @@ function viewIn(v){
  else if(v=='find'){findView()}
  else{M.innerHTML=`<h2>כל הפרקים</h2><p class="sub">מאה וחמישים פרקים. בחרו פרק לקריאה. פרקים שסימנתם שקראתם מסומנים ב־✓ (${Object.keys(DONE.ps).length} מתוך 150).</p><div class="grid">${P.map((_,i)=>`<button data-go="p${i+1}" class="${marks.includes(i+1)?'mk':''}${DONE.ps[i+1]?' rd':''}" ${DONE.ps[i+1]?'aria-label="'+heb(i+1)+', נקרא"':''}>${heb(i+1)}</button>`).join('')}</div>`}
 }
-let firstView=1;function toMain(){if(firstView){firstView=0;window.scrollTo(0,0);return}const t=matchMedia('(min-width:900px)').matches?null:document.querySelector('.tabs'),y=M.getBoundingClientRect().top+window.scrollY-(t?t.getBoundingClientRect().height:0)-6;window.scrollTo(0,Math.max(0,y))}
+let firstView=1;function toMain(){if(firstView){firstView=0;window.scrollTo(0,0);return}const t=matchMedia('(min-width:900px)').matches?null:document.querySelector('.tabs'),y=M.getBoundingClientRect().top+window.scrollY-(t?t.getBoundingClientRect().height:0)-document.getElementById('topbar').getBoundingClientRect().height-6;window.scrollTo(0,Math.max(0,y))}
 function nameView(){
  const q=st.get('name','');
  M.innerHTML=`<h2>תהילים לפי שם ותאריך לידה</h2><p class="sub">לפי המנהג, אומרים את פסוקי פרק קיט שמתחילים באותיות השם, ואחריהם את אותיות „נשמה”.</p>
@@ -449,6 +454,7 @@ document.body.insertAdjacentHTML('beforeend','<p class="note" style="max-width:7
 <div class="zc" role="group" aria-label="גודל הטקסט"><button id="zm" aria-label="הקטן טקסט">א−</button><span id="zv">110%</span><button id="zp" aria-label="הגדל טקסט">א+</button></div>
 <script>(function(){const Z=[.9,1,1.1,1.2,1.35,1.5,1.7,1.9];let z;try{z=JSON.parse(localStorage.getItem('teh_z'))}catch(e){}if(!Z.includes(z))z=1.1;
 const ap=()=>{document.documentElement.style.setProperty('--z',z);document.getElementById('zv').textContent=Math.round(z*100)+'%';try{localStorage.setItem('teh_z',JSON.stringify(z))}catch(e){}};
-document.getElementById('zm').onclick=()=>{z=Z[Math.max(0,Z.indexOf(z)-1)];ap()};document.getElementById('zp').onclick=()=>{z=Z[Math.min(Z.length-1,Z.indexOf(z)+1)];ap()};ap()})();</script>
+document.getElementById('zm').onclick=()=>{z=Z[Math.max(0,Z.indexOf(z)-1)];ap()};document.getElementById('zp').onclick=()=>{z=Z[Math.min(Z.length-1,Z.indexOf(z)+1)];ap()};ap()})();
+(function(){const tb=document.getElementById('topbar');const up=()=>document.documentElement.style.setProperty('--tbh',(tb.getBoundingClientRect().height/(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1.1))+'px');up();addEventListener('resize',up);new ResizeObserver(up).observe(tb)})();</script>
 </body>
 </html>
