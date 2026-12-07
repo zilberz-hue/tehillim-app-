@@ -198,6 +198,11 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
 .hsrch{display:none;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;border:1px solid var(--cardL);background:var(--card);color:var(--green);cursor:pointer}
 .sopen .hsrch{background:var(--green);color:#fff}
 .zt{display:none;place-items:center;min-width:38px;min-height:38px;border:0;background:transparent;color:#fff;font:800 15px Heebo,sans-serif;cursor:pointer}
+.pnow{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:start;background:linear-gradient(135deg,var(--soft),var(--card));border:1.5px solid var(--green);border-radius:18px;padding:16px 20px;margin:12px 0;color:var(--ink);cursor:pointer}
+.pnow small{font-size:13px;font-weight:700;color:var(--green)}.pnow>b{font:800 30px/1.1 'Frank Ruhl Libre',serif;color:var(--gold)}.pw{font-size:15px;color:var(--ink)}
+.pz{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;padding-top:8px;border-top:1px solid var(--cardL);font-size:13.5px;color:var(--mute);width:100%}.pz b{color:var(--ink);font-weight:700}
+.tabs button{font-weight:700!important;color:var(--ink)!important;font-size:16.5px}.tabs button[aria-current=true]{color:var(--green)!important;font-weight:800!important}
+.tabs .grp{font-size:13.5px;font-weight:800;color:var(--gold)}
 .onhome .today{display:none}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
 .hcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:var(--card);border:1px solid var(--cardL);border-radius:16px;padding:16px 18px;cursor:pointer;color:var(--ink);position:relative;min-height:118px}
@@ -643,7 +648,7 @@ function bindNus(){for(const b of M.querySelectorAll('[data-nus]'))b.onclick=()=
 function sidHome(n,ix){const q=k=>`<button class="hcard" data-go="siddur-${sqPath(k)}"><small>${k=='chan'?'חנוכה שמח':['brs','shach','mincha','arvit'].includes(k)?'תפילת השעה':'עכשיו'}</small><b>${SQ[k][0]}</b><span>נוסח ${NUS[n]}</span></button>`;
  const chip=k=>`<button data-go="siddur-${sqPath(k)}">${SQ[k][0]}</button>`;
  M.innerHTML=`<h2>סידור תפילה</h2>${nusPick(n)}
- <h3 class="sh">עכשיו</h3><div class="hgrid">${sidNow().map(q).join('')}</div>
+ ${prayCard()}${(()=>{const x=sidNow().filter(k=>!["shach","mincha","arvit","sshach","smin","sarv","kab","brs"].includes(k));return x.length?`<div class="hgrid">${x.map(q).join('')}</div>`:''})()}
  <h3 class="sh">תפילות יומיות</h3><p class="hmore">${['shach','mincha','arvit','ay','ksm','chatzot'].map(chip).join('')}</p>
  ${isChanuka()?`<h3 class="sh">מועדים</h3><p class="hmore">${chip('chan')}</p>`:''}
  <h3 class="sh">שבת</h3><p class="hmore">${['nerot','kab','sarv','sshach','smin','havd'].map(chip).join('')}</p>
@@ -679,6 +684,21 @@ function installView(){view2('');const ua=navigator.userAgent,ios=/iPhone|iPad|i
  M.innerHTML=h;const b=$('#doinst');if(b)b.onclick=async()=>{const e=window.DEFERRED_INSTALL;if(!e)return;e.prompt();const r=await e.userChoice;window.DEFERRED_INSTALL=null;if(r.outcome=='accepted')document.body.classList.add('installed');installView()};
  const c=$('#cpy');if(c)c.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(site).then(()=>c.textContent='הועתק ✓',()=>{})}}
 
+function prayNow(){const d=new Date(),dw=d.getDay(),z=zmanim(d);if(!z)return null;const g=i=>z[i]&&z[i][1];
+ const alot=g(0),sofT=g(4),chz=g(5),mg=g(6),sh=g(9),tz=g(10);
+ const sat=dw==6,fri=dw==5;
+ if(d<alot)return{k:'arvit',t:'ערבית',w:`עד עלות השחר ${hm(alot)}`,n:`שחרית מ־${hm(alot)}`};
+ if(d<sofT)return{k:sat?'sshach':'shach',t:sat?'שחרית של שבת':'שחרית',w:`עד סוף זמן תפילה ${hm(sofT)}`,n:`מנחה מ־${hm(mg)}`};
+ if(d<chz)return{k:sat?'sshach':'shach',t:sat?'שחרית של שבת':'שחרית',w:`בדיעבד עד חצות ${hm(chz)}`,n:`מנחה מ־${hm(mg)}`};
+ if(d<mg)return{k:sat?'smin':'mincha',t:sat?'מנחה של שבת':'מנחה',w:`מנחה גדולה מ־${hm(mg)}`,n:'',soon:1};
+ if(d<sh)return{k:sat?'smin':'mincha',t:sat?'מנחה של שבת':'מנחה',w:`עד השקיעה ${hm(sh)}`,n:`ערבית מ־${hm(tz)}`};
+ if(d<tz)return{k:fri?'kab':'arvit',t:fri?'קבלת שבת וערבית':'ערבית',w:`מצאת הכוכבים ${hm(tz)}`,n:'',soon:1};
+ return{k:fri?'sarv':'arvit',t:fri?'ערבית של שבת':'ערבית',w:`מ־${hm(tz)}`,n:''}}
+function prayCard(){const p=prayNow();if(!p)return'';const z=zmanim(new Date());
+ const row=(t,a,b)=>`<span><b>${t}</b> ${b?`<bdi dir="ltr">${hm(a)}–${hm(b)}</bdi>`:'מ־'+hm(a)}</span>`;
+ return `<button class="pnow" data-go="siddur-${sqPath(p.k)}"><small>${p.soon?'התפילה הבאה':'זמן תפילה עכשיו'} · נוסח ${NUS[nusach()]}</small><b>${p.t} ←</b><span class="pw">${p.w}${p.n?' · '+p.n:''}</span>
+ <span class="pz">${row('שחרית',z[0][1],z[4][1])}${row('מנחה',z[6][1],z[9][1])}${row('ערבית',z[10][1])}</span></button>`}
+
 function homeView(){view2('home');document.body.classList.add('onhome');
  const hr=new Date().getHours(),greet=hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<17?'צהריים טובים':hr<21?'ערב טוב':'לילה טוב';
  const ok=r=>segs(r).every(x=>DONE.ps[x.c]);
@@ -688,13 +708,13 @@ function homeView(){view2('home');document.body.classList.add('onhome');
  const card=(go,lbl,title,sub,done)=>`<button class="hcard${done?' done':''}" data-go="${go}"><small>${lbl}</small><b>${title}</b>${sub?`<span>${sub}</span>`:''}${done?'<i>✓ הושלם</i>':''}</button>`;
  let par='';if(PD){const c=curPar();par=card('parasha','פרשת השבוע',c[1].map(i=>PD.p[i].he).join('–'),'עם תובנות תורה ורפואה סינית',false)}
  M.innerHTML=`<h2>${greet}</h2>${stv?`<p class="sub">רצף לימוד: <b>${stv==1?'יום אחד':stv+' ימים'}</b> 🔥</p>`:''}
+ ${prayCard()}
  <div class="hgrid">
  ${card('d'+dm,'תהילים · יום '+hebG(dm)+' בחודש',rlabel(MONTH[dm-1])+(lastDay?' + '+rlabel(MONTH[29]):''),'החלוקה החודשית',mOk)}
  ${card('w'+wd,'תהילים · יום '+DAYS[wd]+' בשבוע',rlabel(WEEK[wd]),'החלוקה השבועית',wOk)}
  ${card('daf','הדף היומי',dafName(DT[0],DT[1]),'גמרא, רש״י ותובנות',dafOk)}
  ${par}
  ${last?card('p'+last,'המשך קריאה','פרק '+heb(last),'מהמקום שעצרתם',false):''}
- ${card('siddur-'+sqPath(sidNow().slice(-1)[0]),'סידור תפילה · נוסח '+NUS[nusach()],SQ[sidNow().slice(-1)[0]][0],'התפילה המתאימה לשעה זו',false)}
  ${card('ask','שאל את האור','יש לך שאלה?','בהלכה, בתהילים, בגמרא או בפרשה',false)}
  </div>
  <p class="hmore"><button data-go="all">כל 150 הפרקים</button><button data-go="zmanim">זמני היום</button><button data-go="marks">ההתקדמות שלי</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button><button onclick="shareApp()">📤 שתף את האפליקציה</button></p>`}
