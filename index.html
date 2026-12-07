@@ -118,6 +118,10 @@ header.cover,.tabs,main,footer,.topbar{zoom:var(--z,1.1)}
 .sc button{width:52px;height:52px;border-radius:50%;border:0;background:var(--green);color:light-dark(#fff,#16130e);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;transition:opacity .25s,transform .25s}
 .sc button svg{width:26px;height:26px}.sc button.off{opacity:0;transform:scale(.6);pointer-events:none}.sc button:active{transform:scale(.92)}
 .rp{position:fixed;top:0;inset-inline-start:0;height:3px;background:var(--green);z-index:9;width:0;transition:width .1s}
+.alog{display:flex;flex-direction:column;gap:10px;margin:8px 0 14px}.amsg{padding:12px 16px;border-radius:14px;line-height:1.75;white-space:pre-wrap;max-width:92%}
+.au{align-self:flex-start;background:var(--green);color:light-dark(#fff,#16130e)}.aa{align-self:flex-end;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.asug{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.asug button{border:1px solid var(--cardL);background:var(--card);border-radius:999px;padding:8px 14px;color:var(--ink)}
+.aform{display:flex;gap:8px;align-items:stretch}.aform textarea{flex:1;font:inherit;font-size:17px;border:1px solid var(--cardL);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;resize:vertical;min-height:52px}.aform button{min-width:72px}
 </style>
 </head>
 <body>
@@ -140,6 +144,7 @@ header.cover,.tabs,main,footer,.topbar{zoom:var(--z,1.1)}
   <button data-v="parasha">פרשת השבוע</button>
   <button data-v="daf">דף יומי</button>
   <button data-v="zmanim">זמני היום</button>
+  <button data-v="ask">היועץ</button>
   <span class="sep" aria-hidden="true"></span>
   <button data-v="marks">ההתקדמות שלי</button>
   <button data-v="find">חיפוש</button>
@@ -301,6 +306,7 @@ function viewIn(v){
  let m;
  if(v=='parasha'||/^parasha-\d+$/.test(v))return parRoute(v);
  if(v=='zmanim')return zmView();
+ if(v=='ask')return askView();
  if(v=='group')return groupView(null);
  if(/^g-[a-z0-9]+$/.test(v))return groupView(v.slice(2));
  if(v=='daf'){view2('daf');return dafView(DT[0],DT[1])}
@@ -442,6 +448,49 @@ function groupView(id){view2('group');if(GSUB){try{GSUB()}catch(e){}GSUB=null}
  try{GSUB=DB.collection(`groups/${id}/claims`).onSnapshot(snap=>{CL={};(snap.docs||snap).forEach(d=>{CL[d.id]=d.data?d.data():d});draw()})}catch(e){}}
 try{if('serviceWorker' in navigator&&location.protocol=='https:'&&!/claude|anthropic|usercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.DEFERRED_INSTALL=e});
+
+// ---- advisor (היועץ) ----
+const ASK_SYS=`אתה "היועץ" באפליקציית ספר תהילים, דף יומי ופרשת השבוע. עונים בעברית פשוטה, חמה ומכבדת, כמו תלמיד חכם שמסביר לחבר. תחומים: הלכה, פרקי תהילים, סוגיות בגמרא, פרשת השבוע, מנהגים ושאלות אמונה. בכל תשובה הלכתית מביאים את המקורות (שולחן ערוך, משנה ברורה, רמב"ם וכו') ומציינים מחלוקות ומנהגי עדות כשיש. כשאינך בטוח במקור או בציטוט, אומרים זאת במפורש ולא ממציאים מראה מקום. בשאלה מעשית או רגישה (כשרות בספק, שבת, טהרה, אבלות, רפואה, ממונות) מסיימים בהמלצה לשאול רב מוסמך. תשובות ממוקדות, עד כ־250 מילים, אלא אם התבקש פירוט.`;
+let SAMPLE=null,ASK_H=[],askBusy=false;if(window.claude)claude.use('sample').then(x=>{SAMPLE=x}).catch(()=>{});
+const isClaudeHost=()=>!!window.claude||/claude|anthropic|usercontent/.test(location.hostname);
+function askView(){view2('ask');
+ const sug=['מה אומרים לפני קריאת תהילים?','מה הכוונה ב"ה׳ רועי לא אחסר"?','מתי זמן הדלקת נרות חנוכה?','מה ההבדל בין רש"י למצודת דוד?','איך מתחילים ללמוד דף יומי?'];
+ M.innerHTML=`<h2>היועץ</h2><p class="sub">שאלו כל שאלה בהלכה, בפרקי תהילים, בגמרא או בפרשה, והיועץ יענה עם מקורות.</p>
+ <div class="ins" style="margin-bottom:14px"><p style="margin:0">היועץ הוא כלי לימוד שמבוסס על בינה מלאכותית, ועלול לטעות. <b>הוא אינו תחליף לשאלת רב.</b> בשאלה הלכתית למעשה, פנו לרב מוסמך.</p></div>
+ <div id="alog" class="alog" aria-live="polite"></div>
+ <div class="asug" id="asug">${sug.map(q=>`<button type="button">${esc(q)}</button>`).join('')}</div>
+ <form id="af" class="aform"><textarea id="aq" rows="2" placeholder="כתבו כאן שאלה…" aria-label="שאלה ליועץ"></textarea><button class="pill" id="asend">שאל</button></form>
+ ${ASK_H.length?'<p style="text-align:center"><button type="button" id="aclr">שיחה חדשה</button></p>':''}`;
+ renderAsk();
+ $('#asug').onclick=e=>{const b=e.target.closest('button');if(b){$('#aq').value=b.textContent;askSend()}};
+ $('#af').onsubmit=e=>{e.preventDefault();askSend()};
+ $('#aq').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();askSend()}};
+ const c=$('#aclr');if(c)c.onclick=()=>{ASK_H=[];askView()};
+ if(!isClaudeHost()&&location.protocol=='file:')$('#alog').innerHTML='<div class="empty">היועץ עובד רק כשהאתר מחובר לאינטרנט.</div>';
+}
+function renderAsk(){const L=$('#alog');if(!L)return;L.innerHTML='';
+ for(const m of ASK_H){const d=document.createElement('div');d.className='amsg '+(m.role=='user'?'au':'aa');d.textContent=m.content||(m.role=='assistant'?'חושב…':'');L.appendChild(d)}
+ const sg=$('#asug');if(sg)sg.style.display=ASK_H.length?'none':'';const le=L.lastElementChild;if(le&&ASK_H.length)le.scrollIntoView({block:'nearest'})}
+async function askSend(){const q=$('#aq').value.trim();if(!q||askBusy)return;askBusy=true;$('#aq').value='';$('#asend').disabled=true;
+ ASK_H.push({role:'user',content:q});const a={role:'assistant',content:''};ASK_H.push(a);renderAsk();
+ const last=()=>{const n=document.querySelectorAll('#alog .aa');return n[n.length-1]};
+ const upd=t=>{a.content=t;const el=last();if(el)el.textContent=t||'חושב…'};
+ const hist=ASK_H.slice(0,-1).map(m=>({role:m.role,content:m.content}));
+ try{
+  if(isClaudeHost()){
+   if(!SAMPLE){upd('היועץ לא זמין כרגע בתצוגה הזו. נסו לרענן את הדף.');}
+   else{const msgs=hist.map((m,i)=>i==0?{role:'user',content:ASK_SYS+'\n\nשאלת המשתמש:\n'+m.content}:m);
+    const r=await SAMPLE(msgs,{cache:false,onText:({text})=>upd(text)});upd(r.text)}
+  }else{
+   const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:hist})});
+   if(res.status==503){upd('היועץ עוד לא הופעל באתר: צריך להוסיף מפתח API בהגדרות של Netlify.');}
+   else if(!res.ok||!res.body){upd('לא הצלחתי לקבל תשובה. נסו שוב.');}
+   else{const rd=res.body.getReader(),dec=new TextDecoder();let t='';for(;;){const {done,value}=await rd.read();if(done)break;t+=dec.decode(value,{stream:true});upd(t)}}
+  }
+ }catch(e){upd(e&&e.code=='rate_limited'?'יותר מדי שאלות ברצף. נסו שוב בעוד דקה.':e&&e.code=='not_granted'?'צריך לאשר את השימוש ביועץ כדי לקבל תשובה.':'לא הצלחתי לקבל תשובה. נסו שוב.')}
+ askBusy=false;const sb=$('#asend');if(sb)sb.disabled=false;
+ if(ASK_H.length==2)askView()}
+
 const route=()=>{const h=location.hash.slice(1)||'all';if(P)view(h)};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h='#'+g.dataset.go;if(location.hash==h)route();else location.hash=h;return}
  const t=e.target.closest('#tabs button');if(t){const h='#'+t.dataset.v;if(location.hash==h)route();else location.hash=h}});
