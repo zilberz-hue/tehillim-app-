@@ -149,6 +149,7 @@ h1{font-size:clamp(24px,3vw,30px)}
 .crumb{font-size:14px;color:var(--mute);margin:0 0 4px}.crumb a{color:var(--green)}
 .txt.sid{text-align:start}.sid .sp{margin:0 0 .55em}.sid .sth{font:800 1.05em 'Frank Ruhl Libre',serif;color:var(--gold);margin:1.1em 0 .3em}.sid section section .sth{font-size:.9em;color:var(--wine2)}.sid small{font-size:.7em;color:var(--mute)}
 .hmore.stoc2{position:sticky;top:calc(var(--tbh,0px) + 4px);z-index:2;background:var(--paper,var(--card));padding:6px 0;overflow-x:auto;flex-wrap:nowrap}.stoc2 button{white-space:nowrap}
+a.brand{text-decoration:none;color:inherit;cursor:pointer}
 .onhome .today{display:none}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
 .hcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:var(--card);border:1px solid var(--cardL);border-radius:16px;padding:16px 18px;cursor:pointer;color:var(--ink);position:relative;min-height:118px}
@@ -161,7 +162,7 @@ h1{font-size:clamp(24px,3vw,30px)}
 </head>
 <body>
 <header class="cover"><div class="in">
-  <div class="top"><div class="brand"><img src="logo.png" alt="" width="251" height="149"><div><h1>האור היומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></div><div class="topr"><div class="date" id="hd"></div><a class="hprog" href="#marks">✓ ההתקדמות שלי</a></div></div>
+  <div class="top"><a class="brand" href="#home" title="לעמוד הבית" aria-label="האור היומי, לעמוד הבית"><img src="logo.png" alt="" width="251" height="149"><div><h1>האור היומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></a><div class="topr"><div class="date" id="hd"></div><a class="hprog" href="#marks">✓ ההתקדמות שלי</a></div></div>
   <div class="today" id="today"><div class="card"><small>טוען את הפרקים…</small></div></div>
 </div></header>
 <div class="topbar" id="topbar"><div class="tbin"><form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק (כג או 23) או מילים מתוך הפסוקים" aria-label="חיפוש בתהילים"><button>חפש</button></form><a class="tbprog" href="#marks" aria-label="ההתקדמות שלי" title="ההתקדמות שלי">✓<span class="tx">&nbsp;ההתקדמות שלי</span></a></div></div>
@@ -379,7 +380,7 @@ function viewIn(v){
  else if(v=='find'){findView()}
  else{M.innerHTML=`<h2>כל הפרקים</h2><p class="sub">מאה וחמישים פרקים. בחרו פרק לקריאה. פרקים שסימנתם שקראתם מסומנים ב־✓ (${Object.keys(DONE.ps).length} מתוך 150).</p><div class="grid">${P.map((_,i)=>`<button data-go="p${i+1}" class="${marks.includes(i+1)?'mk':''}${DONE.ps[i+1]?' rd':''}" ${DONE.ps[i+1]?'aria-label="'+heb(i+1)+', נקרא"':''}>${heb(i+1)}</button>`).join('')}</div>`}
 }
-let firstView=1;function toMain(){if(firstView){firstView=0;window.scrollTo(0,0);return}const t=matchMedia('(min-width:900px)').matches?null:document.querySelector('.tabs'),y=M.getBoundingClientRect().top+window.scrollY-(t?t.getBoundingClientRect().height:0)-document.getElementById('topbar').getBoundingClientRect().height-6;window.scrollTo(0,Math.max(0,y))}
+let firstView=1;function toMain(){if(firstView||(location.hash.slice(1)||"home")=="home"){firstView=0;window.scrollTo(0,0);return}const t=matchMedia('(min-width:900px)').matches?null:document.querySelector('.tabs'),y=M.getBoundingClientRect().top+window.scrollY-(t?t.getBoundingClientRect().height:0)-document.getElementById('topbar').getBoundingClientRect().height-6;window.scrollTo(0,Math.max(0,y))}
 function nameView(){
  const q=st.get('name','');
  M.innerHTML=`<h2>תהילים לפי שם ותאריך לידה</h2><p class="sub">לפי המנהג, אומרים את פסוקי פרק קיט שמתחילים באותיות השם, ואחריהם את אותיות „נשמה”.</p>
