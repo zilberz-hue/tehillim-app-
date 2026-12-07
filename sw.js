@@ -1,4 +1,4 @@
-const V='tehillim-v6';
+const V='tehillim-v7';
 const CORE=['./','./index.html','./insights.js','./parasha-ins.js','./parasha.json','./psalms.json','./logo.png','./icon-192.png','./manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
