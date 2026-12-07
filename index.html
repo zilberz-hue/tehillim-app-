@@ -221,6 +221,7 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
   <button data-v="ask">שאל את האור</button>
   <span class="sep" aria-hidden="true"></span>
   <button data-v="marks">ההתקדמות שלי</button>
+  <button id="shapp" class="shapp">📤 שתף את האפליקציה</button>
 </nav>
 <main id="m"><p class="sub">טוען…</p></main>
 </div>
@@ -410,7 +411,7 @@ function viewIn(v){
  else if(v=='month'){M.innerHTML=`<h2>חלוקה חודשית</h2><p class="sub">היום: יום ${hebG(dm)} בחודש</p><div class="list">${MONTH.map((r,i)=>`<button data-go="d${i+1}" ${i+1==dm?'class="pill"':''}>יום ${hebG(i+1)}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
  else if(v=='week'){M.innerHTML=`<h2>חלוקה שבועית</h2><div class="list">${WEEK.map((r,i)=>`<button data-go="w${i}" ${i==wd?'class="pill"':''}>יום ${DAYS[i]}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
  else if(v=='books'){M.innerHTML=`<h2>חמשת הספרים</h2><div class="list">${BOOKS.map((r,i)=>`<button data-go="b${i}">${BNAME[i]}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
- else if(v=='marks'){M.innerHTML=`<h2>ההתקדמות שלי</h2>${progressHtml()}<p class="hmore"><button data-go="install" class="noinst">📲 התקנה בטלפון</button></p><h3 class="sh">סימניות</h3>${marks.length?`<div class="grid">${marks.map(c=>`<button data-go="p${c}">${heb(c)}</button>`).join('')}</div>`:'<div class="empty">עדיין אין סימניות. פתחו פרק ולחצו על „הוסף לסימניות”.</div>'}`}
+ else if(v=='marks'){M.innerHTML=`<h2>ההתקדמות שלי</h2>${progressHtml()}<p class="hmore"><button onclick="shareApp()">📤 שתף את האפליקציה</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button></p><h3 class="sh">סימניות</h3>${marks.length?`<div class="grid">${marks.map(c=>`<button data-go="p${c}">${heb(c)}</button>`).join('')}</div>`:'<div class="empty">עדיין אין סימניות. פתחו פרק ולחצו על „הוסף לסימניות”.</div>'}`}
  else if(v=='name'){nameView()}
  else if(v=='find'){findView()}
  else{M.innerHTML=`<h2>כל הפרקים</h2><p class="sub">✓ ${Object.keys(DONE.ps).length} מתוך 150</p><div class="grid">${P.map((_,i)=>`<button data-go="p${i+1}" class="${marks.includes(i+1)?'mk':''}${DONE.ps[i+1]?' rd':''}" ${DONE.ps[i+1]?'aria-label="'+heb(i+1)+', נקרא"':''}>${heb(i+1)}</button>`).join('')}</div>`}
@@ -464,16 +465,18 @@ function findView(){
 const ART='https://claude.ai/artifact/Xk225hTFt5nb3nx7QR2WDF';
 function shareUrl(){const hs=location.hash||'';const host=location.hostname||'';return /claude|anthropic|^$|usercontent/.test(host)||location.protocol=='blob:'||location.protocol=='about:'?ART+hs:location.origin+location.pathname+hs}
 function pageText(){const parts=[...M.querySelectorAll('.txt,.gm')].map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.cm,.ot').forEach(x=>x.remove());c.querySelectorAll('sup').forEach(x=>x.textContent='('+x.textContent+') ');return c.textContent.replace(/\s+/g,' ').trim()});return parts.join('\n\n')}
-function openShare(){const t=(M.querySelector('h2')||{}).textContent||'האור היומי',u=shareUrl();const msg=`${t}\n${u}`;
+const APPURL='https://tizontehilim.netlify.app/',APPMSG='האור היומי: תהילים, סידור תפילה, דף יומי ופרשת השבוע, במקום אחד';
+function shareApp(){openShare(APPMSG,APPURL,1)}
+function openShare(t0,u0,app){const t=t0||(M.querySelector('h2')||{}).textContent||'האור היומי',u=u0||shareUrl();const msg=`${t}\n${u}`;
  const go=async()=>{try{if(navigator.share){await navigator.share({title:t,text:t,url:u});return true}}catch(e){if(e&&e.name=='AbortError')return true}return false};
  go().then(ok=>{if(ok)return;let d=$('#shp');if(d)d.remove();
   M.insertAdjacentHTML('afterbegin',`<div id="shp" class="shp" role="dialog" aria-label="שיתוף"><b>שיתוף: ${esc(t)}</b><div class="shb">
   <a class="sb" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">וואטסאפ</a>
   <a class="sb" href="https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}" target="_blank" rel="noopener">טלגרם</a>
   <a class="sb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}" target="_blank" rel="noopener">פייסבוק</a>
-  <button id="cpl" type="button">העתק קישור</button><button id="cpt" type="button">העתק את כל הטקסט</button><button id="shx" type="button" aria-label="סגירה">סגור</button></div><p id="shm" class="sub" style="margin:6px 0 0"></p></div>`);
+  <button id="cpl" type="button">העתק קישור</button>${app?'':'<button id="cpt" type="button">העתק את כל הטקסט</button>'}<button id="shx" type="button" aria-label="סגירה">סגור</button></div><p id="shm" class="sub" style="margin:6px 0 0"></p></div>`);
   const cp=(s,okm)=>{navigator.clipboard.writeText(s).then(()=>$('#shm').textContent=okm,()=>$('#shm').textContent='ההעתקה נחסמה כאן. סמנו את הטקסט והעתיקו ידנית.')};
-  $('#cpl').onclick=()=>cp(msg,'הקישור הועתק');$('#cpt').onclick=()=>cp(`${t}\n\n${pageText()}\n\n${u}`,'הטקסט המלא הועתק, אפשר להדביק בוואטסאפ');$('#shx').onclick=()=>$('#shp').remove();window.scrollTo({top:M.offsetTop-70,behavior:'smooth'})})}
+  $('#cpl').onclick=()=>cp(msg,'הקישור הועתק');$('#shp').scrollIntoView({behavior:'smooth',block:'center'});if($('#cpt'))if($('#cpt'))$('#cpt').onclick=()=>cp(`${t}\n\n${pageText()}\n\n${u}`,'הטקסט המלא הועתק, אפשר להדביק בוואטסאפ');$('#shx').onclick=()=>$('#shp').remove();window.scrollTo({top:M.offsetTop-70,behavior:'smooth'})})}
 new MutationObserver(()=>{const tl=M.querySelector('.tools');if(tl&&!tl.querySelector('.shr')){tl.insertAdjacentHTML('beforeend','<button class="rdl" type="button">הקראה</button><button class="shr pill" type="button">שיתוף</button>');tl.querySelector('.shr').onclick=openShare;tl.querySelector('.rdl').onclick=e=>readAloud(e.currentTarget);if(speaking){speaking=false;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}}}).observe(M,{childList:true});
 
 /* ---------- zmanim ---------- */
@@ -680,11 +683,11 @@ function homeView(){view2('home');document.body.classList.add('onhome');
  ${card('siddur-'+sqPath(sidNow().slice(-1)[0]),'סידור תפילה · נוסח '+NUS[nusach()],SQ[sidNow().slice(-1)[0]][0],'התפילה המתאימה לשעה זו',false)}
  ${card('ask','שאל את האור','יש לך שאלה?','בהלכה, בתהילים, בגמרא או בפרשה',false)}
  </div>
- <p class="hmore"><button data-go="all">כל 150 הפרקים</button><button data-go="zmanim">זמני היום</button><button data-go="marks">ההתקדמות שלי</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button></p>`}
+ <p class="hmore"><button data-go="all">כל 150 הפרקים</button><button data-go="zmanim">זמני היום</button><button data-go="marks">ההתקדמות שלי</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button><button onclick="shareApp()">📤 שתף את האפליקציה</button></p>`}
 
 const route=()=>{const h=location.hash.slice(1)||'home';if(P)view(h)};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h='#'+g.dataset.go;if(location.hash==h)route();else location.hash=h;return}
- const t=e.target.closest('#tabs button');if(t){const h='#'+t.dataset.v;if(location.hash==h)route();else location.hash=h}});
+ const t=e.target.closest('#tabs button');if(t&&t.id=='shapp'){shareApp();return}if(t){const h='#'+t.dataset.v;if(location.hash==h)route();else location.hash=h}});
 window.addEventListener('hashchange',route);
 $('#hs').onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(!q)return;const n=parseNum(q);
  if(n>=1&&n<=150&&(/^\d+$/.test(q)||/^פרק\s/.test(q)||/[״"׳']/.test(q))){location.hash='#p'+n;$('#hq').value='';$('#hq').blur();return}
