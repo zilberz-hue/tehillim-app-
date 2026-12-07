@@ -170,16 +170,21 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
  body[data-v=ask] .zc{display:none}
  .txt{font-size:calc(var(--fs) * .85)}.txt.sid{font-size:calc(var(--fs) * .74);line-height:1.75}.sid .sth{font-size:.92em!important;margin:.9em 0 .25em}.sid section section .sth{font-size:.82em!important}
  .crumb{font-size:13px}main h2{font-size:24px}
- .top{flex-wrap:wrap!important;justify-content:space-between!important;row-gap:2px!important}.topr{display:contents!important}
- .brand{order:1;flex:1 1 auto!important;min-width:0}.hsrch{order:2}
- .date{order:3;flex:0 0 100%;display:block!important;text-align:start!important;margin:0;line-height:1.3}
- .date .dh{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+ .cover{padding:6px 12px!important;border-bottom:1px solid light-dark(rgba(120,90,40,.18),rgba(255,255,255,.12))!important}
+ .top{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:8px!important;row-gap:0!important;align-items:center!important}
+ .brand,.brand>div,.topr{display:contents!important}
+ .brand img{grid-row:1/3;grid-column:1;width:34px!important}
+ .brand h1{grid-row:1;grid-column:2;font-size:20px!important;line-height:1.15;margin:0;align-self:end}
+ .date{grid-row:2;grid-column:2;display:block!important;text-align:start!important;margin:0;line-height:1.2;align-self:start;min-width:0}
+ .date .dh{display:block;font-size:12px;font-weight:500;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .hsrch{grid-row:1/3;grid-column:3;width:36px!important;height:36px!important}.hsrch svg{width:18px;height:18px}
+ .tabs{padding:4px 10px!important;gap:2px!important}.tabs button{padding:7px 11px!important;font-size:15px;min-height:0!important}
  .hsrch{display:grid!important}
  .topbar{display:none}.sopen .topbar{display:block}.topbar .hs input{font-size:16px}
  #sBot{display:none!important}
  .zc{padding:3px!important}.zc>button:not(.zt),.zc #zv{display:none}.zc.open>button:not(.zt){display:inline-grid}.zc .zt{display:grid}
  .prog{grid-template-columns:1fr 1fr!important;gap:8px!important}.prog>*{padding:10px 12px!important}.prog b{font-size:22px!important}
- .tabs button{padding:10px 12px!important}
+ 
  .sid .sp{line-height:1.75;margin-bottom:.4em}.hcard{min-height:0}
  .tabs .grp,.tabs .sep{display:none}
  .sc{bottom:10px;right:10px;gap:6px}.sc button{width:40px;height:40px;opacity:.88}.sc button svg{width:20px;height:20px}
