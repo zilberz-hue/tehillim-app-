@@ -130,7 +130,7 @@ header.cover,.tabs,main,footer,.topbar{zoom:var(--z,1.1)}
 <body>
 <div class="topbar" id="topbar"><div class="tbin"><form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק (כג או 23) או מילים מתוך הפסוקים" aria-label="חיפוש בתהילים"><button>חפש</button></form><a class="tbprog" href="#marks" aria-label="ההתקדמות שלי" title="ההתקדמות שלי">✓<span class="tx">&nbsp;ההתקדמות שלי</span></a></div></div>
 <header class="cover"><div class="in">
-  <div class="top"><div class="brand"><img src="logo.png" alt="" width="251" height="149"><div><h1>אור יומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · היועץ</p></div></div><div class="date" id="hd"></div></div>
+  <div class="top"><div class="brand"><img src="logo.png" alt="" width="251" height="149"><div><h1>אור יומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></div><div class="date" id="hd"></div></div>
   <div class="today" id="today"><div class="card"><small>טוען את הפרקים…</small></div></div>
 </div></header>
 <div class="lay">
@@ -147,7 +147,7 @@ header.cover,.tabs,main,footer,.topbar{zoom:var(--z,1.1)}
   <button data-v="parasha">פרשת השבוע</button>
   <button data-v="daf">דף יומי</button>
   <button data-v="zmanim">זמני היום</button>
-  <button data-v="ask">היועץ</button>
+  <button data-v="ask">שאל את האור</button>
   <span class="sep" aria-hidden="true"></span>
   <button data-v="marks">ההתקדמות שלי</button>
   <button data-v="find">חיפוש</button>
@@ -464,16 +464,16 @@ try{if('serviceWorker' in navigator&&location.protocol=='https:'&&!/claude|anthr
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.DEFERRED_INSTALL=e});
 
 // ---- advisor (היועץ) ----
-const ASK_SYS=`אתה "היועץ" באפליקציית "אור יומי" (תהילים, דף יומי ופרשת השבוע). עונים בעברית פשוטה, חמה ומכבדת, כמו תלמיד חכם שמסביר לחבר. תחומים: הלכה, פרקי תהילים, סוגיות בגמרא, פרשת השבוע, מנהגים ושאלות אמונה. בכל תשובה הלכתית מביאים את המקורות (שולחן ערוך, משנה ברורה, רמב"ם וכו') ומציינים מחלוקות ומנהגי עדות כשיש. כשאינך בטוח במקור או בציטוט, אומרים זאת במפורש ולא ממציאים מראה מקום. בשאלה מעשית או רגישה (כשרות בספק, שבת, טהרה, אבלות, רפואה, ממונות) מסיימים בהמלצה לשאול רב מוסמך. תשובות ממוקדות, עד כ־250 מילים, אלא אם התבקש פירוט.`;
+const ASK_SYS=`אתה "שאל את האור", היועץ באפליקציית "אור יומי" (תהילים, דף יומי ופרשת השבוע). עונים בעברית פשוטה, חמה ומכבדת, כמו תלמיד חכם שמסביר לחבר. תחומים: הלכה, פרקי תהילים, סוגיות בגמרא, פרשת השבוע, מנהגים ושאלות אמונה. בכל תשובה הלכתית מביאים את המקורות (שולחן ערוך, משנה ברורה, רמב"ם וכו') ומציינים מחלוקות ומנהגי עדות כשיש. כשאינך בטוח במקור או בציטוט, אומרים זאת במפורש ולא ממציאים מראה מקום. בשאלה מעשית או רגישה (כשרות בספק, שבת, טהרה, אבלות, רפואה, ממונות) מסיימים בהמלצה לשאול רב מוסמך. תשובות ממוקדות, עד כ־250 מילים, אלא אם התבקש פירוט.`;
 let SAMPLE=null,ASK_H=[],askBusy=false;if(window.claude)claude.use('sample').then(x=>{SAMPLE=x}).catch(()=>{});
 const isClaudeHost=()=>!!window.claude||/claude|anthropic|usercontent/.test(location.hostname);
 function askView(){view2('ask');
  const sug=['מה אומרים לפני קריאת תהילים?','מה הכוונה ב"ה׳ רועי לא אחסר"?','מתי זמן הדלקת נרות חנוכה?','מה ההבדל בין רש"י למצודת דוד?','איך מתחילים ללמוד דף יומי?'];
- M.innerHTML=`<h2>היועץ</h2><p class="sub">שאלו כל שאלה בהלכה, בפרקי תהילים, בגמרא או בפרשה, והיועץ יענה עם מקורות.</p>
- <div class="ins" style="margin-bottom:14px"><p style="margin:0">היועץ הוא כלי לימוד שמבוסס על בינה מלאכותית, ועלול לטעות. <b>הוא אינו תחליף לשאלת רב.</b> בשאלה הלכתית למעשה, פנו לרב מוסמך.</p></div>
+ M.innerHTML=`<h2>שאל את האור</h2><p class="sub">שאלו כל שאלה בהלכה, בפרקי תהילים, בגמרא או בפרשה, ותקבלו תשובה עם מקורות.</p>
+ <div class="ins" style="margin-bottom:14px"><p style="margin:0">"שאל את האור" הוא כלי לימוד שמבוסס על בינה מלאכותית, ועלול לטעות. <b>הוא אינו תחליף לשאלת רב.</b> בשאלה הלכתית למעשה, פנו לרב מוסמך.</p></div>
  <div id="alog" class="alog" aria-live="polite"></div>
  <div class="asug" id="asug">${sug.map(q=>`<button type="button">${esc(q)}</button>`).join('')}</div>
- <form id="af" class="aform"><button type="button" id="amic" class="amic" aria-label="שאלה בקול" title="שאלה בקול"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="aq" rows="2" placeholder="כתבו שאלה…" aria-label="שאלה ליועץ"></textarea><button class="pill" id="asend">שאל</button></form>
+ <form id="af" class="aform"><button type="button" id="amic" class="amic" aria-label="שאלה בקול" title="שאלה בקול"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="aq" rows="2" placeholder="כתבו שאלה…" aria-label="שאלה"></textarea><button class="pill" id="asend">שאל</button></form>
  <p class="avo"><label><input type="checkbox" id="avoice" ${st.get('avoice',0)?'checked':''}> הקראת התשובות בקול</label> <span id="amsg" class="sub"></span></p>
  ${ASK_H.length?'<p style="text-align:center"><button type="button" id="aclr">שיחה חדשה</button></p>':''}`;
  renderAsk();
@@ -495,12 +495,12 @@ async function askSend(){const q=$('#aq').value.trim();if(!q||askBusy)return;ask
  const hist=ASK_H.slice(0,-1).map(m=>({role:m.role,content:m.content}));
  try{
   if(isClaudeHost()){
-   if(!SAMPLE){upd('היועץ לא זמין כרגע בתצוגה הזו. נסו לרענן את הדף.');}
+   if(!SAMPLE){upd('"שאל את האור" לא זמין כרגע בתצוגה הזו. נסו לרענן את הדף.');}
    else{const msgs=hist.map((m,i)=>i==0?{role:'user',content:ASK_SYS+'\n\nשאלת המשתמש:\n'+m.content}:m);
     const r=await SAMPLE(msgs,{cache:false,onText:({text})=>upd(text)});upd(r.text)}
   }else{
    const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:hist})});
-   if(res.status==503){upd('היועץ עוד לא הופעל באתר: צריך להגדיר מפתח API בהגדרות של Netlify.');}
+   if(res.status==503){upd('"שאל את האור" עוד לא הופעל באתר: צריך להגדיר מפתח API בהגדרות של Netlify.');}
    else if(!res.ok||!res.body){upd('לא הצלחתי לקבל תשובה. נסו שוב.');}
    else{const rd=res.body.getReader(),dec=new TextDecoder();let t='';for(;;){const {done,value}=await rd.read();if(done)break;t+=dec.decode(value,{stream:true});upd(t)}}
   }
