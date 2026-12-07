@@ -760,7 +760,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
  const t=e.target.closest('#tabs button');if(t&&t.id=='shapp'){shareApp();return}if(t){const h='#'+t.dataset.v;if(location.hash==h)route();else location.hash=h}});
 window.addEventListener('hashchange',route);
 $('#hs').onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(!q)return;const n=parseNum(q);
- if(n>=1&&n<=150&&(/^\d+$/.test(q)||/^פרק\s/.test(q)||/[״"׳']/.test(q))){location.hash='#p'+n;$('#hq').value='';$('#hq').blur();return}
+ if(n>=1&&n<=150){location.hash='#p'+n;$('#hq').value='';$('#hq').blur();return}
  PQ=q;if(location.hash=='#find')route();else location.hash='#find';$('#hq').blur();setTimeout(()=>$('#m').scrollIntoView(),50)};
 renderToday();
 fetch('parasha.json').then(r=>r.json()).then(d=>{PD=d;renderToday();if(document.body.classList.contains('onhome'))homeView()}).catch(()=>{});
