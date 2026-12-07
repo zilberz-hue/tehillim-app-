@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ספר תהילים</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#f6efe2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;800&family=Heebo:wght@400;600&family=Noto+Serif+Hebrew:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, reverent, a book held in the hand, not an app shouting.
+   IDEA: a pocket Tehillim in the brand's colours: sand cover, bronze-gold stamped title, a green leaf accent.
+   PICTURE: the open page itself: today's chapters set large, ready to read.
+   COLOUR and TYPE: logo palette, bronze-gold lead, leaf green accent, warm sand cover; Frank Ruhl Libre titles, Noto Serif Hebrew for the text, Heebo for controls.
+   LAYOUT: cover band with today's reading, tab row, then one reading column of 720px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16100f);--ink:light-dark(#1d1416,#efe6e2);--mute:light-dark(#6f6064,#a99a9c);
+--wine:light-dark(#f6efe2,#1f1912);--wine2:light-dark(#8a6230,#d4ad6c);--gold:light-dark(#a8763a,#d4ad6c);--green:light-dark(#4f8a1c,#8cc63f);--cov:light-dark(#f6efe2,#1f1912);--covInk:light-dark(#3b2c1a,#efe4d2);--covT:light-dark(#8a6230,#e0bd7a);--card:light-dark(#fffdf8,#2a2219);--cardL:light-dark(#e4d4b8,#4a3b28);--line:light-dark(#ece5d8,#2e271e);--soft:light-dark(#f8f4ec,#221c15);--fs:26px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cover{background:linear-gradient(180deg,var(--cov),light-dark(#efe3cc,#18130d));color:var(--covInk);border-bottom:3px solid var(--green);padding:clamp(22px,4vw,44px) max(5vw,16px) 26px}
+.in{max-width:1000px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:baseline;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:16px}.brand img{width:clamp(84px,14vw,120px);height:auto;flex:none}.tag{margin:6px 0 0;color:var(--green);font-weight:600;font-size:15px}
+h1{font:800 clamp(36px,6vw,52px)/1.05 "Frank Ruhl Libre",serif;margin:0;color:var(--covT)}
+.date{font-size:17px;opacity:.9}
+.hs{display:flex;gap:8px;margin-top:18px}.hs input{flex:1;min-height:50px;font-size:17px;border:1px solid var(--cardL);background:var(--card);color:var(--ink);border-radius:12px;padding:0 16px}.hs button{background:var(--green);color:#fff;border:0;font-weight:600;min-width:80px}
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
+.card{display:block;text-align:start;background:var(--card);border:1px solid var(--cardL);color:var(--covInk);padding:16px 18px;border-radius:14px;min-height:0}
+.card:hover{border-color:var(--green)}
+.card small{display:block;font-size:14px;opacity:.85}
+.card b{display:block;font:800 clamp(26px,4vw,34px)/1.15 "Frank Ruhl Libre",serif;color:var(--covT);margin-top:4px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs{align-items:center}.tabs .grp{flex:none;font-size:12px;font-weight:600;color:var(--gold);padding-inline:6px 2px}.tabs .sep{flex:none;width:1px;height:24px;background:var(--cardL);margin-inline:8px}
+.tabs button{flex:none;border:0;background:none;font-weight:600;color:var(--mute)}
+.tabs button[aria-current=true]{color:var(--green);background:var(--soft);box-shadow:inset 0 -3px 0 var(--green)}
+main{max-width:760px;margin:0 auto;padding:22px max(4vw,16px) 90px}
+h2{font:800 clamp(28px,5vw,38px)/1.1 "Frank Ruhl Libre",serif;margin:8px 0 4px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.grid button{font:600 20px "Frank Ruhl Libre",serif;padding:0}
+.grid button.mk{border-color:var(--gold);color:var(--gold)}
+.list{display:grid;gap:8px}
+.list button{text-align:start;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 16px}
+.list button span{color:var(--mute);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.tools .sp{flex:1}
+.chap{margin:0 0 30px}
+.chap h3{font:800 30px/1.1 "Frank Ruhl Libre",serif;color:var(--wine2);margin:26px 0 10px;display:flex;gap:10px;align-items:center}
+:root[data-theme=dark] .chap h3{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chap h3{color:var(--gold)}}
+.chap h3::after{content:"";flex:1;border-top:1px solid var(--line)}
+.txt{font:400 var(--fs)/1.9 "Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;text-align:justify}
+.txt .v{margin-inline-end:.15em}
+.txt sup{font:600 .5em Heebo,sans-serif;color:var(--gold);vertical-align:.55em;margin-inline-end:.25em}
+.ot{display:block;font:800 .8em "Frank Ruhl Libre",serif;color:var(--gold);margin:.6em 0 .1em;text-align:center}
+.txt.cmon{text-align:start}.txt.cmon .v{display:block;margin:0 0 .2em}
+.cm{font:17px/1.75 "Frank Ruhl Libre",serif;color:var(--ink);background:var(--soft);border-inline-start:3px solid var(--gold);border-radius:8px;padding:8px 14px;margin:.2em 0 1em}
+.cm b{color:var(--wine2)}:root[data-theme=dark] .cm b{color:var(--gold)}
+.cm i{font-style:normal;color:var(--mute);font-size:14px;display:block}
+select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px}
+.ins{background:var(--soft);border-radius:14px;padding:16px 18px;margin:0 0 22px;border-inline-start:4px solid var(--gold)}
+.ins h4{font:800 20px "Frank Ruhl Libre",serif;margin:0 0 6px;color:var(--gold)}.it{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.it h5{font:800 19px/1.3 "Frank Ruhl Libre",serif;margin:0 0 4px}.it p{margin:0;font-size:17px;line-height:1.75}.it .hl{margin-top:8px;font-size:15px;background:var(--bg);border-radius:8px;padding:8px 12px}
+.lb{display:block;font-size:13px;font-weight:600;color:var(--gold);font-family:Heebo,sans-serif}.it p+p{margin-top:8px}.nw{border-inline-start:3px solid var(--line);padding-inline-start:10px}.qq{font-weight:600;font-size:16px!important;margin-top:10px!important}.gl{font-size:14px;margin:10px 0 0;color:var(--mute)}.gl i{font-style:normal;color:var(--ink);font-weight:600}
+.dd{margin-top:8px;background:var(--bg);border-radius:8px;padding:6px 12px}.dd summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--wine2);min-height:32px;display:flex;align-items:center}:root[data-theme=dark] .dd summary{color:var(--gold)}.dd p{font:16px/1.8 "Frank Ruhl Libre",serif;margin:6px 0 4px}
+.ins ol{margin:8px 0 0;padding-inline-start:22px}.ins li{margin:0 0 10px;font-size:17px;line-height:1.7}
+.gm{font:400 calc(var(--fs) * .8)/1.95 "Frank Ruhl Libre","Noto Serif Hebrew",serif;text-align:justify}
+.rs{font:15px/1.8 "Noto Serif Hebrew",serif;color:var(--mute);background:var(--soft);border-radius:10px;padding:12px 14px;margin:10px 0 0;white-space:pre-line}
+a{color:var(--wine2)}:root[data-theme=dark] a{color:var(--gold)}
+.loc{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 18px;font-size:15px}.loc span{flex:1 1 260px}.loc b{color:var(--green)}.loc select,.loc button{min-height:40px;font-size:14px}
+.shp{background:var(--card);border:1px solid var(--cardL);border-radius:14px;padding:14px 16px;margin:0 0 18px}.shb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sb{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--green);color:#fff!important;text-decoration:none;font-weight:600}
+.zrow{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:10px;font-size:17px}.zrow b{font:800 22px 'Frank Ruhl Libre',serif;color:var(--wine2)}.zrow.past{opacity:.55}
+.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 20px}.prog>div{background:var(--card);border:1px solid var(--cardL);border-radius:12px;padding:12px 14px}.prog small{display:block;color:var(--mute);font-size:13px}.prog b{font:800 24px 'Frank Ruhl Libre',serif;color:var(--wine2)}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--green)}.bar.big{height:12px;margin:0 0 16px}
+.pray{background:var(--soft);border-radius:14px;padding:12px 16px;margin:0 0 20px}.pray h3{font:800 18px 'Frank Ruhl Libre',serif;color:var(--gold);margin:0 0 6px}.pray .txt{font-size:calc(var(--fs) * .85)}.for{font-weight:600;color:var(--green);margin:0 0 6px}.prf{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.prf input{flex:1 1 200px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}.pray summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.gg button{height:auto;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}.gg small{font:11px Heebo,sans-serif;color:var(--mute)}.gg .gt{background:light-dark(#fbf1d9,#3a2f1c);border-color:var(--gold)}.gg .gr{background:light-dark(#e4f1d4,#24381a);border-color:var(--green);color:var(--green)}
+.pager{display:flex;gap:8px;justify-content:space-between;margin-top:20px}
+.pager button{flex:1}
+.search{display:flex;gap:8px;margin-bottom:16px}
+.search input{flex:1;min-height:48px;font-size:17px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:0 14px}
+.hit{display:block;width:100%;text-align:start;padding:12px 16px;height:auto}
+.hit b{color:var(--gold);font-weight:600;display:block;font-size:14px}
+.hit p{margin:2px 0 0;font:18px/1.7 "Noto Serif Hebrew",serif}
+.empty{color:var(--mute);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+.note{color:var(--mute);font-size:13px;margin-top:30px}
+.pill{border-color:var(--green);color:var(--green);font-weight:600}
+@media(prefers-reduced-motion:no-preference){main{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+@media(max-width:600px){.top{flex-direction:column;gap:4px}.txt{text-align:start}}
+body{padding-bottom:72px}
+header.cover,.tabs,main,footer{zoom:var(--z,1.1)}
+.zc{position:fixed;bottom:14px;left:14px;z-index:50;display:flex;align-items:center;gap:2px;background:var(--green);border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.zc button{background:transparent;color:light-dark(#fff,#16130e);border:0;font:700 20px Heebo,sans-serif;min-width:48px;min-height:44px;border-radius:999px;cursor:pointer}.zc button:active{background:rgba(255,255,255,.2)}.zc span{color:light-dark(#fff,#16130e);font:600 13px Heebo,sans-serif;padding:0 2px}
+@media(min-width:900px){
+.lay{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;max-width:1140px;margin:0 auto;padding-inline:max(2vw,16px);align-items:start}
+.lay .tabs{flex-direction:column;align-items:stretch;gap:2px;overflow-x:visible;overflow-y:auto;max-height:calc(100vh - 24px);position:sticky;top:12px;margin-top:22px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.lay .tabs button{text-align:start;padding:10px 14px;border-radius:10px;min-height:42px}
+.lay .tabs button:hover{background:var(--soft);color:var(--ink)}
+.lay .tabs button[aria-current=true]{box-shadow:inset -4px 0 0 var(--green)}
+.lay .tabs .grp{padding:8px 14px 4px;font-size:13px}
+.lay .tabs .sep{width:auto;height:1px;margin:8px 6px}
+.lay main{margin:0;max-width:820px;padding-inline:0}
+}
+.chkrow{display:flex;justify-content:flex-end;margin:6px 0 18px}.chkrow .dn,.chkrow .dnall{min-height:44px;padding:0 18px;font-weight:600}
+.grid button.rd{position:relative;background:var(--soft);color:var(--green);border-color:var(--green)}.grid button.rd::after{content:"✓";position:absolute;top:2px;inset-inline-end:5px;font-size:11px;color:var(--green)}
+</style>
+</head>
+<body>
+<header class="cover"><div class="in">
+  <div class="top"><div class="brand"><img src="logo.png" alt="" width="251" height="149"><div><h1>ספר תהילים</h1><p class="tag">תהילים · דף יומי · פרשת השבוע</p></div></div><div class="date" id="hd"></div></div>
+  <form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק (כג או 23) או מילים מתוך הפסוקים" aria-label="חיפוש בתהילים"><button>חפש</button></form>
+  <div class="today" id="today"><div class="card"><small>טוען את הפרקים…</small></div></div>
+</div></header>
+<div class="lay">
+<nav class="tabs" id="tabs" aria-label="ניווט">
+  <span class="grp">תהילים</span>
+  <button data-v="all">כל הפרקים</button>
+  <button data-v="month">חודשי</button>
+  <button data-v="week">שבועי</button>
+  <button data-v="books">חמשת הספרים</button>
+  <button data-v="name">שם ותאריך לידה</button>
+  <button data-v="group">חלוקה בקבוצה</button>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="grp">לימוד</span>
+  <button data-v="parasha">פרשת השבוע</button>
+  <button data-v="daf">דף יומי</button>
+  <button data-v="zmanim">זמני היום</button>
+  <span class="sep" aria-hidden="true"></span>
+  <button data-v="marks">ההתקדמות שלי</button>
+  <button data-v="find">חיפוש</button>
+</nav>
+<main id="m"><p class="sub">טוען…</p></main>
+</div>
+<script src="insights.js"></script>
+<script src="parasha-ins.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), M=$('#m');
+let P=null;
+const st={get(k,d){try{const v=localStorage.getItem('teh_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('teh_'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U='אבגדהוזחט',T='יכלמנסעפצ',H='קרשת';
+function heb(n){let s='';while(n>=400){s+='ת';n-=400}if(n>=100){s+=H[Math.floor(n/100)-1];n%=100}
+ if(n==15)s+='טו';else if(n==16)s+='טז';else{if(n>=10){s+=T[Math.floor(n/10)-1];n%=10}if(n)s+=U[n-1]}return s}
+function hebG(n){const s=heb(n);return s.length>1?s.slice(0,-1)+'״'+s.slice(-1):s+'׳'}
+const VAL={};[...U].forEach((c,i)=>VAL[c]=i+1);[...T].forEach((c,i)=>VAL[c]=(i+1)*10);[...H].forEach((c,i)=>VAL[c]=(i+1)*100);
+Object.assign(VAL,{ך:20,ם:40,ן:50,ף:80,ץ:90});
+function parseNum(q){q=q.trim().replace(/^פרק\s*/,'');if(/^\d+$/.test(q))return +q;const s=q.replace(/[״"׳'\s]/g,'');if(!s||![...s].every(c=>VAL[c]))return 0;const n=[...s].reduce((a,c)=>a+VAL[c],0);return n<=150&&heb(n).replace(/[״"׳'\s]/g,'')==s?n:0}
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const MONTH=[[1,9],[10,17],[18,22],[23,28],[29,34],[35,38],[39,43],[44,48],[49,54],[55,59],[60,65],[66,68],[69,71],[72,76],[77,78],[79,82],[83,87],[88,89],[90,96],[97,103],[104,105],[106,107],[108,112],[113,118],[119,119,1,96],[119,119,97,176],[120,134],[135,139],[140,144],[145,150]];
+const WEEK=[[1,29],[30,50],[51,72],[73,89],[90,106],[107,119],[120,150]];
+const BOOKS=[[1,41],[42,72],[73,89],[90,106],[107,150]];
+const BNAME=['ספר ראשון','ספר שני','ספר שלישי','ספר רביעי','ספר חמישי'];
+const AB='אבגדהוזחטיכלמנסעפצקרשת';
+const segs=r=>{if(r[2])return[{c:r[0],f:r[2],t:r[3]}];const a=[];for(let c=r[0];c<=r[1];c++)a.push({c});return a};
+const rlabel=r=>r[2]?`קיט, ${r[2]==1?'א–צו':'צז–קעו'}`:r[0]==r[1]?heb(r[0]):`${heb(r[0])}–${heb(r[1])}`;
+function hdate(d){try{const y=parseInt(new Intl.DateTimeFormat('en-u-ca-hebrew',{year:'numeric'}).format(d),10),mo=new Intl.DateTimeFormat('he-IL-u-ca-hebrew',{month:'long'}).format(d);return `${hebG(hday(d))} ב${mo.replace(/^ב/,'')} ${hebG(y%1000)}`}catch(e){return ''}}
+function hday(d){try{return parseInt(new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric'}).format(d),10)}catch(e){return d.getDate()}}
+const now=new Date(), dm=Math.min(30,hday(now)||1), wd=now.getDay();
+const tmw=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+const lastDay=dm==29&&hday(tmw)==1;
+const CM={md:'מצודת דוד',ra:'רש"י',mz:'מצודת ציון',ml:'מלבי"ם'},C={};let cm=st.get('cm','');if(cm&&!CM[cm])cm='';
+let fs=st.get('fs',28), noTaam=st.get('nt',false), marks=st.get('marks',[]);
+const applyFs=()=>document.documentElement.style.setProperty('--fs',fs+'px');applyFs();
+const strip=s=>s.replace(/ ?׀/g,'').replace(/[֑-ֽ֯]/g,'');
+const norm=s=>s.replace(/[֑-ׇ]/g,'').replace(/־/g,' ').replace(/[׃]/g,'');
+function renderToday(){
+ const last=st.get('last',null);
+ let h=`<button class="card" data-go="d${dm}"><small>תהילים · יום ${hebG(dm)} בחודש${lastDay?' (וגם יום ל׳)':''}</small><b>${rlabel(MONTH[dm-1])}${lastDay?' + '+rlabel(MONTH[29]):''}</b></button>
+ <button class="card" data-go="w${wd}"><small>תהילים · יום ${DAYS[wd]} בשבוע</small><b>${rlabel(WEEK[wd])}</b></button>`;
+ if(PD){const c=curPar();h+=`<button class="card" data-go="parasha"><small>פרשת השבוע · ${esc(LOC.city)}</small><b>${c[1].map(i=>PD.p[i].he).join('–')}</b></button>`}
+ h+=`<button class="card" data-go="daf"><small>הדף היומי בגמרא</small><b>${dafName(DT[0],DT[1])}</b></button>`;
+ if(last)h+=`<button class="card" data-go="p${last}"><small>המשך קריאה</small><b>פרק ${heb(last)}</b></button>`;
+ $('#today').innerHTML=h;$('#hd').textContent=hdate(now);
+}
+function verses(c,f,t,mark119){
+ const vs=P[c-1];f=f||1;t=t||vs.length;let h='';
+ for(let i=f;i<=t;i++){
+  if(c==119&&(i-1)%8==0)h+=`<span class="ot">${AB[(i-1)/8]}</span>`;
+  const s=noTaam?strip(vs[i-1]):vs[i-1];
+  h+=`<span class="v" id="v${c}-${i}"><sup>${heb(i)}</sup>${esc(s)} </span>`;
+  if(cm&&C[cm]){const x=(C[cm][c]||{})[i];if(x)h+=`<div class="cm">${fmt(x)}</div>`}
+ }return h}
+function fmt(x){return x.split(/\s+:\s+/).map(p=>{const k=p.indexOf('. ');return k>0&&k<60?`<b>${esc(p.slice(0,k+1))}</b> ${esc(p.slice(k+2))}`:esc(p)}).join('<br>')}
+function loadCm(k,cb){if(!k||C[k])return cb();M.querySelectorAll('.txt').forEach(t=>t.insertAdjacentHTML('beforebegin','<p class="sub" data-ld>טוען את הפירוש…</p>'));
+ fetch(k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{C[k]=d;cb()}).catch(()=>{M.querySelectorAll('[data-ld]').forEach(e=>e.textContent='לא ניתן היה לטעון את הפירוש. נסו שוב.')})}
+function tools(){return `<div class="tools"><button id="fm" aria-label="הקטנת גופן">א−</button><button id="fp" aria-label="הגדלת גופן">א+</button><button id="tt" aria-pressed="${!noTaam}">${noTaam?'הצג טעמים':'הסתר טעמים'}</button><select id="cs" aria-label="פירוש"><option value="">בלי פירוש</option>${Object.entries(CM).map(([k,n])=>`<option value="${k}" ${k==cm?'selected':''}>פירוש: ${n}</option>`).join('')}</select><span class="sp"></span>`}
+function bindTools(re){$('#fm').onclick=()=>{fs=Math.max(16,fs-2);st.set('fs',fs);applyFs()};$('#fp').onclick=()=>{fs=Math.min(48,fs+2);st.set('fs',fs);applyFs()};$('#tt').onclick=()=>{noTaam=!noTaam;st.set('nt',noTaam);re()};$('#cs').onchange=e=>{cm=e.target.value;st.set('cm',cm);loadCm(cm,re)}}
+function reader(title,sub,list,pager,pray){
+ const one=list.length==1&&!list[0].f;const c=list[0].c;
+ let h=`<h2>${title}</h2><p class="sub">${sub}</p>${tools()}${one?`<button id="bm" class="${marks.includes(c)?'pill':''}">${marks.includes(c)?'★ בסימניות':'☆ הוסף לסימניות'}</button>${doneBtn('ps',c,'קראתי')}`:''}</div>`;
+ if(pray)h+=prayer('pre');
+ h+=list.map(s=>`<section class="chap">${list.length>1||s.f?`<h3>פרק ${heb(s.c)}${s.f?` <small style="font-size:.6em;color:var(--mute)">פסוקים ${heb(s.f)}–${heb(s.t)}</small>`:''}</h3>`:''}<div class="txt${cm?' cmon':''}">${verses(s.c,s.f,s.t)}</div>${one?'':`<div class="chkrow">${doneBtn('ps',s.c,'קראתי את פרק '+heb(s.c))}</div>`}</section>`).join('');
+ if(!one){const cs=[...new Set(list.map(s=>s.c))];h+=`<div class="chkrow"><button class="dnall pill" type="button" data-cs="${cs.join(',')}">✓ סמן שקראתי את כל ${cs.length} הפרקים</button></div>`}
+ if(pray)h+=prayer('post');
+ if(pager)h+=`<div class="pager">${pager}</div>`;
+ if(cm&&!C[cm]){M.innerHTML=h;loadCm(cm,()=>reader(title,sub,list,pager,pray));return}
+ M.innerHTML=h;bindTools(()=>reader(title,sub,list,pager,pray));
+ if(one){st.set('last',c);$('#bm').onclick=()=>{marks=marks.includes(c)?marks.filter(x=>x!=c):[...marks,c].sort((a,b)=>a-b);st.set('marks',marks);reader(title,sub,list,pager)}}
+}
+const vcount=list=>list.reduce((a,s)=>a+((s.t||P[s.c-1].length)-(s.f||1)+1),0);
+
+const SH=[['ברכות','Berakhot',64,1],['שבת','Shabbat',157,2],['עירובין','Eruvin',105,3],['פסחים','Pesachim',121,4],['שקלים','Jerusalem_Talmud_Shekalim',22,0],['יומא','Yoma',88,6],['סוכה','Sukkah',56,7],['ביצה','Beitzah',40,8],['ראש השנה','Rosh_Hashanah',35,5],['תענית','Taanit',31,9],['מגילה','Megillah',32,10],['מועד קטן','Moed_Katan',29,11],['חגיגה','Chagigah',27,12],['יבמות','Yevamot',122,13],['כתובות','Ketubot',112,14],['נדרים','Nedarim',91,15],['נזיר','Nazir',66,16],['סוטה','Sotah',49,17],['גיטין','Gittin',90,18],['קידושין','Kiddushin',82,19],['בבא קמא','Bava_Kamma',119,20],['בבא מציעא','Bava_Metzia',119,21],['בבא בתרא','Bava_Batra',176,22],['סנהדרין','Sanhedrin',113,23],['מכות','Makkot',24,24],['שבועות','Shevuot',49,25],['עבודה זרה','Avodah_Zarah',76,26],['הוריות','Horayot',14,27],['זבחים','Zevachim',120,28],['מנחות','Menachot',110,29],['חולין','Chullin',142,30],['בכורות','Bekhorot',61,31],['ערכין','Arakhin',34,32],['תמורה','Temurah',34,33],['כריתות','Keritot',28,34],['מעילה','Meilah',37,35],['נדה','Niddah',73,37]];
+function dafOf(d){let n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2020,0,5))/864e5);n=((n%2711)+2711)%2711;for(let t=0;t<SH.length;t++){if(n<SH[t][2]-1)return[t,n+2];n-=SH[t][2]-1}return[0,2]}
+const DT=dafOf(now),DF={};let showRashi=st.get('rashi',false);
+function dafSrc(t,n){const s=SH[t];if(s[1]=='Meilah'){if(n>=23&&n<=25)return[0,'Kinnim'];if(n>=26&&n<=33)return[36,'Tamid'];if(n>=34)return[0,'Middot']}return[s[3],s[1]]}
+function dafName(t,n){const s=SH[t];let nm=s[0];if(s[1]=='Meilah'){if(n>=23&&n<=25)nm='מעילה (קינים)';else if(n>=26&&n<=33)nm='מעילה (תמיד)';else if(n>=34)nm='מעילה (מידות)'}return `${nm} ${hebG(n)}`}
+function dafStep(t,n,k){n+=k;if(n>SH[t][2]){t=(t+1)%SH.length;n=2}else if(n<2){t=(t+SH.length-1)%SH.length;n=SH[t][2]}return[t,n]}
+function dafView(t,n){
+ const [id,en]=dafSrc(t,n),isToday=t==DT[0]&&n==DT[1],ins=(window.INS||{})[`${id}-${n}`];
+ const pv=dafStep(t,n,-1),nx=dafStep(t,n,1);
+ const sef=en=='Jerusalem_Talmud_Shekalim'?'https://www.sefaria.org.il/Jerusalem_Talmud_Shekalim':`https://www.sefaria.org.il/${en}.${n}a?lang=he`;
+ let h=`<h2>דף יומי · ${dafName(t,n)}</h2><p class="sub">${isToday?'הדף של היום, '+esc(hdate(now)):'מסכת '+SH[t][0]+', דף '+hebG(n)} · <a href="${sef}" target="_blank" rel="noopener">לדף בספריא, עם ניקוד ותרגום</a></p>`;
+ h+=ins?`<div class="ins"><h4>תובנות מהדף</h4><p style="margin:0;font-size:17px">${esc(ins.s)}</p>${ins.w?`<p class="gl"><b>מילון קצר:</b> ${ins.w.map(([k,v])=>`<span><i>${esc(k)}</i> = ${esc(v)}</span>`).join(' · ')}</p>`:''}${ins.a.map((x,j)=>`<article class="it"><h5>${j+1}. ${esc(x.t)}</h5><p><b class="lb">מה קורה בגמרא</b> ${esc(x.b)}</p>${x.d?`<details class="dd"><summary>עיון מעמיק: המקורות והסוגיה</summary><p>${esc(x.d)}</p></details>`:''}${x.n?`<p class="nw"><b class="lb">ובעולם שלנו</b> ${esc(x.n)}</p>`:''}${x.h?`<p class="hl"><b>הלכה למעשה:</b> ${esc(x.h)}</p>`:''}${x.q?`<p class="qq"><b class="lb">שאלה למחשבה</b>${esc(x.q)}</p>`:''}</article>`).join('')}</div>`:`<div class="ins"><h4>תובנות מהדף</h4><p style="margin:0">עדיין לא נכתבו תובנות לדף הזה. כרגע יש תובנות לדפים ערכין יט עד כה.</p></div>`;
+ h+=`<div class="tools"><button id="fm" aria-label="הקטנת גופן">א−</button><button id="fp" aria-label="הגדלת גופן">א+</button><button id="rb" aria-pressed="${showRashi}" class="${showRashi?'pill':''}">${showRashi?'הסתר רש״י':'הצג רש״י'}</button>${doneBtn('daf',`${id}-${n}`,'למדתי את הדף')}<span class="sp"></span>${isToday?'':`<button data-go="daf">לדף של היום</button>`}</div><div id="dt"><p class="sub">טוען את הגמרא…</p></div>`;
+ h+=`<div class="pager"><button data-go="daf-${pv[0]}-${pv[1]}">→ ${dafName(pv[0],pv[1])}</button><button data-go="daf-${nx[0]}-${nx[1]}">${dafName(nx[0],nx[1])} ←</button></div>`;
+ M.innerHTML=h;
+ $('#fm').onclick=()=>{fs=Math.max(16,fs-2);st.set('fs',fs);applyFs()};$('#fp').onclick=()=>{fs=Math.min(48,fs+2);st.set('fs',fs);applyFs()};
+ $('#rb').onclick=()=>{showRashi=!showRashi;st.set('rashi',showRashi);dafView(t,n)};
+ const fill=()=>{const D=DF[id],p=D&&D[n];if(!p){$('#dt').innerHTML=`<div class="empty">הטקסט של הדף הזה לא כלול באפליקציה. אפשר לקרוא אותו <a href="${sef}" target="_blank" rel="noopener">בספריא</a>.</div>`;return}
+  $('#dt').innerHTML=['a','b'].filter(a=>p[a]).map(a=>`<section class="chap"><h3>עמוד ${a=='a'?'א':'ב'}</h3><div class="gm">${esc(p[a].g||'').replace(/\n/g,'<br>')}</div>${showRashi&&p[a].r?`<div class="rs"><b>רש״י</b>\n${esc(p[a].r)}</div>`:''}</section>`).join('')};
+ if(!id||DF[id])return fill();
+ fetch(`daf/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{DF[id]=d;fill()}).catch(()=>{$('#dt').innerHTML=`<div class="empty">לא ניתן היה לטעון את הגמרא. <a href="${sef}" target="_blank" rel="noopener">לקריאה בספריא</a>.</div>`});
+}
+
+function sunset(d,lat,lon){const r=Math.PI/180;const jd=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)/864e5+2440587.5;const n=Math.round(jd-2451545+0.0008);const Js=n-lon/360;const M=(357.5291+0.98560028*Js)%360;const C=1.9148*Math.sin(M*r)+0.02*Math.sin(2*M*r)+0.0003*Math.sin(3*M*r);const L=(M+C+282.9372)%360;const Jt=2451545+Js+0.0053*Math.sin(M*r)-0.0069*Math.sin(2*L*r);const sd=Math.sin(L*r)*Math.sin(23.44*r),cd=Math.cos(Math.asin(sd));const cw=(Math.sin(-0.833*r)-Math.sin(lat*r)*sd)/(Math.cos(lat*r)*cd);if(cw<-1||cw>1)return null;const w=Math.acos(cw)/r;return new Date((Jt+w/360-2440587.5)*864e5)}
+const ZN={'Asia/Jerusalem':['ירושלים',31.78,35.22,1],'Asia/Tel_Aviv':['תל אביב',32.08,34.78,1],'Asia/Hebron':['ירושלים',31.78,35.22,1],'Asia/Gaza':['ירושלים',31.78,35.22,1],
+'America/New_York':['ניו יורק',40.71,-74.01],'America/Chicago':['שיקגו',41.88,-87.63],'America/Denver':['דנוור',39.74,-104.99],'America/Los_Angeles':['לוס אנג׳לס',34.05,-118.24],'America/Phoenix':['פיניקס',33.45,-112.07],'America/Toronto':['טורונטו',43.65,-79.38],'America/Montreal':['מונטריאול',45.5,-73.57],'America/Mexico_City':['מקסיקו סיטי',19.43,-99.13],'America/Panama':['פנמה',8.98,-79.52],'America/Sao_Paulo':['סאו פאולו',-23.55,-46.63],'America/Argentina/Buenos_Aires':['בואנוס איירס',-34.6,-58.38],'America/Bogota':['בוגוטה',4.71,-74.07],'America/Lima':['לימה',-12.05,-77.04],'America/Miami':['מיאמי',25.76,-80.19],
+'Europe/London':['לונדון',51.51,-0.13],'Europe/Paris':['פריז',48.86,2.35],'Europe/Berlin':['ברלין',52.52,13.4],'Europe/Rome':['רומא',41.9,12.5],'Europe/Madrid':['מדריד',40.42,-3.7],'Europe/Amsterdam':['אמסטרדם',52.37,4.9],'Europe/Brussels':['בריסל',50.85,4.35],'Europe/Antwerp':['אנטוורפן',51.22,4.4],'Europe/Zurich':['ציריך',47.38,8.54],'Europe/Vienna':['וינה',48.21,16.37],'Europe/Prague':['פראג',50.08,14.44],'Europe/Budapest':['בודפשט',47.5,19.04],'Europe/Warsaw':['ורשה',52.23,21.01],'Europe/Athens':['אתונה',37.98,23.73],'Europe/Bucharest':['בוקרשט',44.43,26.1],'Europe/Kiev':['קייב',50.45,30.52],'Europe/Kyiv':['קייב',50.45,30.52],'Europe/Moscow':['מוסקבה',55.76,37.62],'Europe/Istanbul':['איסטנבול',41.01,28.98],'Europe/Lisbon':['ליסבון',38.72,-9.14],'Europe/Dublin':['דבלין',53.35,-6.26],
+'Asia/Dubai':['דובאי',25.2,55.27],'Asia/Tbilisi':['טביליסי',41.72,44.79],'Asia/Bangkok':['בנגקוק',13.76,100.5],'Asia/Kolkata':['מומבאי',19.08,72.88],'Asia/Kathmandu':['קטמנדו',27.72,85.32],'Asia/Singapore':['סינגפור',1.35,103.82],'Asia/Hong_Kong':['הונג קונג',22.32,114.17],'Asia/Shanghai':['שנגחאי',31.23,121.47],'Asia/Tokyo':['טוקיו',35.68,139.69],'Asia/Ho_Chi_Minh':['הו צ׳י מין',10.82,106.63],'Asia/Manila':['מנילה',14.6,120.98],
+'Australia/Sydney':['סידני',-33.87,151.21],'Australia/Melbourne':['מלבורן',-37.81,144.96],'Africa/Johannesburg':['יוהנסבורג',-26.2,28.05],'Africa/Cairo':['קהיר',30.04,31.24],'Africa/Casablanca':['קזבלנקה',33.57,-7.59]};
+function locInfo(){let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ const g=st.get('geo',null),mode=st.get('loc','auto');let city,lat,lon,il;
+ if(g){city='המיקום שלך';lat=g[0];lon=g[1];il=lat>29.4&&lat<33.4&&lon>34.2&&lon<35.95}
+ else if(ZN[tz]){[city,lat,lon,il]=ZN[tz];il=!!il}
+ else{const off=-now.getTimezoneOffset()/60;city=(tz.split('/').pop()||'').replace(/_/g,' ')||'לא ידוע';lat=40;lon=off*15;il=false}
+ if(mode=='il')il=true;if(mode=='dia')il=false;return{tz,city,lat,lon,il,mode}}
+const LOC=locInfo();
+function nextShabbat(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((6-d.getDay()+7)%7));
+ const end=sunset(d,LOC.lat,LOC.lon);const fin=end?new Date(end.getTime()+(LOC.il?40:42)*6e4):null;
+ if(fin&&new Date()>fin)d.setDate(d.getDate()+7);return d}
+function shabbatTimes(sat){const fri=new Date(sat);fri.setDate(sat.getDate()-1);const a=sunset(fri,LOC.lat,LOC.lon),b=sunset(sat,LOC.lat,LOC.lon);if(!a||!b)return null;
+ const jer=LOC.city=='ירושלים'&&!st.get('geo',null);return{in:new Date(a.getTime()-(jer?40:18)*6e4),out:new Date(b.getTime()+(LOC.il?40:42)*6e4)}}
+const hm=d=>d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+function locBar(){const t=shabbatTimes(nextShabbat());
+ return `<div class="loc"><span><b>${esc(LOC.city)}</b> · ${LOC.il?'מנהג ארץ ישראל':'מנהג חוץ לארץ'} · השעה <b id="clk">${hm(new Date())}</b>${t?` · כניסת שבת ${hm(t.in)} · צאת שבת ${hm(t.out)}`:''}</span>
+ <select id="locm" aria-label="מיקום"><option value="auto" ${LOC.mode=='auto'?'selected':''}>זיהוי אוטומטי</option><option value="il" ${LOC.mode=='il'?'selected':''}>תמיד ארץ ישראל</option><option value="dia" ${LOC.mode=='dia'?'selected':''}>תמיד חוץ לארץ</option></select>
+ <button id="geob" type="button">זיהוי מיקום מדויק</button></div>`}
+function bindLoc(){const m=$('#locm');if(m)m.onchange=e=>{st.set('loc',e.target.value);location.reload()};
+ const g=$('#geob');if(g)g.onclick=()=>{g.textContent='מאתר…';try{navigator.geolocation.getCurrentPosition(p=>{st.set('geo',[p.coords.latitude,p.coords.longitude]);location.reload()},()=>{g.textContent='הדפדפן כאן לא מאפשר זיהוי מיקום. המיקום נקבע לפי אזור הזמן של המכשיר.';g.disabled=true},{timeout:10000})}catch(e){g.textContent='זיהוי מיקום לא זמין כאן';g.disabled=true}}}
+setInterval(()=>{const c=document.getElementById('clk');if(c)c.textContent=hm(new Date())},20000);
+const BK={Gen:'בראשית',Exod:'שמות',Lev:'ויקרא',Num:'במדבר',Deut:'דברים'},AL=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי'],TB={};let PD=null;
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const SCH=()=>LOC.il?PD.s:(PD.d||PD.s);
+function curPar(){const t=ymd(nextShabbat()),S=SCH();return S.find(x=>x[0]>=t)||S[S.length-1]}
+const pcv=s=>s.split(':').map(Number);
+const cvHeb=s=>{const [c,v]=pcv(s);return `${heb(c)}, ${heb(v)}`};
+function insHtml(ins,title){return `<div class="ins"><h4>${esc(title)}</h4><p style="margin:0;font-size:17px">${esc(ins.s)}</p>${ins.a.map((x,j)=>`<article class="it"><h5>${j+1}. ${esc(x.t)}</h5><p><b class="lb">מה כתוב בפרשה</b> ${esc(x.b)}</p>${x.n?`<p class="nw"><b class="lb">ובעולם שלנו</b> ${esc(x.n)}</p>`:''}${x.q?`<p class="qq"><b class="lb">שאלה למחשבה</b>${esc(x.q)}</p>`:''}</article>`).join('')}${ins.src?`<p style="margin:12px 0 0;font-size:14px"><a href="${ins.src}" target="_blank" rel="noopener">למאמר המקורי</a></p>`:''}</div>`}
+function parView(idxs,date){
+ const ps=idxs.map(i=>PD.p[i]),name=ps.map(p=>p.he).join('–'),isCur=date&&date==curPar()[0];
+ const first=idxs[0],last=idxs[idxs.length-1],pv=(first+53)%54,nx=(last+1)%54;
+ let h=`<h2>פרשת ${esc(name)}</h2><p class="sub">${date?(isCur?'פרשת השבוע, ':'')+'שבת '+esc(hdate(new Date(date+'T12:00:00'))):'ספר '+BK[ps[0].b]} · ${ps.map(p=>`${BK[p.b]} ${cvHeb(p.s)} עד ${cvHeb(p.e)}`).join(' · ')}</p>`;
+ h+=locBar();
+ ps.forEach(p=>{const ins=(window.PINS||{})[p.en];if(ins)h+=insHtml(ins,(ins.tag||'תובנות מהפרשה')+(ps.length>1?' · '+p.he:''))});
+ if(!ps.some(p=>(window.PINS||{})[p.en]))h+=`<div class="ins"><h4>תורה ורפואה סינית</h4><p style="margin:0">עדיין לא נכתבו תובנות לפרשה הזו. כרגע יש תובנות לפרשות מקץ וויקרא.</p></div>`;
+ h+=`<div class="tools"><button id="fm" aria-label="הקטנת גופן">א−</button><button id="fp" aria-label="הגדלת גופן">א+</button><button id="tt" aria-pressed="${!noTaam}">${noTaam?'הצג טעמים':'הסתר טעמים'}</button>${doneBtn('par',ps.map(p=>p.en).join('-'),'למדתי את הפרשה')}<span class="sp"></span>${isCur?'':'<button data-go="parasha">לפרשת השבוע</button>'}</div><div id="pt"><p class="sub">טוען את הפרשה…</p></div>`;
+ h+=`<div class="pager"><button data-go="parasha-${pv}">→ ${PD.p[pv].he}</button><button data-go="parasha-${nx}">${PD.p[nx].he} ←</button></div>`;
+ h+=`<h3 style="font:800 22px 'Frank Ruhl Libre',serif;margin:34px 0 10px">כל הפרשות</h3>${['Gen','Exod','Lev','Num','Deut'].map(b=>`<p class="sub" style="margin:14px 0 6px">${BK[b]}</p><div class="list" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${PD.p.map((p,i)=>p.b==b?`<button data-go="parasha-${i}" ${idxs.includes(i)?'class="pill"':''} style="justify-content:center">${p.he}</button>`:'').join('')}</div>`).join('')}`;
+ M.innerHTML=h;bindLoc();
+ $('#fm').onclick=()=>{fs=Math.max(16,fs-2);st.set('fs',fs);applyFs()};$('#fp').onclick=()=>{fs=Math.min(48,fs+2);st.set('fs',fs);applyFs()};
+ $('#tt').onclick=()=>{noTaam=!noTaam;st.set('nt',noTaam);parView(idxs,date)};
+ const books=[...new Set(ps.map(p=>p.b))];
+ Promise.all(books.map(b=>TB[b]?TB[b]:fetch(`torah/${b}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>TB[b]=d))).then(()=>{
+  $('#pt').innerHTML=ps.map(p=>{const T=TB[p.b];return (ps.length>1?`<h3 style="font:800 26px 'Frank Ruhl Libre',serif;margin:20px 0 0">פרשת ${p.he}</h3>`:'')+p.al.map((r,k)=>{const [c1,v1]=pcv(r[0]),[c2,v2]=pcv(r[1]);let t='';
+   for(let c=c1;c<=c2;c++){const vs=T[c-1]||[];for(let v=(c==c1?v1:1);v<=(c==c2?v2:vs.length);v++){const s=vs[v-1];if(s==null)continue;t+=`<span class="v"><sup>${heb(c)}:${heb(v)}</sup>${esc(noTaam?strip(s):s)} </span>`}}
+   return `<section class="chap"><h3>${AL[k]} <small style="font-size:.55em;color:var(--mute)">${cvHeb(r[0])} – ${cvHeb(r[1])}</small></h3><div class="txt">${t}</div></section>`}).join('')}).join('')
+ }).catch(()=>{$('#pt').innerHTML='<div class="empty">לא ניתן היה לטעון את טקסט הפרשה. רעננו את הדף.</div>'});
+}
+function parRoute(v){view2('parasha');const go=()=>{let m=v.match(/^parasha-(\d+)$/);if(m){const i=Math.min(53,+m[1]);const s=SCH().find(x=>x[0]>=ymd(now)&&x[1].includes(i));return parView(s?s[1]:[i],s?s[0]:null)}const c=curPar();parView(c[1],c[0])};
+ if(PD)return go();M.innerHTML='<p class="sub">טוען…</p>';fetch('parasha.json').then(r=>r.json()).then(d=>{PD=d;go();renderToday()}).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הפרשות.</div>'})}
+function view2(k){for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',String(b.dataset.v==k))}
+function view(v){viewIn(v);toMain();const a=document.querySelector('#tabs button[aria-current="true"]');if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'})}
+function viewIn(v){
+ for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',String(v.startsWith(b.dataset.v)||(v[0]=='p'&&b.dataset.v=='all')||(v[0]=='d'&&b.dataset.v=='month')||(v[0]=='w'&&/^w\d/.test(v)&&b.dataset.v=='week')||(v[0]=='b'&&/^b\d/.test(v)&&b.dataset.v=='books')));
+ let m;
+ if(v=='parasha'||/^parasha-\d+$/.test(v))return parRoute(v);
+ if(v=='zmanim')return zmView();
+ if(v=='group')return groupView(null);
+ if(/^g-[a-z0-9]+$/.test(v))return groupView(v.slice(2));
+ if(v=='daf'){view2('daf');return dafView(DT[0],DT[1])}
+ if(m=v.match(/^daf-(\d+)-(\d+)$/)){view2('daf');const t=Math.min(SH.length-1,+m[1]);return dafView(t,Math.min(SH[t][2],Math.max(2,+m[2])))}
+ if(m=v.match(/^p(\d+)$/)){const c=Math.min(150,Math.max(1,+m[1]));
+  reader(`פרק ${heb(c)}`,`${P[c-1].length} פסוקים · ${BNAME[BOOKS.findIndex(b=>c>=b[0]&&c<=b[1])]}`,[{c}],
+   `<button data-go="p${c>1?c-1:150}">→ פרק ${heb(c>1?c-1:150)}</button><button data-go="p${c<150?c+1:1}">פרק ${heb(c<150?c+1:1)} ←</button>`)}
+ else if(m=v.match(/^d(\d+)$/)){const d=Math.min(30,Math.max(1,+m[1]));let l=segs(MONTH[d-1]);if(d==29&&lastDay)l=l.concat(segs(MONTH[29]));
+  reader(`יום ${hebG(d)} בחודש`,`פרקים ${rlabel(MONTH[d-1])}${d==29&&lastDay?' ו־'+rlabel(MONTH[29])+' (החודש חסר)':''} · ${vcount(l)} פסוקים`,l,
+   `<button data-go="d${d>1?d-1:30}">→ יום ${hebG(d>1?d-1:30)}</button><button data-go="d${d<30?d+1:1}">יום ${hebG(d<30?d+1:1)} ←</button>`,1)}
+ else if(m=v.match(/^w(\d)$/)){const d=+m[1]%7,l=segs(WEEK[d]);
+  reader(`יום ${DAYS[d]}`,`פרקים ${rlabel(WEEK[d])} · ${vcount(l)} פסוקים`,l,`<button data-go="w${(d+6)%7}">→ יום ${DAYS[(d+6)%7]}</button><button data-go="w${(d+1)%7}">יום ${DAYS[(d+1)%7]} ←</button>`,1)}
+ else if(m=v.match(/^b(\d)$/)){const b=Math.min(4,+m[1]),l=segs(BOOKS[b]);reader(BNAME[b],`פרקים ${rlabel(BOOKS[b])}`,l,'')}
+ else if(v=='month'){M.innerHTML=`<h2>חלוקה חודשית</h2><p class="sub">כל ספר התהילים בשלושים יום, לפי ימי החודש העברי. היום יום ${hebG(dm)}.</p><div class="list">${MONTH.map((r,i)=>`<button data-go="d${i+1}" ${i+1==dm?'class="pill"':''}>יום ${hebG(i+1)}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
+ else if(v=='week'){M.innerHTML=`<h2>חלוקה שבועית</h2><p class="sub">כל ספר התהילים בשבעה ימים.</p><div class="list">${WEEK.map((r,i)=>`<button data-go="w${i}" ${i==wd?'class="pill"':''}>יום ${DAYS[i]}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
+ else if(v=='books'){M.innerHTML=`<h2>חמשת הספרים</h2><p class="sub">חלוקת ספר תהילים לחמישה ספרים, כחמשה חומשי תורה.</p><div class="list">${BOOKS.map((r,i)=>`<button data-go="b${i}">${BNAME[i]}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
+ else if(v=='marks'){M.innerHTML=`<h2>ההתקדמות שלי</h2>${progressHtml()}<div class="ins"><h4>תזכורות</h4><p style="margin:0">קובץ יומן עם תזכורת כל בוקר ב־7:00 לתהילים ולדף היומי, ותזכורת בכל יום שישי בצהריים לפרשה ולזמני השבת. פותחים את הקובץ והתזכורות נכנסות ליומן בטלפון.</p><p style="margin:10px 0 0"><button id="icsb" class="pill" type="button">הוסף תזכורות ליומן</button> <span id="icsm" class="sub"></span></p></div><div class="ins"><h4>אפליקציה בטלפון</h4><p style="margin:0">באתר בנטליפיי אפשר להתקין את האפליקציה במסך הבית, והיא עובדת גם בלי אינטרנט. באייפון: כפתור השיתוף בספארי ואז „הוספה למסך הבית”. באנדרואיד: תפריט כרום ואז „התקנת אפליקציה”.</p>${window.DEFERRED_INSTALL?'<p style="margin:10px 0 0"><button id="instb" class="pill" type="button">התקן עכשיו</button></p>':''}</div><h3 style="font:800 22px 'Frank Ruhl Libre',serif">סימניות</h3><p class="sub">פרקים ששמרת. הסימניות נשמרות בדפדפן הזה בלבד.</p>${marks.length?`<div class="grid">${marks.map(c=>`<button data-go="p${c}">${heb(c)}</button>`).join('')}</div>`:'<div class="empty">עדיין אין סימניות. פתחו פרק ולחצו על „הוסף לסימניות”.</div>'}`;const ib=$('#icsb');if(ib)ib.onclick=()=>saveIcs($('#icsm'));const ins=$('#instb');if(ins)ins.onclick=()=>{window.DEFERRED_INSTALL.prompt();window.DEFERRED_INSTALL=null}}
+ else if(v=='name'){nameView()}
+ else if(v=='find'){findView()}
+ else{M.innerHTML=`<h2>כל הפרקים</h2><p class="sub">מאה וחמישים פרקים. בחרו פרק לקריאה. פרקים שסימנתם שקראתם מסומנים ב־✓ (${Object.keys(DONE.ps).length} מתוך 150).</p><div class="grid">${P.map((_,i)=>`<button data-go="p${i+1}" class="${marks.includes(i+1)?'mk':''}${DONE.ps[i+1]?' rd':''}" ${DONE.ps[i+1]?'aria-label="'+heb(i+1)+', נקרא"':''}>${heb(i+1)}</button>`).join('')}</div>`}
+}
+let firstView=1;function toMain(){if(firstView){firstView=0;window.scrollTo(0,0);return}const t=matchMedia('(min-width:900px)').matches?null:document.querySelector('.tabs'),y=M.getBoundingClientRect().top+window.scrollY-(t?t.getBoundingClientRect().height:0)-6;window.scrollTo(0,Math.max(0,y))}
+function nameView(){
+ const q=st.get('name','');
+ M.innerHTML=`<h2>תהילים לפי שם ותאריך לידה</h2><p class="sub">לפי המנהג, אומרים את פסוקי פרק קיט שמתחילים באותיות השם, ואחריהם את אותיות „נשמה”.</p>
+ <div class="ins" id="bdbox"><h4>תאריך לידה עברי והפרק האישי</h4><p style="margin:0 0 8px">מקלידים תאריך לידה לועזי, והאפליקציה ממירה אותו לתאריך העברי (אם הלידה הייתה אחרי השקיעה, מסמנים את התיבה, כי היום העברי כבר התחלף). לפי המנהג, אומרים כל יום את הפרק שמספרו כמספר השנה שהאדם נמצא בה: מי שמלאו לו 40 שנה אומר פרק מא. השנה מתחלפת ביום ההולדת העברי.</p><form class="search" id="bf" style="margin:0"><input type="date" id="bq" aria-label="תאריך לידה" value="${esc(st.get('bd',''))}"><label style="display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px"><input type="checkbox" id="bn" ${st.get('bdn',0)?'checked':''}>נולד אחרי השקיעה</label><button class="pill">חשב</button></form><div id="br"></div></div>
+ ${tools()}</div><form class="search" id="nf"><input id="nq" placeholder="לדוגמה: שרה בת רבקה" value="${esc(q)}" aria-label="שם"><button class="pill">הצג</button></form><div id="nr"></div>`;
+ const run=()=>{const s=$('#nq').value;st.set('name',s);
+  const fin={ך:'כ',ם:'מ',ן:'נ',ף:'פ',ץ:'צ'};const L=[...s].map(c=>fin[c]||c).filter(c=>AB.includes(c));
+  if(!L.length){$('#nr').innerHTML='<div class="empty">הקלידו שם באותיות עבריות.</div>';return}
+  const all=[...L,'נ','ש','מ','ה'];
+  if(cm&&!C[cm]){$('#nr').innerHTML='<p class="sub">טוען את הפירוש…</p>';loadCm(cm,run);return}
+  $('#nr').innerHTML=prayer('pre')+all.map((c,k)=>{const i=AB.indexOf(c);return `${k==L.length?'<h3 style="font:800 24px \'Frank Ruhl Libre\',serif;margin:30px 0 0">נשמה</h3>':''}<section class="chap"><h3>${c}</h3><div class="txt${cm?' cmon':''}">${verses(119,i*8+1,i*8+8)}</div></section>`}).join('')+prayer('post');
+ };
+ bindTools(run);$('#nf').onsubmit=e=>{e.preventDefault();run()};if(q)run();
+ const brun=()=>{const v=$('#bq').value,n=$('#bn').checked;st.set('bd',v);st.set('bdn',n?1:0);$('#br').innerHTML=v?birthPs(v,n):''};$('#bf').onsubmit=e=>{e.preventDefault();brun()};if(st.get('bd',''))brun();
+}
+const HF=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}),HFH=new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+function hparts(d){const o={};for(const p of HF.formatToParts(d))o[p.type]=p.value;return{d:+o.day,m:o.month,y:+o.year}}
+function sameHB(b,t,leap){let m=b.m;if(m=='Adar'&&leap)m='Adar II';if((m=='Adar I'||m=='Adar II')&&!leap)m='Adar';return t.m==m&&t.d==b.d}
+function hLeap(y){return(7*y+1)%19<7}
+function birthPs(v,after){const[Y,Mo,D]=v.split('-').map(Number);let bd=new Date(Date.UTC(Y,Mo-1,D));if(after)bd=new Date(bd.getTime()+864e5);
+ const n=new Date(),td=new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()));if(bd>td)return '<div class="empty">התאריך עוד לא הגיע.</div>';
+ const b=hparts(bd),t=hparts(td);let age=t.y-b.y;
+ // find this Hebrew year's birthday: scan the current Hebrew year up to today
+ let passed=false;for(let k=0;k<390;k++){const x=new Date(td.getTime()-k*864e5),h=hparts(x);if(h.y!=t.y)break;if(sameHB(b,h,hLeap(t.y))||(b.d==30&&h.d==29&&h.m==b.m&&hparts(new Date(x.getTime()+864e5)).d==1)){passed=true;break}}
+ if(!passed)age--;
+ // next birthday
+ let nx=null;for(let k=1;k<400;k++){const x=new Date(td.getTime()+k*864e5),h=hparts(x);if((sameHB(b,h,hLeap(h.y))||(b.d==30&&h.d==29&&h.m==b.m&&hparts(new Date(x.getTime()+864e5)).d==1))){nx=x;break}}
+ const ch=age+1,fmtG=x=>x.toLocaleDateString('he-IL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ const chp=c=>c<=150?`<a href="#p${c}" class="pill" style="text-decoration:none;display:inline-block;margin:4px 0">פרק ${heb(c)}</a>`:'<b>(אחרי פרק קנ ממשיכים לפי המנהג, למשל מתחילים מחדש)</b>';
+ return `<p style="margin:10px 0 4px">תאריך לידה עברי: <b>${HFH.format(bd)}</b>. גיל לפי הלוח העברי: <b>${age}</b>.</p>
+ <p style="margin:4px 0">הפרק שלך השנה: ${chp(ch)}</p>${nx?`<p class="sub" style="margin:4px 0">מיום ההולדת הבא (${HFH.format(nx)}, ${fmtG(nx)}) עוברים ל${ch+1<=150?'פרק '+heb(ch+1):'פרק הבא'}.</p>`:''}`}
+let PQ='';
+function findView(){
+ M.innerHTML=`<h2>חיפוש</h2><p class="sub">הקלידו מספר פרק (23 או כג) או מילים מתוך הפסוקים, בלי ניקוד.</p>
+ <form class="search" id="sf"><input id="sq" placeholder="לדוגמה: כג, או: ה׳ רועי" aria-label="חיפוש"><button class="pill">חפש</button></form><div id="sr"></div>`;
+ const run=()=>{const q=$('#sq').value.trim();if(!q){$('#sr').innerHTML='';return}
+  const n=parseNum(q);if(n>=1&&n<=150){$('#sr').innerHTML=`<button class="hit" data-go="p${n}"><b>מעבר לפרק</b><p>פרק ${heb(n)}</p></button>`}
+  if(/^\d+$/.test(q)&&!(+q>=1&&+q<=150)){$('#sr').innerHTML='<div class="empty">בספר תהילים יש 150 פרקים. הקלידו מספר בין 1 ל־150.</div>';return}
+  const w=norm(q).replace(/ה׳|ה'/g,'יהוה').split(/\s+/).filter(Boolean);if(!w.length||/^\d+$/.test(q))return;
+  const res=[];for(let c=1;c<=150&&res.length<200;c++)P[c-1].forEach((v,i)=>{const t=norm(v);if(w.every(x=>t.includes(x)))res.push([c,i+1,v])});
+  $('#sr').innerHTML+=`<p class="sub">${res.length?(res.length>=200?'יותר מ־200':res.length)+' פסוקים נמצאו':'לא נמצאו פסוקים. נסו מילה אחרת או בלי ניקוד.'}</p><div class="list">${res.slice(0,200).map(([c,i,v])=>`<button class="hit" data-go="p${c}"><b>פרק ${heb(c)}, פסוק ${heb(i)}</b><p>${esc(strip(v))}</p></button>`).join('')}</div>`;
+ };
+ $('#sf').onsubmit=e=>{e.preventDefault();$('#sr').innerHTML='';run()};if(PQ){$('#sq').value=PQ;PQ='';run()}else $('#sq').focus();
+}
+
+const ART='https://claude.ai/artifact/Xk225hTFt5nb3nx7QR2WDF';
+function shareUrl(){const hs=location.hash||'';const host=location.hostname||'';return /claude|anthropic|^$|usercontent/.test(host)||location.protocol=='blob:'||location.protocol=='about:'?ART+hs:location.origin+location.pathname+hs}
+function pageText(){const parts=[...M.querySelectorAll('.txt,.gm')].map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.cm,.ot').forEach(x=>x.remove());c.querySelectorAll('sup').forEach(x=>x.textContent='('+x.textContent+') ');return c.textContent.replace(/\s+/g,' ').trim()});return parts.join('\n\n')}
+function openShare(){const t=(M.querySelector('h2')||{}).textContent||'ספר תהילים',u=shareUrl();const msg=`${t}\n${u}`;
+ const go=async()=>{try{if(navigator.share){await navigator.share({title:t,text:t,url:u});return true}}catch(e){if(e&&e.name=='AbortError')return true}return false};
+ go().then(ok=>{if(ok)return;let d=$('#shp');if(d)d.remove();
+  M.insertAdjacentHTML('afterbegin',`<div id="shp" class="shp" role="dialog" aria-label="שיתוף"><b>שיתוף: ${esc(t)}</b><div class="shb">
+  <a class="sb" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">וואטסאפ</a>
+  <a class="sb" href="https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}" target="_blank" rel="noopener">טלגרם</a>
+  <a class="sb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}" target="_blank" rel="noopener">פייסבוק</a>
+  <button id="cpl" type="button">העתק קישור</button><button id="cpt" type="button">העתק את כל הטקסט</button><button id="shx" type="button" aria-label="סגירה">סגור</button></div><p id="shm" class="sub" style="margin:6px 0 0"></p></div>`);
+  const cp=(s,okm)=>{navigator.clipboard.writeText(s).then(()=>$('#shm').textContent=okm,()=>$('#shm').textContent='ההעתקה נחסמה כאן. סמנו את הטקסט והעתיקו ידנית.')};
+  $('#cpl').onclick=()=>cp(msg,'הקישור הועתק');$('#cpt').onclick=()=>cp(`${t}\n\n${pageText()}\n\n${u}`,'הטקסט המלא הועתק, אפשר להדביק בוואטסאפ');$('#shx').onclick=()=>$('#shp').remove();window.scrollTo({top:M.offsetTop-70,behavior:'smooth'})})}
+new MutationObserver(()=>{const tl=M.querySelector('.tools');if(tl&&!tl.querySelector('.shr')){tl.insertAdjacentHTML('beforeend','<button class="rdl" type="button">הקראה</button><button class="shr pill" type="button">שיתוף</button>');tl.querySelector('.shr').onclick=openShare;tl.querySelector('.rdl').onclick=e=>readAloud(e.currentTarget);if(speaking){speaking=false;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}}}).observe(M,{childList:true});
+
+/* ---------- zmanim ---------- */
+function sunAt(d,lat,lon,alt,rise){const r=Math.PI/180;const jd=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)/864e5+2440587.5;const n=Math.round(jd-2451545+0.0008);const Js=n-lon/360;const Mm=(357.5291+0.98560028*Js)%360;const Cc=1.9148*Math.sin(Mm*r)+0.02*Math.sin(2*Mm*r)+0.0003*Math.sin(3*Mm*r);const L=(Mm+Cc+282.9372)%360;const Jt=2451545+Js+0.0053*Math.sin(Mm*r)-0.0069*Math.sin(2*L*r);const sd=Math.sin(L*r)*Math.sin(23.44*r),cd=Math.cos(Math.asin(sd));const cw=(Math.sin(alt*r)-Math.sin(lat*r)*sd)/(Math.cos(lat*r)*cd);if(cw<-1||cw>1)return null;const w=Math.acos(cw)/r;return new Date((Jt+(rise?-w:w)/360-2440587.5)*864e5)}
+function zmanim(d){const {lat,lon}=LOC;const ne=sunAt(d,lat,lon,-0.833,1),sh=sunAt(d,lat,lon,-0.833,0);if(!ne||!sh)return null;const hz=(sh-ne)/12,at=k=>new Date(ne.getTime()+k*hz);
+ return [['עלות השחר',sunAt(d,lat,lon,-16.1,1)],['זמן ציצית ותפילין (משיכיר)',sunAt(d,lat,lon,-11.5,1)],['הנץ החמה',ne],['סוף זמן קריאת שמע (גר״א)',at(3)],['סוף זמן תפילה (גר״א)',at(4)],['חצות היום',at(6)],['מנחה גדולה',at(6.5)],['מנחה קטנה',at(9.5)],['פלג המנחה',at(10.75)],['שקיעה',sh],['צאת הכוכבים',sunAt(d,lat,lon,-8.5,0)]]}
+function zmView(){view2('zmanim');const z=zmanim(new Date());const nowT=new Date();
+ M.innerHTML=`<h2>זמני היום</h2><p class="sub">${esc(hdate(now))} · ${esc(LOC.city)}</p>${locBar()}${z?`<div class="list">${z.filter(x=>x[1]).map(([n,t])=>`<div class="zrow${t<nowT?' past':''}"><span>${n}</span><b>${hm(t)}</b></div>`).join('')}</div>`:'<div class="empty">לא ניתן לחשב זמנים למיקום הזה.</div>'}<p class="note">הזמנים מחושבים לפי נוסחה אסטרונומית ולפי המיקום שזוהה, ועשויים לסטות בדקה או שתיים. שעות זמניות לפי הגר״א, מהנץ עד השקיעה. לפסק הלכה יש לבדוק מול לוח מקומי.</p>`;bindLoc()}
+/* ---------- progress tracker ---------- */
+let DONE=st.get('done',{daf:{},ps:{},par:{}});const DAYS_L=st.get('days',[]);
+function markDay(){const t=ymd(new Date());if(!DAYS_L.includes(t)){DAYS_L.push(t);st.set('days',DAYS_L.slice(-800))}}
+function streak(){let s=0;const d=new Date();if(!DAYS_L.includes(ymd(d)))d.setDate(d.getDate()-1);while(DAYS_L.includes(ymd(d))){s++;d.setDate(d.getDate()-1)}return s}
+function doneBtn(kind,key,label){const on=!!DONE[kind][key];return `<button class="dn${on?' pill':''}" data-dk="${kind}" data-dkey="${key}" type="button">${on?'✓ '+label:'סמן ש'+label}</button>`}
+document.addEventListener('click',e=>{const a=e.target.closest('.dnall');if(!a)return;const t=ymd(new Date());a.dataset.cs.split(',').forEach(c=>{if(!DONE.ps[c])DONE.ps[c]=t});markDay();st.set('done',DONE);document.querySelectorAll('.dn[data-dk="ps"]').forEach(b=>{b.classList.add('pill');b.textContent=b.textContent.replace(/^סמן ש/,'✓ ')});a.textContent='✓ כל הפרקים סומנו. כל הכבוד!'});
+document.addEventListener('click',e=>{const b=e.target.closest('.dn');if(!b)return;const k=b.dataset.dk,key=b.dataset.dkey;if(DONE[k][key])delete DONE[k][key];else{DONE[k][key]=ymd(new Date());markDay()}st.set('done',DONE);const on=!!DONE[k][key];b.classList.toggle('pill',on);b.textContent=on?b.textContent.replace(/^סמן ש/,'✓ '):b.textContent.replace(/^✓ /,'סמן ש')});
+function progressHtml(){const nd=Object.keys(DONE.daf).length,np=Object.keys(DONE.ps).length,npar=Object.keys(DONE.par).length;
+ const bar=(n,t)=>`<div class="bar"><i style="width:${Math.min(100,n/t*100).toFixed(1)}%"></i></div>`;
+ return `<div class="prog"><div><small>רצף לימוד</small><b>${streak()==1?'יום אחד':streak()+' ימים'}</b></div><div><small>פרקי תהילים שקראתי</small><b>${np} מתוך 150</b>${bar(np,150)}</div><div><small>דפי גמרא שלמדתי</small><b>${nd} מתוך 2,711</b>${bar(nd,2711)}</div><div><small>פרשות שלמדתי</small><b>${npar} מתוך 54</b>${bar(npar,54)}</div></div>`}
+/* ---------- reminders (.ics) ---------- */
+function icsText(){const u=shareUrl().split('#')[0];const dt=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const st0=new Date();st0.setDate(st0.getDate()+1);st0.setHours(7,0,0,0);
+ const fri=new Date();fri.setDate(fri.getDate()+((5-fri.getDay()+7)%7||7));fri.setHours(12,0,0,0);
+ const ev=(id,s,rr,sum,desc)=>`BEGIN:VEVENT\r\nUID:${id}@sefer-tehillim\r\nDTSTAMP:${dt(new Date())}\r\nDTSTART:${dt(s)}\r\nDURATION:PT15M\r\nRRULE:${rr}\r\nSUMMARY:${sum}\r\nDESCRIPTION:${desc} ${u}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:PT0M\r\nDESCRIPTION:${sum}\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
+ return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sefer Tehillim//HE\r\n${ev('daily',st0,'FREQ=DAILY','תהילים ודף יומי','פרקי התהילים של היום והדף היומי:')}${ev('friday',fri,'FREQ=WEEKLY;BYDAY=FR','שבת שלום! פרשת השבוע וזמני שבת','פרשת השבוע וזמני כניסת השבת:')}END:VCALENDAR\r\n`}
+async function saveIcs(msgEl){const data=icsText();try{const dl=window.claude?await claude.use('downloads'):null;if(dl){await dl.save({filename:'tehillim-reminders.ics',data});msgEl.textContent='הקובץ נשמר. פתחו אותו כדי להוסיף את התזכורות ליומן.';return}}catch(e){if(e&&e.code)return void(msgEl.textContent='ההורדה בוטלה.')}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download='tehillim-reminders.ics';document.body.appendChild(a);a.click();a.remove();msgEl.textContent='הקובץ ירד. פתחו אותו כדי להוסיף את התזכורות ליומן.'}catch(e){msgEl.textContent='ההורדה לא זמינה כאן.'}}
+/* ---------- read aloud ---------- */
+let TTS=null,speaking=false;if(window.claude)claude.use('tts').then(t=>{TTS=t}).catch(()=>{});
+function chunks(s){const out=[];let cur='';for(const part of s.split(/(?<=[׃.:])\s+/)){if((cur+' '+part).length>1500){if(cur)out.push(cur);cur=part}else cur=cur?cur+' '+part:part}if(cur)out.push(cur);return out}
+function readAloud(btn){if(speaking){speaking=false;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}btn.textContent='הקראה';return}
+ const txt=pageText().replace(/\(\S+?\)\s*/g,'').replace(/[֑-ֽ֯׀]/g,'').replace(/־/g,' ');if(!txt){return}
+ const parts=chunks(txt);speaking=true;btn.textContent='עצור הקראה';const done=()=>{speaking=false;btn.textContent='הקראה'};
+ if(TTS){TTS.speak(parts.map(t=>({text:t,language:'he'}))).then(done,done);return}
+ try{speechSynthesis.cancel();const v=speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang));parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';if(v)u.voice=v;u.rate=.9;if(i==parts.length-1)u.onend=done;speechSynthesis.speak(u)})}catch(e){done();btn.textContent='הקראה לא זמינה כאן'}}
+/* ---------- prayers ---------- */
+const PRE=()=>P?P[94].slice(0,3).map(v=>noTaam?strip(v):v).join(' '):'';const POST=()=>P?(noTaam?strip(P[13][6]):P[13][6]):'';
+function prayer(kind){const pr=st.get('pr',{t:'רפואה שלמה',n:''});const forWho=pr.n?`<p class="for">${esc(pr.t=='עילוי נשמת'?'לעילוי נשמת':pr.t=='רפואה שלמה'?'לרפואה שלמה של':pr.t=='הצלחה'?'להצלחת':pr.t=='זיווג הגון'?'לזיווג הגון ל':'לישועת')} ${esc(pr.n)}</p>`:'';
+ return kind=='pre'?`<section class="pray"><h3>לפני אמירת התהילים</h3>${forWho}<div class="txt">${esc(PRE())}</div><details><summary>על מי אומרים? (אפשר להוסיף שם)</summary><div class="prf"><select id="prt">${['רפואה שלמה','עילוי נשמת','הצלחה','זיווג הגון','ישועה'].map(x=>`<option ${x==pr.t?'selected':''}>${x}</option>`).join('')}</select><input id="prn" placeholder="שם ושם האם, לדוגמה: שרה בת רבקה" value="${esc(pr.n)}"><button id="prs" type="button">שמור</button></div></details></section>`
+ :`<section class="pray"><h3>אחרי אמירת התהילים</h3><div class="txt">${esc(POST())}</div>${forWho}</section>`}
+document.addEventListener('click',e=>{if(e.target.id=='prs'){st.set('pr',{t:$('#prt').value,n:$('#prn').value.trim()});route()}});
+/* ---------- group (shared) ---------- */
+let DB=null;if(window.claude)claude.use('db').then(d=>{DB=d;if(/^#g/.test(location.hash)||location.hash=='#group')route()}).catch(()=>{});
+const gid=()=>Math.random().toString(36).slice(2,9);let GSUB=null;
+function groupView(id){view2('group');if(GSUB){try{GSUB()}catch(e){}GSUB=null}
+ if(!DB){M.innerHTML=`<h2>חלוקת תהילים בקבוצה</h2><p class="sub">מחלקים את ספר התהילים בין חברים, לרפואה, לעילוי נשמה או לישועה. כל אחד לוקח פרקים, וכולם רואים מה כבר נקרא.</p><div class="empty">${window.claude?'טוען את הקבוצה…':`החלוקה בקבוצה פועלת בגרסה ב־Claude, כי היא צריכה מקום משותף לשמור בו את החלוקה. <a href="${ART}#group" target="_blank" rel="noopener">לפתיחת החלוקה בקבוצה</a>`}</div>`;return}
+ if(!id){const mine=st.get('groups',[]);M.innerHTML=`<h2>חלוקת תהילים בקבוצה</h2><p class="sub">מחלקים את ספר התהילים בין חברים, לרפואה, לעילוי נשמה או לישועה. כל אחד לוקח פרקים, וכולם רואים מה כבר נקרא.</p>
+ <form class="search" id="gf" style="flex-wrap:wrap"><input id="gt" placeholder="על מי? לדוגמה: לרפואת שרה בת רבקה" required><button class="pill">פתח קבוצה</button></form><p class="sub" id="gm"></p>
+ ${mine.length?`<h3 style="font:800 20px 'Frank Ruhl Libre',serif">הקבוצות שלי</h3><div class="list">${mine.map(g=>`<button data-go="g-${esc(g.id)}">${esc(g.t)}<span>פתח</span></button>`).join('')}</div>`:''}`;
+  $('#gf').onsubmit=async e=>{e.preventDefault();const t=$('#gt').value.trim();if(!t)return;const id=gid();try{await DB.doc('groups/'+id).set({t,created:Date.now()});st.set('groups',[{id,t},...mine].slice(0,30));location.hash='#g-'+id}catch(err){$('#gm').textContent='לא ניתן לפתוח קבוצה כרגע.'}};return}
+ M.innerHTML=`<p class="sub">טוען את הקבוצה…</p>`;let G=null,CL={};const myName=()=>st.get('gname','');
+ const draw=()=>{if(!G){M.innerHTML='<div class="empty">הקבוצה לא נמצאה.</div>';return}const read=Object.values(CL).filter(x=>x.r).length,taken=Object.keys(CL).length;
+  M.innerHTML=`<h2>${esc(G.t)}</h2><p class="sub">חלוקת ספר תהילים · נלקחו ${taken} פרקים · נקראו ${read} מתוך 150</p><div class="bar big"><i style="width:${(read/150*100).toFixed(1)}%"></i></div>
+  <div class="tools"><label style="display:flex;gap:6px;align-items:center">השם שלי <input id="gn" value="${esc(myName())}" style="min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--soft)"></label><span class="sp"></span><button id="gshare" class="pill" type="button">הזמן חברים</button></div>
+  <p class="sub">לחצו על פרק פנוי כדי לקחת אותו. לחיצה על פרק שלכם פותחת אותו לקריאה ומסמנת שנקרא.</p>
+  <div class="grid gg">${Array.from({length:150},(_,i)=>{const c=CL[i+1];const cls=c?(c.r?'gr':'gt'):'';return `<button data-gc="${i+1}" class="${cls}" title="${c?esc(c.n):''}">${heb(i+1)}${c?`<small>${esc((c.n||'').slice(0,8))}</small>`:''}</button>`}).join('')}</div>${read==150?'<div class="ins" style="margin-top:18px"><h4>סיימתם את כל ספר התהילים!</h4></div>':''}`;
+  $('#gn').onchange=e=>st.set('gname',e.target.value.trim());$('#gshare').onclick=openShare;
+  M.querySelectorAll('[data-gc]').forEach(b=>b.onclick=async()=>{const n=+b.dataset.gc,c=CL[n],me=myName()||($('#gn').value.trim());if(!me){$('#gn').focus();$('#gn').placeholder='כתבו שם';return}st.set('gname',me);
+   const ref=DB.doc(`groups/${id}/claims/${n}`);try{if(!c)await ref.set({n:me,r:false,at:Date.now()});else if(c.n==me){if(!c.r){await ref.set({n:me,r:true,at:Date.now()});DONE.ps[n]=ymd(new Date());markDay();st.set('done',DONE)}location.hash='#p'+n}}catch(e){}})};
+ DB.doc('groups/'+id).get().then(s=>{G=s&&(s.data?s.data():s);if(G&&G.exists===false)G=null;draw()}).catch(()=>{draw()});
+ try{GSUB=DB.collection(`groups/${id}/claims`).onSnapshot(snap=>{CL={};(snap.docs||snap).forEach(d=>{CL[d.id]=d.data?d.data():d});draw()})}catch(e){}}
+try{if('serviceWorker' in navigator&&location.protocol=='https:'&&!/claude|anthropic|usercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.DEFERRED_INSTALL=e});
+const route=()=>{const h=location.hash.slice(1)||'all';if(P)view(h)};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h='#'+g.dataset.go;if(location.hash==h)route();else location.hash=h;return}
+ const t=e.target.closest('#tabs button');if(t){const h='#'+t.dataset.v;if(location.hash==h)route();else location.hash=h}});
+window.addEventListener('hashchange',route);
+$('#hs').onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(!q)return;const n=parseNum(q);
+ if(n>=1&&n<=150&&(/^\d+$/.test(q)||/^פרק\s/.test(q)||/[״"׳']/.test(q))){location.hash='#p'+n;$('#hq').value='';$('#hq').blur();return}
+ PQ=q;if(location.hash=='#find')route();else location.hash='#find';$('#hq').blur();setTimeout(()=>$('#m').scrollIntoView(),50)};
+renderToday();
+fetch('parasha.json').then(r=>r.json()).then(d=>{PD=d;renderToday()}).catch(()=>{});
+fetch('psalms.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{P=d;route();M.insertAdjacentHTML('afterend','')}).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הטקסט. רעננו את הדף.</div>'});
+document.body.insertAdjacentHTML('beforeend','<p class="note" style="max-width:760px;margin:0 auto;padding:0 16px 30px">נוסח: כתב יד לנינגרד (WLC) דרך Open Scriptures, עם הקרי במקום הכתיב. הגמרא ורש״י על הדף היומי, וכן הפירושים (מצודת דוד, מצודת ציון, רש״י, מלבי״ם) מתוך מאגר jbs-text של הטכניון. התאריך העברי מחושב לפי התאריך הלועזי של המכשיר.</p>');
+}
+</script>
+<div class="zc" role="group" aria-label="גודל הטקסט"><button id="zm" aria-label="הקטן טקסט">א−</button><span id="zv">110%</span><button id="zp" aria-label="הגדל טקסט">א+</button></div>
+<script>(function(){const Z=[.9,1,1.1,1.2,1.35,1.5,1.7,1.9];let z;try{z=JSON.parse(localStorage.getItem('teh_z'))}catch(e){}if(!Z.includes(z))z=1.1;
+const ap=()=>{document.documentElement.style.setProperty('--z',z);document.getElementById('zv').textContent=Math.round(z*100)+'%';try{localStorage.setItem('teh_z',JSON.stringify(z))}catch(e){}};
+document.getElementById('zm').onclick=()=>{z=Z[Math.max(0,Z.indexOf(z)-1)];ap()};document.getElementById('zp').onclick=()=>{z=Z[Math.min(Z.length-1,Z.indexOf(z)+1)];ap()};ap()})();</script>
+</body>
+</html>
