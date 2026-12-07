@@ -143,6 +143,12 @@ h1{font-size:clamp(24px,3vw,30px)}
 .navs{display:flex;gap:6px;margin:-12px -12px 10px;padding:12px 12px 10px;position:sticky;top:-12px;z-index:2;background:var(--card);border-bottom:1px solid var(--line)}.navs input{flex:1;min-width:0;min-height:42px;border:1px solid var(--cardL);background:var(--bg);color:var(--ink);border-radius:10px;padding:0 10px;font-size:15px}.navs button{min-height:42px;padding:0 12px;border:0;border-radius:10px;background:var(--green);color:light-dark(#fff,#16130e);font-weight:700}}
 .tag{white-space:nowrap}.brand{flex:none}.topr{display:flex;align-items:center;gap:16px;min-width:0}.hprog{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--green);color:var(--green);background:var(--card);font-weight:700;text-decoration:none;white-space:nowrap}.hprog:hover{background:var(--green);color:light-dark(#fff,#16130e)}
 @media(max-width:899px){.hprog{display:none}}
+.nus{display:inline-flex;border:1px solid var(--cardL);border-radius:999px;overflow:hidden;margin:6px 0 4px}.nus button{border:0;background:var(--card);padding:9px 18px;color:var(--ink);font-weight:600}.nus button[aria-pressed=true]{background:var(--green);color:#fff}
+.sh{font:800 20px Heebo,sans-serif;color:var(--gold);margin:22px 0 6px}
+.stoc details{border:1px solid var(--cardL);border-radius:12px;background:var(--card);margin:6px 0;padding:10px 14px}.stoc summary{cursor:pointer;font-weight:700;font-size:17px}.stoc p{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.stoc p button{border:1px solid var(--cardL);background:var(--bg,transparent);border-radius:999px;padding:6px 12px;color:var(--ink)}
+.crumb{font-size:14px;color:var(--mute);margin:0 0 4px}.crumb a{color:var(--green)}
+.txt.sid{text-align:start}.sid .sp{margin:0 0 .55em}.sid .sth{font:800 1.05em 'Frank Ruhl Libre',serif;color:var(--gold);margin:1.1em 0 .3em}.sid section section .sth{font-size:.9em;color:var(--wine2)}.sid small{font-size:.7em;color:var(--mute)}
+.hmore.stoc2{position:sticky;top:calc(var(--tbh,0px) + 4px);z-index:2;background:var(--paper,var(--card));padding:6px 0;overflow-x:auto;flex-wrap:nowrap}.stoc2 button{white-space:nowrap}
 .onhome .today{display:none}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
 .hcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:var(--card);border:1px solid var(--cardL);border-radius:16px;padding:16px 18px;cursor:pointer;color:var(--ink);position:relative;min-height:118px}
@@ -173,6 +179,7 @@ h1{font-size:clamp(24px,3vw,30px)}
   <button data-v="group">חלוקה בקבוצה</button>
   <span class="sep" aria-hidden="true"></span>
   <span class="grp">לימוד</span>
+  <button data-v="siddur">סידור תפילה</button>
   <button data-v="parasha">פרשת השבוע</button>
   <button data-v="daf">דף יומי</button>
   <button data-v="zmanim">זמני היום</button>
@@ -349,6 +356,7 @@ function viewIn(v){
  let m;
  if(v=='parasha'||/^parasha-\d+$/.test(v))return parRoute(v);
  if(v=='home')return homeView();
+ if(v=='siddur'||v.startsWith('siddur-'))return sidRoute(v);
  if(v=='zmanim')return zmView();
  if(v=='ask')return askView();
  if(v=='group')return groupView(null);
@@ -564,6 +572,45 @@ function speakText(t){stopSpeak();const txt=t.replace(/[*#_>`]/g,'').replace(/\s
  try{const v=speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang));parts.forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='he-IL';if(v)u.voice=v;speechSynthesis.speak(u)})}catch(e){}}
 
 (function(){const f=document.getElementById('hs2');if(f)f.onsubmit=e=>{e.preventDefault();const v=document.getElementById('hq2').value;document.getElementById('hq').value=v;document.getElementById('hs').onsubmit({preventDefault(){}});document.getElementById('hq2').value=''}})();
+const NUS={ashkenaz:'אשכנז',sefard:'ספרד',edot:'עדות המזרח'},SIDX={},SFILE={};
+const SQ={shach:['שחרית','0.0','1','2'],brs:['ברכות השחר','0.0.0','1.0','0.1'],mincha:['מנחה','0.1','3','4'],arvit:['ערבית','0.2','4','5'],ksm:['קריאת שמע שעל המיטה','0.2.11','6','8'],
+ kab:['קבלת שבת','1.0','15','11'],sarv:['ערבית של שבת','1.1','16','12'],sshach:['שחרית של שבת','1.3','18','17'],smin:['מנחה של שבת','1.6','21','20'],havd:['הבדלה','1.8','23.0','22.1'],
+ bhm:['ברכת המזון','3.0','10.0','14'],nehe:['ברכות הנהנין','3.1','11','16'],derech:['תפילת הדרך','3.4','11.20','28.12']};
+const nusach=()=>st.get('nusach','sefard');
+const sqPath=k=>SQ[k][1+Object.keys(NUS).indexOf(nusach())];
+function sidIdx(n){return SIDX[n]?Promise.resolve(SIDX[n]):fetch(`siddur/${n}/index.json`).then(r=>r.json()).then(d=>SIDX[n]=d)}
+function sidFile(n,i){const k=n+'/'+i;return SFILE[k]?Promise.resolve(SFILE[k]):fetch(`siddur/${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>SFILE[k]=d)}
+function sidNow(){const d=new Date(),z=zmanim(d)||[],noon=z[5]&&z[5][1],ss=z[9]&&z[9][1],dw=d.getDay(),aft=ss&&d>ss;
+ if((dw==5&&aft))return ['kab','sarv'];if(dw==6&&!aft)return d<noon?['sshach']:['smin'];if(dw==6&&aft)return ['arvit','havd'];
+ if(aft||d.getHours()<4)return ['arvit','ksm'];return noon&&d<noon?['brs','shach']:['mincha']}
+function sidRoute(v){view2('siddur');const n=nusach();M.innerHTML='<p class="sub">טוען את הסידור…</p>';
+ const m=v.match(/^siddur-(\d+(?:\.\d+)*)$/);
+ sidIdx(n).then(ix=>m?sidRead(n,ix,m[1]):sidHome(n,ix)).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הסידור. בדקו את החיבור ורעננו.</div>'})}
+function nusPick(n){return `<div class="nus" role="group" aria-label="נוסח">${Object.entries(NUS).map(([k,t])=>`<button data-nus="${k}" aria-pressed="${k==n}">${t}</button>`).join('')}</div>`}
+function bindNus(){for(const b of M.querySelectorAll('[data-nus]'))b.onclick=()=>{st.set('nusach',b.dataset.nus);if(location.hash=='#siddur')sidRoute('siddur');else location.hash='#siddur'}}
+function sidHome(n,ix){const q=k=>`<button class="hcard" data-go="siddur-${sqPath(k)}"><small>${k=='brs'||k=='shach'||k=='mincha'||k=='arvit'?'תפילת היום':'עכשיו'}</small><b>${SQ[k][0]}</b><span>נוסח ${NUS[n]}</span></button>`;
+ const chip=k=>`<button data-go="siddur-${sqPath(k)}">${SQ[k][0]}</button>`;
+ M.innerHTML=`<h2>סידור תפילה</h2><p class="sub">בחרו נוסח (נשמר במכשיר). הסידור מציע את התפילה המתאימה לשעה לפי זמני ${esc(LOC.city)}.</p>${nusPick(n)}
+ <h3 class="sh">עכשיו</h3><div class="hgrid">${sidNow().map(q).join('')}</div>
+ <h3 class="sh">גישה מהירה</h3><p class="hmore">${['shach','mincha','arvit','bhm','nehe','derech','ksm','kab','sarv','sshach','smin','havd'].map(chip).join('')}</p>
+ <h3 class="sh">כל הסידור</h3><div class="stoc">${ix.map((t,i)=>`<details><summary>${esc(t.t)}</summary><p><button data-go="siddur-${i}">כל ה${esc(t.t.replace(/^סדר /,''))}</button>${(t.c||[]).map((c,j)=>`<button data-go="siddur-${i}.${j}">${esc(c.t)}</button>`).join('')}</p></details>`).join('')}</div>
+ <p class="note">מקור הנוסח: ספריא (Sefaria), על בסיס תורת אמת ומהדורות נחלת הכלל.</p>`;bindNus()}
+function sidRender(node,dep){let h='';if(node.p)h+=node.p.map(x=>`<p class="sp">${x}</p>`).join('');
+ if(node.c)h+=node.c.map(c=>`<section class="sc${dep}"><h${Math.min(dep+3,5)} class="sth">${esc(c.t)}</h${Math.min(dep+3,5)}>${sidRender(c,dep+1)}</section>`).join('');return h}
+function sidRead(n,ix,path){const pa=path.split('.').map(Number);
+ return sidFile(n,pa[0]).then(root=>{let node=root,crumbs=[[String(pa[0]),root.t]],tn=ix[pa[0]];const sibs=[ix];
+  for(let i=1;i<pa.length;i++){sibs.push(tn.c);node=node.c&&node.c[pa[i]];tn=tn.c&&tn.c[pa[i]];if(!node)throw 0;crumbs.push([pa.slice(0,i+1).join('.'),node.t])}
+  const par=sibs[sibs.length-1],li=pa[pa.length-1],base=pa.slice(0,-1).join('.'),pre=base?base+'.':'';
+  const prev=li>0?[pre+(li-1),par[li-1].t]:null,next=li<par.length-1?[pre+(li+1),par[li+1].t]:null;
+  const kids=node.c?`<p class="hmore stoc2">${node.c.map((c,j)=>`<button data-jump="sj${j}">${esc(c.t)}</button>`).join('')}</p>`:'';
+  let body=node.p?node.p.map(x=>`<p class="sp">${x}</p>`).join(''):'';
+  if(node.c)body+=node.c.map((c,j)=>`<section id="sj${j}"><h3 class="sth">${esc(c.t)}</h3>${sidRender(c,1)}</section>`).join('');
+  M.innerHTML=`<p class="crumb"><a href="#siddur">סידור · ${NUS[n]}</a>${crumbs.slice(0,-1).map(c=>` › <a href="#siddur-${c[0]}">${esc(c[1])}</a>`).join('')}</p>
+  <h2>${esc(node.t)}</h2>${kids}<div class="txt sid">${body}</div>
+  <div class="pager">${prev?`<button data-go="siddur-${prev[0]}">→ ${esc(prev[1])}</button>`:'<span></span>'}${next?`<button data-go="siddur-${next[0]}">${esc(next[1])} ←</button>`:'<span></span>'}</div>`;
+  for(const b of M.querySelectorAll('[data-jump]'))b.onclick=()=>document.getElementById(b.dataset.jump).scrollIntoView({behavior:'smooth'});
+  st.set('sidlast',[n,path,node.t])})}
+
 function homeView(){view2('home');document.body.classList.add('onhome');
  const hr=new Date().getHours(),greet=hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<17?'צהריים טובים':hr<21?'ערב טוב':'לילה טוב';
  const ok=r=>segs(r).every(x=>DONE.ps[x.c]);
@@ -579,6 +626,7 @@ function homeView(){view2('home');document.body.classList.add('onhome');
  ${card('daf','הדף היומי',dafName(DT[0],DT[1]),'גמרא, רש״י ותובנות',dafOk)}
  ${par}
  ${last?card('p'+last,'המשך קריאה','פרק '+heb(last),'מהמקום שעצרתם',false):''}
+ ${card('siddur-'+sqPath(sidNow().slice(-1)[0]),'סידור תפילה · נוסח '+NUS[nusach()],SQ[sidNow().slice(-1)[0]][0],'התפילה המתאימה לשעה זו',false)}
  ${card('ask','שאל את האור','יש לך שאלה?','בהלכה, בתהילים, בגמרא או בפרשה',false)}
  </div>
  <p class="hmore"><button data-go="all">כל 150 הפרקים</button><button data-go="zmanim">זמני היום</button><button data-go="marks">ההתקדמות שלי</button></p>`}
