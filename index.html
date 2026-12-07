@@ -114,6 +114,10 @@ header.cover,.tabs,main,footer,.topbar{zoom:var(--z,1.1)}
 .tbin{display:flex;gap:8px;align-items:center;max-width:1100px;margin:0 auto}.topbar .hs{margin:0;flex:1}.tbprog{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--green);color:var(--green);font-weight:700;text-decoration:none;white-space:nowrap}@media(max-width:600px){.tbprog{padding:0 14px;font-size:20px}.tbprog .tx{display:none}.topbar .hs button{min-width:56px}}.topbar .hs input{min-height:44px}
 .tabs{top:var(--tbh,62px)!important}
 @media(min-width:900px){.lay .tabs{top:calc(var(--tbh,62px) + 12px)!important;max-height:calc(100vh - var(--tbh,62px) - 24px)}}
+.sc{position:fixed;bottom:14px;right:14px;z-index:50;display:flex;flex-direction:column;gap:8px}
+.sc button{width:52px;height:52px;border-radius:50%;border:0;background:var(--green);color:light-dark(#fff,#16130e);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;transition:opacity .25s,transform .25s}
+.sc button svg{width:26px;height:26px}.sc button.off{opacity:0;transform:scale(.6);pointer-events:none}.sc button:active{transform:scale(.92)}
+.rp{position:fixed;top:0;inset-inline-start:0;height:3px;background:var(--green);z-index:9;width:0;transition:width .1s}
 </style>
 </head>
 <body>
@@ -456,5 +460,11 @@ document.body.insertAdjacentHTML('beforeend','<p class="note" style="max-width:7
 const ap=()=>{document.documentElement.style.setProperty('--z',z);document.getElementById('zv').textContent=Math.round(z*100)+'%';try{localStorage.setItem('teh_z',JSON.stringify(z))}catch(e){}};
 document.getElementById('zm').onclick=()=>{z=Z[Math.max(0,Z.indexOf(z)-1)];ap()};document.getElementById('zp').onclick=()=>{z=Z[Math.min(Z.length-1,Z.indexOf(z)+1)];ap()};ap()})();
 (function(){const tb=document.getElementById('topbar');const up=()=>document.documentElement.style.setProperty('--tbh',(tb.getBoundingClientRect().height/(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1.1))+'px');up();addEventListener('resize',up);new ResizeObserver(up).observe(tb)})();</script>
+<div class="rp" id="rp" aria-hidden="true"></div>
+<div class="sc" role="group" aria-label="גלילה"><button id="sTop" class="off" aria-label="לראש הדף" title="לראש הדף"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><button id="sBot" aria-label="לסוף הדף" title="לסוף הדף"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
+<script>(function(){const t=document.getElementById('sTop'),b=document.getElementById('sBot'),rp=document.getElementById('rp');
+const up=()=>{const max=document.documentElement.scrollHeight-innerHeight,y=scrollY;t.classList.toggle('off',y<200);b.classList.toggle('off',max-y<200);rp.style.width=(max>0?Math.min(100,y/max*100):0)+'%'};
+t.onclick=()=>scrollTo({top:0,behavior:'smooth'});b.onclick=()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});
+addEventListener('scroll',up,{passive:true});addEventListener('resize',up);new ResizeObserver(up).observe(document.body);up()})();</script>
 </body>
 </html>
