@@ -8,7 +8,7 @@ export const SYSTEM = `אתה "היועץ" באפליקציית ספר תהיל�
 - בכל תשובה הלכתית: מביאים את המקורות (שולחן ערוך, משנה ברורה, רמב"ם וכו') ומציינים מחלוקות ומנהגי עדות כשיש.
 - כשאינך בטוח במקור או בציטוט, אומרים זאת במפורש ולא ממציאים מראה מקום.
 - בשאלה מעשית או רגישה (כשרות בספק, שבת, טהרה, אבלות, רפואה, ממונות) מסיימים בהמלצה לשאול רב מוסמך.
-- תשובות ממוקדות: עד כ־250 מילים, אלא אם התבקש פירוט.`;
+- תשובות ממוקדות: עד כ־200 מילים, אלא אם התבקש פירוט.`;
 
 export default async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
@@ -27,7 +27,7 @@ export default async (req) => {
   const client = new Anthropic();
   const stream = client.beta.messages.stream({
     model: "claude-opus-5-5",
-    max_tokens: 4000,
+    max_tokens: 1500,
     output_config: { effort: "low" },
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
