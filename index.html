@@ -591,7 +591,7 @@ $('#hs').onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(!q)ret
  if(n>=1&&n<=150&&(/^\d+$/.test(q)||/^פרק\s/.test(q)||/[״"׳']/.test(q))){location.hash='#p'+n;$('#hq').value='';$('#hq').blur();return}
  PQ=q;if(location.hash=='#find')route();else location.hash='#find';$('#hq').blur();setTimeout(()=>$('#m').scrollIntoView(),50)};
 renderToday();
-fetch('parasha.json').then(r=>r.json()).then(d=>{PD=d;renderToday()}).catch(()=>{});
+fetch('parasha.json').then(r=>r.json()).then(d=>{PD=d;renderToday();if(document.body.classList.contains('onhome'))homeView()}).catch(()=>{});
 fetch('psalms.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{P=d;route();M.insertAdjacentHTML('afterend','')}).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הטקסט. רעננו את הדף.</div>'});
 document.body.insertAdjacentHTML('beforeend','<p class="note" style="max-width:760px;margin:0 auto;padding:0 16px 30px">נוסח: כתב יד לנינגרד (WLC) דרך Open Scriptures, עם הקרי במקום הכתיב. הגמרא ורש״י על הדף היומי, וכן הפירושים (מצודת דוד, מצודת ציון, רש״י, מלבי״ם) מתוך מאגר jbs-text של הטכניון. התאריך העברי מחושב לפי התאריך הלועזי של המכשיר.</p>');
 }
