@@ -208,6 +208,10 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
 .hthm{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--cardL);background:var(--card);cursor:pointer;font-size:18px;line-height:1}
 .hthm .i-sun{display:none}:root[data-theme=dark] .hthm .i-sun{display:inline}:root[data-theme=dark] .hthm .i-moon{display:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hthm .i-sun{display:inline}:root:not([data-theme=light]) .hthm .i-moon{display:none}}
+.fav{margin-inline-start:10px;border:0;background:none;font-size:.85em;color:var(--gold);cursor:pointer;vertical-align:middle;padding:0 4px;line-height:1}
+#bm{display:none!important}
+.flist{display:flex;flex-direction:column;gap:6px}.fitem{display:flex;gap:6px}.fgo{flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;border:1px solid var(--cardL);background:var(--card);border-radius:12px;padding:12px 14px;color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}.fgo small{color:var(--mute);font-weight:400;font-size:13px;white-space:nowrap}
+.fdel{border:1px solid var(--cardL);background:var(--card);border-radius:12px;width:44px;color:var(--mute);cursor:pointer}
 .onhome .today{display:none}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
 .hcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:var(--card);border:1px solid var(--cardL);border-radius:16px;padding:16px 18px;cursor:pointer;color:var(--ink);position:relative;min-height:118px}
@@ -245,6 +249,7 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
   <button data-v="zmanim">זמני היום</button>
   <button data-v="ask">שאל את האור</button>
   <span class="sep" aria-hidden="true"></span>
+  <button data-v="favs">★ מועדפים והיסטוריה</button>
   <button data-v="marks">ההתקדמות שלי</button>
   <button id="shapp" class="shapp">📤 שתף את האפליקציה</button>
 </nav>
@@ -416,6 +421,7 @@ function viewIn(v){
  let m;
  if(v=='parasha'||/^parasha-\d+$/.test(v))return parRoute(v);
  if(v=='home')return homeView();
+ if(v=='favs')return favsView();
  if(v=='install')return installView();
  if(v=='siddur'||v.startsWith('siddur-'))return sidRoute(v);
  if(v=='zmanim')return zmView();
@@ -437,7 +443,7 @@ function viewIn(v){
  else if(v=='month'){M.innerHTML=`<h2>חלוקה חודשית</h2><p class="sub">היום: יום ${hebG(dm)} בחודש</p><div class="list">${MONTH.map((r,i)=>`<button data-go="d${i+1}" ${i+1==dm?'class="pill"':''}>יום ${hebG(i+1)}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
  else if(v=='week'){M.innerHTML=`<h2>חלוקה שבועית</h2><div class="list">${WEEK.map((r,i)=>`<button data-go="w${i}" ${i==wd?'class="pill"':''}>יום ${DAYS[i]}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
  else if(v=='books'){M.innerHTML=`<h2>חמשת הספרים</h2><div class="list">${BOOKS.map((r,i)=>`<button data-go="b${i}">${BNAME[i]}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
- else if(v=='marks'){M.innerHTML=`<h2>ההתקדמות שלי</h2>${progressHtml()}<p class="hmore"><button onclick="shareApp()">📤 שתף את האפליקציה</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button></p><h3 class="sh">סימניות</h3>${marks.length?`<div class="grid">${marks.map(c=>`<button data-go="p${c}">${heb(c)}</button>`).join('')}</div>`:'<div class="empty">עדיין אין סימניות. פתחו פרק ולחצו על „הוסף לסימניות”.</div>'}`}
+ else if(v=='marks'){M.innerHTML=`<h2>ההתקדמות שלי</h2>${progressHtml()}<p class="hmore"><button onclick="shareApp()">📤 שתף את האפליקציה</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button></p><p class="hmore"><button data-go="favs">★ מועדפים והיסטוריה</button></p>`}
  else if(v=='name'){nameView()}
  else if(v=='find'){findView()}
  else{M.innerHTML=`<h2>כל הפרקים</h2><p class="sub">✓ ${Object.keys(DONE.ps).length} מתוך 150</p><div class="grid">${P.map((_,i)=>`<button data-go="p${i+1}" class="${marks.includes(i+1)?'mk':''}${DONE.ps[i+1]?' rd':''}" ${DONE.ps[i+1]?'aria-label="'+heb(i+1)+', נקרא"':''}>${heb(i+1)}</button>`).join('')}</div>`}
@@ -706,6 +712,28 @@ function prayCard(){const p=prayNow();if(!p)return'';const z=zmanim(new Date());
  return `<button class="pnow" data-go="siddur-${sqPath(p.k)}"><small>${p.soon?'התפילה הבאה':'זמן תפילה עכשיו'} · נוסח ${NUS[nusach()]}</small><b>${p.t} ←</b><span class="pw">${p.w}${p.n?' · '+p.n:''}</span>
  <span class="pz">${row('שחרית',z[0][1],z[4][1])}${row('מנחה',z[6][1],z[9][1])}${row('ערבית',z[10][1])}</span></button>`}
 
+/* ---------- favourites & history ---------- */
+let FAVS=st.get('favs',null);if(!FAVS){FAVS=(st.get('marks',[])||[]).map(c=>({h:'p'+c,t:'פרק '+heb(c),ts:Date.now()}));st.set('favs',FAVS)}
+let HIST=st.get('hist',[]);
+const FAVABLE=h=>/^(p\d+|d\d+|w\d|b\d|tikun|daf(-\d+-\d+)?|parasha(-\d+)?|siddur-.+)$/.test(h);
+const curTitle=()=>{const h=M.querySelector('h2');if(!h)return'';const c=h.cloneNode(true);c.querySelectorAll('.fav').forEach(x=>x.remove());return c.textContent.trim()};
+const favKey=h=>h=='daf'?'daf-'+SH[DT[0]][3]+'-'+DT[1]:h;
+function isFav(h){return FAVS.some(f=>f.h==h)}
+function toggleFav(h,t){FAVS=isFav(h)?FAVS.filter(f=>f.h!=h):[{h,t,ts:Date.now()},...FAVS];st.set('favs',FAVS);decorate(1)}
+function decorate(force){const h=location.hash.slice(1)||'home',h2=M.querySelector('h2');if(!h2||!FAVABLE(h))return;let b=h2.querySelector('.fav');if(b&&!force)return;
+ const t=curTitle(),on=isFav(h);if(!b){b=document.createElement('button');b.className='fav';h2.appendChild(b);b.onclick=e=>{e.stopPropagation();toggleFav(location.hash.slice(1),curTitle())}}
+ b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'הסר ממועדפים':'הוסף למועדפים');b.title=b.getAttribute('aria-label');
+ const last=HIST[0];if(t&&!(last&&last.h==h)){HIST=[{h,t,ts:Date.now()},...HIST.filter(x=>x.h!=h)].slice(0,40);st.set('hist',HIST)}else if(t&&last&&last.h==h&&last.t!=t){last.t=t;st.set('hist',HIST)}}
+new MutationObserver(()=>decorate()).observe(M,{childList:true});
+const whenTxt=ts=>{const d=new Date(ts),n=new Date(),same=d.toDateString()==n.toDateString(),y=new Date(n-864e5).toDateString()==d.toDateString();return (same?'היום':y?'אתמול':d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}))+' · '+hm(d)};
+function favsView(){view2('favs');
+ M.innerHTML=`<h2>מועדפים והיסטוריה</h2><h3 class="sh">★ מועדפים</h3>${FAVS.length?`<div class="flist">${FAVS.map((f,i)=>`<div class="fitem"><button class="fgo" data-go="${esc(f.h)}">${esc(f.t)}</button><button class="fdel" data-fdel="${i}" aria-label="הסר">✕</button></div>`).join('')}</div>`:'<div class="empty">עדיין אין מועדפים. לחצו על ☆ ליד שם הפרק, הדף או התפילה.</div>'}
+ <h3 class="sh">קראתי לאחרונה</h3>${HIST.length?`<div class="flist">${HIST.slice(0,30).map(x=>`<div class="fitem"><button class="fgo" data-go="${esc(x.h)}">${esc(x.t)}<small>${whenTxt(x.ts)}</small></button></div>`).join('')}</div><p class="hmore"><button id="hclr">ניקוי ההיסטוריה</button></p>`:'<div class="empty">ההיסטוריה ריקה.</div>'}`;
+ M.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>{FAVS.splice(+b.dataset.fdel,1);st.set('favs',FAVS);favsView()});
+ const c=$('#hclr');if(c)c.onclick=()=>{HIST=[];st.set('hist',HIST);favsView()}}
+function favHome(){const f=FAVS.slice(0,6),h=HIST.filter(x=>!f.some(y=>y.h==x.h)).slice(0,4);if(!f.length&&!h.length)return'';
+ return `${f.length?`<h3 class="sh">★ מועדפים</h3><p class="hmore">${f.map(x=>`<button data-go="${esc(x.h)}">${esc(x.t)}</button>`).join('')}</p>`:''}${h.length?`<h3 class="sh">קראתי לאחרונה</h3><p class="hmore">${h.map(x=>`<button data-go="${esc(x.h)}">${esc(x.t)}</button>`).join('')}<button data-go="favs">הכל ←</button></p>`:''}`}
+
 function homeView(){view2('home');document.body.classList.add('onhome');
  const hr=new Date().getHours(),greet=hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<17?'צהריים טובים':hr<21?'ערב טוב':'לילה טוב';
  const ok=r=>segs(r).every(x=>DONE.ps[x.c]);
@@ -724,6 +752,7 @@ function homeView(){view2('home');document.body.classList.add('onhome');
  ${last?card('p'+last,'המשך קריאה','פרק '+heb(last),'מהמקום שעצרתם',false):''}
  ${card('ask','שאל את האור','יש לך שאלה?','בהלכה, בתהילים, בגמרא או בפרשה',false)}
  </div>
+ ${favHome()}
  <p class="hmore"><button data-go="all">כל 150 הפרקים</button><button data-go="tikun">התיקון הכללי</button><button data-go="zmanim">זמני היום</button><button data-go="marks">ההתקדמות שלי</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button><button onclick="shareApp()">📤 שתף את האפליקציה</button></p>`}
 
 const route=()=>{const h=location.hash.slice(1)||'home';if(P)view(h)};
