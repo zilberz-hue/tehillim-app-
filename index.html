@@ -163,8 +163,11 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
  .today,.hinst,.date .dg,.date .dl,.tbprog{display:none!important}
  .cover{padding:10px 14px 8px!important}.top{flex-direction:row!important;align-items:center!important;gap:10px!important}
  .brand{gap:8px}.brand img{width:38px!important}.brand h1{font-size:24px!important;margin:0}
- .topr{width:auto!important;flex:1;justify-content:flex-end!important;gap:8px!important;min-width:0}
- .date{font-size:12.5px;line-height:1.3;text-align:end!important}.date .dh{font-size:12.5px;font-weight:600}
+ header.cover,.tabs{zoom:min(var(--z,1.1),1.2)!important}
+ .top{flex-wrap:wrap!important;justify-content:space-between!important;row-gap:2px!important}.topr{display:contents!important}
+ .brand{order:1;flex:1 1 auto!important;min-width:0}.hsrch{order:2}
+ .date{order:3;flex:0 0 100%;display:block!important;text-align:start!important;margin:0;line-height:1.3}
+ .date .dh{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
  .hsrch{display:grid!important}
  .topbar{display:none}.sopen .topbar{display:block}.topbar .hs input{font-size:16px}
  #sBot{display:none!important}
