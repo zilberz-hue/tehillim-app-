@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="האור היומי">
-<meta name="theme-color" content="#f6efe2">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,14 +24,14 @@
    COLOUR and TYPE: logo palette, bronze-gold lead, leaf green accent, warm sand cover; Frank Ruhl Libre titles, Noto Serif Hebrew for the text, Heebo for controls.
    LAYOUT: cover band with today's reading, tab row, then one reading column of 720px. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16100f);--ink:light-dark(#1d1416,#efe6e2);--mute:light-dark(#6f6064,#a99a9c);
---wine:light-dark(#f6efe2,#1f1912);--wine2:light-dark(#8a6230,#d4ad6c);--gold:light-dark(#a8763a,#d4ad6c);--green:light-dark(#4f8a1c,#8cc63f);--cov:light-dark(#f6efe2,#1f1912);--covInk:light-dark(#3b2c1a,#efe4d2);--covT:light-dark(#8a6230,#e0bd7a);--card:light-dark(#fffdf8,#2a2219);--cardL:light-dark(#e4d4b8,#4a3b28);--line:light-dark(#ece5d8,#2e271e);--soft:light-dark(#f8f4ec,#221c15);--fs:26px}
+--wine:light-dark(#ffffff,#1f1912);--wine2:light-dark(#8a6230,#d4ad6c);--gold:light-dark(#a8763a,#d4ad6c);--green:light-dark(#4f8a1c,#8cc63f);--cov:light-dark(#ffffff,#1f1912);--covInk:light-dark(#3b2c1a,#efe4d2);--covT:light-dark(#8a6230,#e0bd7a);--card:light-dark(#ffffff,#2a2219);--cardL:light-dark(#e6e0d6,#4a3b28);--line:light-dark(#ece5d8,#2e271e);--soft:light-dark(#f7f6f3,#221c15);--fs:26px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.cover{background:linear-gradient(180deg,var(--cov),light-dark(#efe3cc,#18130d));color:var(--covInk);border-bottom:3px solid var(--green);padding:clamp(22px,4vw,44px) max(5vw,16px) 26px}
+.cover{background:linear-gradient(180deg,var(--cov),light-dark(#ffffff,#18130d));color:var(--covInk);border-bottom:3px solid var(--green);padding:clamp(22px,4vw,44px) max(5vw,16px) 26px}
 .in{max-width:1000px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:baseline;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:16px}.brand img{width:clamp(84px,14vw,120px);height:auto;flex:none}.tag{margin:6px 0 0;color:var(--green);font-weight:600;font-size:15px}
@@ -754,7 +754,7 @@ document.getElementById('hs').addEventListener('submit',()=>{if(matchMedia('(max
 zt.onclick=()=>{const o=z.classList.toggle('open');zt.setAttribute('aria-expanded',o)}})();</script>
 <script>(function(){const b=document.getElementById('hthm'),r=document.documentElement,m=document.querySelector('meta[name=theme-color]');
 const cur=()=>r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-const sync=()=>{const d=cur()=='dark';b.setAttribute('aria-label',d?'מצב בהיר':'מצב כהה');if(m)m.content=d?'#1f1912':'#f6efe2'};
+const sync=()=>{const d=cur()=='dark';b.setAttribute('aria-label',d?'מצב בהיר':'מצב כהה');if(m)m.content=d?'#1f1912':'#ffffff'};
 b.onclick=()=>{const n=cur()=='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('teh_theme',JSON.stringify(n))}catch(e){}sync()};sync()})();</script>
 </body>
 </html>
