@@ -122,6 +122,9 @@ header.cover,.tabs,main,footer,.topbar{zoom:var(--z,1.1)}
 .au{align-self:flex-start;background:var(--green);color:light-dark(#fff,#16130e)}.aa{align-self:flex-end;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .asug{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.asug button{border:1px solid var(--cardL);background:var(--card);border-radius:999px;padding:8px 14px;color:var(--ink)}
 .aform{display:flex;gap:8px;align-items:stretch}.aform textarea{flex:1;font:inherit;font-size:17px;border:1px solid var(--cardL);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;resize:vertical;min-height:52px}.aform button{min-width:72px}
+.amic{flex:none;width:52px;border-radius:12px;border:1px solid var(--green);background:var(--card);color:var(--green);display:grid;place-items:center;cursor:pointer}.amic svg{width:24px;height:24px}
+.amic.on{background:#c0392b;border-color:#c0392b;color:#fff;animation:pulse 1.2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(192,57,43,.2)}}
+.avo{margin:8px 0 0;font-size:15px}.aspk{display:block;margin-top:8px;border:0;background:none;color:var(--green);font-weight:600;padding:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -459,17 +462,20 @@ function askView(){view2('ask');
  <div class="ins" style="margin-bottom:14px"><p style="margin:0">היועץ הוא כלי לימוד שמבוסס על בינה מלאכותית, ועלול לטעות. <b>הוא אינו תחליף לשאלת רב.</b> בשאלה הלכתית למעשה, פנו לרב מוסמך.</p></div>
  <div id="alog" class="alog" aria-live="polite"></div>
  <div class="asug" id="asug">${sug.map(q=>`<button type="button">${esc(q)}</button>`).join('')}</div>
- <form id="af" class="aform"><textarea id="aq" rows="2" placeholder="כתבו כאן שאלה…" aria-label="שאלה ליועץ"></textarea><button class="pill" id="asend">שאל</button></form>
+ <form id="af" class="aform"><button type="button" id="amic" class="amic" aria-label="שאלה בקול" title="שאלה בקול"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="aq" rows="2" placeholder="כתבו שאלה…" aria-label="שאלה ליועץ"></textarea><button class="pill" id="asend">שאל</button></form>
+ <p class="avo"><label><input type="checkbox" id="avoice" ${st.get('avoice',0)?'checked':''}> הקראת התשובות בקול</label> <span id="amsg" class="sub"></span></p>
  ${ASK_H.length?'<p style="text-align:center"><button type="button" id="aclr">שיחה חדשה</button></p>':''}`;
  renderAsk();
  $('#asug').onclick=e=>{const b=e.target.closest('button');if(b){$('#aq').value=b.textContent;askSend()}};
  $('#af').onsubmit=e=>{e.preventDefault();askSend()};
  $('#aq').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();askSend()}};
  const c=$('#aclr');if(c)c.onclick=()=>{ASK_H=[];askView()};
+ $('#avoice').onchange=e=>{st.set('avoice',e.target.checked?1:0);if(!e.target.checked)stopSpeak()};
+ const mic=$('#amic');if(!DICT&&!SR)mic.style.display='none';mic.onclick=()=>micToggle();
  if(!isClaudeHost()&&location.protocol=='file:')$('#alog').innerHTML='<div class="empty">היועץ עובד רק כשהאתר מחובר לאינטרנט.</div>';
 }
 function renderAsk(){const L=$('#alog');if(!L)return;L.innerHTML='';
- for(const m of ASK_H){const d=document.createElement('div');d.className='amsg '+(m.role=='user'?'au':'aa');d.textContent=m.content||(m.role=='assistant'?'חושב…':'');L.appendChild(d)}
+ for(const m of ASK_H){const d=document.createElement('div');d.className='amsg '+(m.role=='user'?'au':'aa');d.textContent=m.content||(m.role=='assistant'?'חושב…':'');if(m.role=='assistant'&&m.content){const b=document.createElement('button');b.type='button';b.className='aspk';b.textContent='🔊 הקראה';b.onclick=()=>speakText(m.content);d.appendChild(b)}L.appendChild(d)}
  const sg=$('#asug');if(sg)sg.style.display=ASK_H.length?'none':'';const le=L.lastElementChild;if(le&&ASK_H.length)le.scrollIntoView({block:'nearest'})}
 async function askSend(){const q=$('#aq').value.trim();if(!q||askBusy)return;askBusy=true;$('#aq').value='';$('#asend').disabled=true;
  ASK_H.push({role:'user',content:q});const a={role:'assistant',content:''};ASK_H.push(a);renderAsk();
@@ -483,13 +489,38 @@ async function askSend(){const q=$('#aq').value.trim();if(!q||askBusy)return;ask
     const r=await SAMPLE(msgs,{cache:false,onText:({text})=>upd(text)});upd(r.text)}
   }else{
    const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:hist})});
-   if(res.status==503){upd('היועץ עוד לא הופעל באתר: צריך להוסיף מפתח API בהגדרות של Netlify.');}
+   if(res.status==503){upd('היועץ עוד לא הופעל באתר: צריך להגדיר מפתח API בהגדרות של Netlify.');}
    else if(!res.ok||!res.body){upd('לא הצלחתי לקבל תשובה. נסו שוב.');}
    else{const rd=res.body.getReader(),dec=new TextDecoder();let t='';for(;;){const {done,value}=await rd.read();if(done)break;t+=dec.decode(value,{stream:true});upd(t)}}
   }
  }catch(e){upd(e&&e.code=='rate_limited'?'יותר מדי שאלות ברצף. נסו שוב בעוד דקה.':e&&e.code=='not_granted'?'צריך לאשר את השימוש ביועץ כדי לקבל תשובה.':'לא הצלחתי לקבל תשובה. נסו שוב.')}
  askBusy=false;const sb=$('#asend');if(sb)sb.disabled=false;
+ if(st.get('avoice',0)&&a.content)speakText(a.content);
  if(ASK_H.length==2)askView()}
+
+// ---- voice for advisor ----
+let DICT=null;if(window.claude)claude.use('dictation').then(x=>{DICT=x;const m=$('#amic');if(m&&DICT)m.style.display=''}).catch(()=>{});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false,micBase='';
+function micUI(on){listening=on;const m=$('#amic');if(m){m.classList.toggle('on',on);m.setAttribute('aria-label',on?'סיום הקלטה':'שאלה בקול')}const t=$('#amsg');if(t)t.textContent=on?'מקשיב… לחצו שוב לסיום':''}
+function micDone(){micUI(false);const q=$('#aq');if(q&&q.value.trim()){if(!st.get('avoice',0)){st.set('avoice',1);const c=$('#avoice');if(c)c.checked=true}askSend()}}
+function micToggle(){const q=$('#aq');stopSpeak();
+ if(DICT){
+  if(listening){DICT.stop().catch(()=>{});return}
+  micBase=q.value?q.value.trim()+' ':'';
+  DICT.onPartial(({text})=>{q.value=micBase+text});DICT.onFinal(({text})=>{micBase+=text+' ';q.value=micBase});
+  DICT.onState(({state,reason})=>{if(state=='listening')micUI(true);else if(state=='idle'&&listening){micDone()}});
+  DICT.start().catch(e=>{micUI(false);const t=$('#amsg');if(t)t.textContent=e&&e.code=='not_granted'?'אין הרשאה למיקרופון.':'לא הצלחתי להפעיל את המיקרופון.'});return}
+ if(!SR)return;
+ if(listening&&rec){rec.stop();return}
+ rec=new SR();rec.lang='he-IL';rec.interimResults=true;rec.continuous=false;micBase=q.value?q.value.trim()+' ':'';
+ rec.onresult=e=>{let fin='',tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else tmp+=r[0].transcript}if(fin)micBase+=fin+' ';q.value=micBase+tmp};
+ rec.onerror=e=>{const t=$('#amsg');if(t)t.textContent=e.error=='not-allowed'?'אין הרשאה למיקרופון. אפשר לאשר בהגדרות הדפדפן.':'לא שמעתי. נסו שוב.'};
+ rec.onend=()=>micDone();
+ try{rec.start();micUI(true)}catch(e){micUI(false)}}
+function stopSpeak(){try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function speakText(t){stopSpeak();const txt=t.replace(/[*#_>`]/g,'').replace(/\s+/g,' ').trim();if(!txt)return;const parts=chunks(txt);
+ if(TTS){TTS.speak(parts.map(x=>({text:x,language:'he'}))).catch(()=>{});return}
+ try{const v=speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang));parts.forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='he-IL';if(v)u.voice=v;speechSynthesis.speak(u)})}catch(e){}}
 
 const route=()=>{const h=location.hash.slice(1)||'all';if(P)view(h)};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h='#'+g.dataset.go;if(location.hash==h)route();else location.hash=h;return}
