@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>האור היומי · תהילים, דף יומי ופרשת השבוע</title>
-<link rel="icon" href="logo.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="האור היומי">
 <meta name="theme-color" content="#f6efe2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -150,6 +154,11 @@ h1{font-size:clamp(24px,3vw,30px)}
 .txt.sid{text-align:start}.sid .sp{margin:0 0 .55em}.sid .sth{font:800 1.05em 'Frank Ruhl Libre',serif;color:var(--gold);margin:1.1em 0 .3em}.sid section section .sth{font-size:.9em;color:var(--wine2)}.sid small{font-size:.7em;color:var(--mute)}
 .hmore.stoc2{position:sticky;top:calc(var(--tbh,0px) + 4px);z-index:2;background:var(--paper,var(--card));padding:6px 0;overflow-x:auto;flex-wrap:nowrap}.stoc2 button{white-space:nowrap}
 a.brand{text-decoration:none;color:inherit;cursor:pointer}
+.hinst{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--cardL);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}
+.installed .hinst,.installed .noinst{display:none}
+.bigbtn{background:var(--green);color:#fff;border:0;border-radius:14px;padding:14px 26px;font:700 20px Heebo,sans-serif;cursor:pointer}
+.ins ol{margin:6px 0;padding-inline-start:22px;line-height:1.9}
+@media(max-width:600px){.hinst{min-height:34px;padding:0 10px;font-size:13px}}
 .onhome .today{display:none}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
 .hcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:var(--card);border:1px solid var(--cardL);border-radius:16px;padding:16px 18px;cursor:pointer;color:var(--ink);position:relative;min-height:118px}
@@ -162,7 +171,7 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
 </head>
 <body>
 <header class="cover"><div class="in">
-  <div class="top"><a class="brand" href="#home" title="לעמוד הבית" aria-label="האור היומי, לעמוד הבית"><img src="logo.png" alt="" width="251" height="149"><div><h1>האור היומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></a><div class="topr"><div class="date" id="hd"></div><a class="hprog" href="#marks">✓ ההתקדמות שלי</a></div></div>
+  <div class="top"><a class="brand" href="#home" title="לעמוד הבית" aria-label="האור היומי, לעמוד הבית"><img src="logo.png" alt="" width="251" height="149"><div><h1>האור היומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></a><div class="topr"><div class="date" id="hd"></div><a class="hinst" href="#install">📲 התקנה</a><a class="hprog" href="#marks">✓ ההתקדמות שלי</a></div></div>
   <div class="today" id="today"><div class="card"><small>טוען את הפרקים…</small></div></div>
 </div></header>
 <div class="topbar" id="topbar"><div class="tbin"><form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק (כג או 23) או מילים מתוך הפסוקים" aria-label="חיפוש בתהילים"><button>חפש</button></form><a class="tbprog" href="#marks" aria-label="ההתקדמות שלי" title="ההתקדמות שלי">✓<span class="tx">&nbsp;ההתקדמות שלי</span></a></div></div>
@@ -356,6 +365,7 @@ function viewIn(v){
  let m;
  if(v=='parasha'||/^parasha-\d+$/.test(v))return parRoute(v);
  if(v=='home')return homeView();
+ if(v=='install')return installView();
  if(v=='siddur'||v.startsWith('siddur-'))return sidRoute(v);
  if(v=='zmanim')return zmView();
  if(v=='ask')return askView();
@@ -499,7 +509,9 @@ function groupView(id){view2('group');if(GSUB){try{GSUB()}catch(e){}GSUB=null}
  DB.doc('groups/'+id).get().then(s=>{G=s&&(s.data?s.data():s);if(G&&G.exists===false)G=null;draw()}).catch(()=>{draw()});
  try{GSUB=DB.collection(`groups/${id}/claims`).onSnapshot(snap=>{CL={};(snap.docs||snap).forEach(d=>{CL[d.id]=d.data?d.data():d});draw()})}catch(e){}}
 try{if('serviceWorker' in navigator&&location.protocol=='https:'&&!/claude|anthropic|usercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.DEFERRED_INSTALL=e});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.DEFERRED_INSTALL=e;if(location.hash=='#install')installView()});
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(STANDALONE)document.body.classList.add('installed');
+window.addEventListener('appinstalled',()=>{document.body.classList.add('installed');window.DEFERRED_INSTALL=null;if(location.hash=='#install')installView()});
 
 // ---- advisor (היועץ) ----
 const ASK_SYS=`אתה "שאל את האור", היועץ באפליקציית "האור היומי" (תהילים, דף יומי ופרשת השבוע). עונים בעברית פשוטה, חמה ומכבדת, כמו תלמיד חכם שמסביר לחבר. תחומים: הלכה, פרקי תהילים, סוגיות בגמרא, פרשת השבוע, מנהגים ושאלות אמונה. בכל תשובה הלכתית מביאים את המקורות (שולחן ערוך, משנה ברורה, רמב"ם וכו') ומציינים מחלוקות ומנהגי עדות כשיש. כשאינך בטוח במקור או בציטוט, אומרים זאת במפורש ולא ממציאים מראה מקום. בשאלה מעשית או רגישה (כשרות בספק, שבת, טהרה, אבלות, רפואה, ממונות) מסיימים בהמלצה לשאול רב מוסמך. תשובות ממוקדות, עד כ־250 מילים, אלא אם התבקש פירוט.`;
@@ -620,6 +632,18 @@ function sidRead(n,ix,path){const pa=path.split('.').map(Number),X=n!=nusach()?n
   for(const b of M.querySelectorAll('[data-jump]'))b.onclick=()=>document.getElementById(b.dataset.jump).scrollIntoView({behavior:'smooth'});
   st.set('sidlast',[n,path,node.t])})}
 
+function installView(){view2('');const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),inClaude=/claude|anthropic|usercontent/.test(location.hostname),site='https://tizontehilim.netlify.app/';
+ let h=`<h2>התקנת האפליקציה בטלפון</h2><p class="sub">אחרי ההתקנה יופיע סמל "האור היומי" במסך הבית, והאפליקציה תיפתח במסך מלא כמו כל אפליקציה.</p>`;
+ if(STANDALONE||document.body.classList.contains('installed'))h+=`<div class="ins"><h4>✓ האפליקציה כבר מותקנת</h4><p style="margin:0">אפשר לפתוח אותה מהסמל במסך הבית.</p></div>`;
+ else if(inClaude)h+=`<div class="ins"><h4>פתחו קודם את האתר</h4><p>ההתקנה עובדת מהאתר עצמו. פתחו בטלפון את הכתובת ואז חזרו לעמוד הזה (📲 התקנה):</p><p><a href="${site}" target="_blank" rel="noopener"><b dir="ltr">tizontehilim.netlify.app</b></a> <button id="cpy">העתקת הקישור</button></p></div>`;
+ else if(window.DEFERRED_INSTALL)h+=`<p><button id="doinst" class="bigbtn">📲 התקנת האור היומי</button></p>`;
+ if(!STANDALONE&&!inClaude){
+  h+=`<div class="ins"${ios?' open':''}><h4>באייפון (Safari)</h4><ol><li>לחצו על כפתור השיתוף <b>⬆︎</b> בתחתית המסך (או בראשו באייפד).</li><li>גללו ובחרו <b>"הוספה למסך הבית"</b>.</li><li>לחצו <b>"הוספה"</b>.</li></ol><p class="note">באייפון ההתקנה אפשרית מ-Safari (ובגרסאות חדשות גם מ-Chrome דרך כפתור השיתוף).</p></div>`;
+  h+=`<div class="ins"><h4>באנדרואיד (Chrome)</h4><ol><li>לחצו על <b>⋮</b> בפינה העליונה.</li><li>בחרו <b>"התקנת אפליקציה"</b> או <b>"הוספה למסך הבית"</b>.</li><li>אשרו.</li></ol></div>`;
+  h+=`<div class="ins"><h4>במחשב (Chrome / Edge)</h4><p style="margin:0">לחצו על סמל ההתקנה בצד שורת הכתובת, או בתפריט ⋮ ← "התקנת האור היומי".</p></div>`}
+ M.innerHTML=h;const b=$('#doinst');if(b)b.onclick=async()=>{const e=window.DEFERRED_INSTALL;if(!e)return;e.prompt();const r=await e.userChoice;window.DEFERRED_INSTALL=null;if(r.outcome=='accepted')document.body.classList.add('installed');installView()};
+ const c=$('#cpy');if(c)c.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(site).then(()=>c.textContent='הועתק ✓',()=>{})}}
+
 function homeView(){view2('home');document.body.classList.add('onhome');
  const hr=new Date().getHours(),greet=hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<17?'צהריים טובים':hr<21?'ערב טוב':'לילה טוב';
  const ok=r=>segs(r).every(x=>DONE.ps[x.c]);
@@ -638,7 +662,7 @@ function homeView(){view2('home');document.body.classList.add('onhome');
  ${card('siddur-'+sqPath(sidNow().slice(-1)[0]),'סידור תפילה · נוסח '+NUS[nusach()],SQ[sidNow().slice(-1)[0]][0],'התפילה המתאימה לשעה זו',false)}
  ${card('ask','שאל את האור','יש לך שאלה?','בהלכה, בתהילים, בגמרא או בפרשה',false)}
  </div>
- <p class="hmore"><button data-go="all">כל 150 הפרקים</button><button data-go="zmanim">זמני היום</button><button data-go="marks">ההתקדמות שלי</button></p>`}
+ <p class="hmore"><button data-go="all">כל 150 הפרקים</button><button data-go="zmanim">זמני היום</button><button data-go="marks">ההתקדמות שלי</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button></p>`}
 
 const route=()=>{const h=location.hash.slice(1)||'home';if(P)view(h)};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h='#'+g.dataset.go;if(location.hash==h)route();else location.hash=h;return}
