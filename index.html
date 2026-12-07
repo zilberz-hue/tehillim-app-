@@ -235,6 +235,7 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
   <button data-v="week">שבועי</button>
   <button data-v="books">חמשת הספרים</button>
   <button data-v="name">שם ותאריך לידה</button>
+  <button data-v="tikun">התיקון הכללי</button>
   <button data-v="group">חלוקה בקבוצה</button>
   <span class="sep" aria-hidden="true"></span>
   <span class="grp">לימוד</span>
@@ -431,6 +432,7 @@ function viewIn(v){
    `<button data-go="d${d>1?d-1:30}">→ יום ${hebG(d>1?d-1:30)}</button><button data-go="d${d<30?d+1:1}">יום ${hebG(d<30?d+1:1)} ←</button>`,1)}
  else if(m=v.match(/^w(\d)$/)){const d=+m[1]%7,l=segs(WEEK[d]);
   reader(`יום ${DAYS[d]}`,`פרקים ${rlabel(WEEK[d])} · ${vcount(l)} פסוקים`,l,`<button data-go="w${(d+6)%7}">→ יום ${DAYS[(d+6)%7]}</button><button data-go="w${(d+1)%7}">יום ${DAYS[(d+1)%7]} ←</button>`,1)}
+ else if(v=='tikun'){const TK=[16,32,41,42,59,77,90,105,137,150],l=TK.map(c=>({c}));reader('התיקון הכללי',`עשרה מזמורים: ${TK.map(heb).join(', ')} · ${vcount(l)} פסוקים`,l,'')}
  else if(m=v.match(/^b(\d)$/)){const b=Math.min(4,+m[1]),l=segs(BOOKS[b]);reader(BNAME[b],`פרקים ${rlabel(BOOKS[b])}`,l,'')}
  else if(v=='month'){M.innerHTML=`<h2>חלוקה חודשית</h2><p class="sub">היום: יום ${hebG(dm)} בחודש</p><div class="list">${MONTH.map((r,i)=>`<button data-go="d${i+1}" ${i+1==dm?'class="pill"':''}>יום ${hebG(i+1)}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
  else if(v=='week'){M.innerHTML=`<h2>חלוקה שבועית</h2><div class="list">${WEEK.map((r,i)=>`<button data-go="w${i}" ${i==wd?'class="pill"':''}>יום ${DAYS[i]}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
@@ -654,7 +656,7 @@ function sidHome(n,ix){const q=k=>`<button class="hcard" data-go="siddur-${sqPat
  const chip=k=>`<button data-go="siddur-${sqPath(k)}">${SQ[k][0]}</button>`;
  M.innerHTML=`<h2>סידור תפילה</h2>${nusPick(n)}
  ${prayCard()}${(()=>{const x=sidNow().filter(k=>!["shach","mincha","arvit","sshach","smin","sarv","kab","brs"].includes(k));return x.length?`<div class="hgrid">${x.map(q).join('')}</div>`:''})()}
- <h3 class="sh">תפילות יומיות</h3><p class="hmore">${['shach','mincha','arvit','ay','ksm','chatzot'].map(chip).join('')}</p>
+ <h3 class="sh">תפילות יומיות</h3><p class="hmore">${['shach','mincha','arvit','ay','ksm','chatzot'].map(chip).join('')}<button data-go="tikun">התיקון הכללי</button></p>
  ${isChanuka()?`<h3 class="sh">מועדים</h3><p class="hmore">${chip('chan')}</p>`:''}
  <h3 class="sh">שבת</h3><p class="hmore">${['nerot','kab','sarv','sshach','smin','havd'].map(chip).join('')}</p>
  <h3 class="sh">ברכות</h3><p class="hmore">${['bhm','meein','nehe','shonot','derech','gomel','levana','challa','trumot'].map(chip).join('')}</p>
@@ -722,7 +724,7 @@ function homeView(){view2('home');document.body.classList.add('onhome');
  ${last?card('p'+last,'המשך קריאה','פרק '+heb(last),'מהמקום שעצרתם',false):''}
  ${card('ask','שאל את האור','יש לך שאלה?','בהלכה, בתהילים, בגמרא או בפרשה',false)}
  </div>
- <p class="hmore"><button data-go="all">כל 150 הפרקים</button><button data-go="zmanim">זמני היום</button><button data-go="marks">ההתקדמות שלי</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button><button onclick="shareApp()">📤 שתף את האפליקציה</button></p>`}
+ <p class="hmore"><button data-go="all">כל 150 הפרקים</button><button data-go="tikun">התיקון הכללי</button><button data-go="zmanim">זמני היום</button><button data-go="marks">ההתקדמות שלי</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button><button onclick="shareApp()">📤 שתף את האפליקציה</button></p>`}
 
 const route=()=>{const h=location.hash.slice(1)||'home';if(P)view(h)};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h='#'+g.dataset.go;if(location.hash==h)route();else location.hash=h;return}
