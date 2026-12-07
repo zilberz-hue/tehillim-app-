@@ -212,6 +212,8 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
 #bm{display:none!important}
 .flist{display:flex;flex-direction:column;gap:6px}.fitem{display:flex;gap:6px}.fgo{flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;border:1px solid var(--cardL);background:var(--card);border-radius:12px;padding:12px 14px;color:var(--ink);font-weight:600;font-size:16px;cursor:pointer}.fgo small{color:var(--mute);font-weight:400;font-size:13px;white-space:nowrap}
 .fdel{border:1px solid var(--cardL);background:var(--card);border-radius:12px;width:44px;color:var(--mute);cursor:pointer}
+.sync{border:1px solid var(--cardL);border-radius:14px;padding:14px 16px;background:var(--card)}.sync p{margin:0 0 6px}.scode{font:800 28px/1.2 ui-monospace,Menlo,monospace;letter-spacing:2px;color:var(--green);text-align:center;margin:6px 0!important}
+.sjoin{display:flex;gap:8px;margin-top:8px}.sjoin input{flex:1;min-width:0;font:600 18px ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--cardL);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);text-transform:uppercase}.sjoin button{border:0;background:var(--green);color:#fff;border-radius:10px;padding:0 16px;font-weight:700}
 .onhome .today{display:none}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
 .hcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:var(--card);border:1px solid var(--cardL);border-radius:16px;padding:16px 18px;cursor:pointer;color:var(--ink);position:relative;min-height:118px}
@@ -443,7 +445,7 @@ function viewIn(v){
  else if(v=='month'){M.innerHTML=`<h2>חלוקה חודשית</h2><p class="sub">היום: יום ${hebG(dm)} בחודש</p><div class="list">${MONTH.map((r,i)=>`<button data-go="d${i+1}" ${i+1==dm?'class="pill"':''}>יום ${hebG(i+1)}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
  else if(v=='week'){M.innerHTML=`<h2>חלוקה שבועית</h2><div class="list">${WEEK.map((r,i)=>`<button data-go="w${i}" ${i==wd?'class="pill"':''}>יום ${DAYS[i]}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
  else if(v=='books'){M.innerHTML=`<h2>חמשת הספרים</h2><div class="list">${BOOKS.map((r,i)=>`<button data-go="b${i}">${BNAME[i]}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
- else if(v=='marks'){M.innerHTML=`<h2>ההתקדמות שלי</h2>${progressHtml()}<p class="hmore"><button onclick="shareApp()">📤 שתף את האפליקציה</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button></p><p class="hmore"><button data-go="favs">★ מועדפים והיסטוריה</button></p>`}
+ else if(v=='marks'){M.innerHTML=`<h2>ההתקדמות שלי</h2>${progressHtml()}<p class="hmore"><button onclick="shareApp()">📤 שתף את האפליקציה</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button></p><p class="hmore"><button data-go="favs">★ מועדפים, היסטוריה וסנכרון</button></p>`}
  else if(v=='name'){nameView()}
  else if(v=='find'){findView()}
  else{M.innerHTML=`<h2>כל הפרקים</h2><p class="sub">✓ ${Object.keys(DONE.ps).length} מתוך 150</p><div class="grid">${P.map((_,i)=>`<button data-go="p${i+1}" class="${marks.includes(i+1)?'mk':''}${DONE.ps[i+1]?' rd':''}" ${DONE.ps[i+1]?'aria-label="'+heb(i+1)+', נקרא"':''}>${heb(i+1)}</button>`).join('')}</div>`}
@@ -719,7 +721,8 @@ const FAVABLE=h=>/^(p\d+|d\d+|w\d|b\d|tikun|daf(-\d+-\d+)?|parasha(-\d+)?|siddur
 const curTitle=()=>{const h=M.querySelector('h2');if(!h)return'';const c=h.cloneNode(true);c.querySelectorAll('.fav').forEach(x=>x.remove());return c.textContent.trim()};
 const favKey=h=>h=='daf'?'daf-'+SH[DT[0]][3]+'-'+DT[1]:h;
 function isFav(h){return FAVS.some(f=>f.h==h)}
-function toggleFav(h,t){FAVS=isFav(h)?FAVS.filter(f=>f.h!=h):[{h,t,ts:Date.now()},...FAVS];st.set('favs',FAVS);decorate(1)}
+function favTomb(h){const d=st.get('favdel',{});d[h]=Date.now();st.set('favdel',d)}
+function toggleFav(h,t){if(isFav(h))favTomb(h);FAVS=isFav(h)?FAVS.filter(f=>f.h!=h):[{h,t,ts:Date.now()},...FAVS];st.set('favs',FAVS);decorate(1)}
 function decorate(force){const h=location.hash.slice(1)||'home',h2=M.querySelector('h2');if(!h2||!FAVABLE(h))return;let b=h2.querySelector('.fav');if(b&&!force)return;
  const t=curTitle(),on=isFav(h);if(!b){b=document.createElement('button');b.className='fav';h2.appendChild(b);b.onclick=e=>{e.stopPropagation();toggleFav(location.hash.slice(1),curTitle())}}
  b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'הסר ממועדפים':'הוסף למועדפים');b.title=b.getAttribute('aria-label');
@@ -728,9 +731,40 @@ new MutationObserver(()=>decorate()).observe(M,{childList:true});
 const whenTxt=ts=>{const d=new Date(ts),n=new Date(),same=d.toDateString()==n.toDateString(),y=new Date(n-864e5).toDateString()==d.toDateString();return (same?'היום':y?'אתמול':d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}))+' · '+hm(d)};
 function favsView(){view2('favs');
  M.innerHTML=`<h2>מועדפים והיסטוריה</h2><h3 class="sh">★ מועדפים</h3>${FAVS.length?`<div class="flist">${FAVS.map((f,i)=>`<div class="fitem"><button class="fgo" data-go="${esc(f.h)}">${esc(f.t)}</button><button class="fdel" data-fdel="${i}" aria-label="הסר">✕</button></div>`).join('')}</div>`:'<div class="empty">עדיין אין מועדפים. לחצו על ☆ ליד שם הפרק, הדף או התפילה.</div>'}
- <h3 class="sh">קראתי לאחרונה</h3>${HIST.length?`<div class="flist">${HIST.slice(0,30).map(x=>`<div class="fitem"><button class="fgo" data-go="${esc(x.h)}">${esc(x.t)}<small>${whenTxt(x.ts)}</small></button></div>`).join('')}</div><p class="hmore"><button id="hclr">ניקוי ההיסטוריה</button></p>`:'<div class="empty">ההיסטוריה ריקה.</div>'}`;
- M.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>{FAVS.splice(+b.dataset.fdel,1);st.set('favs',FAVS);favsView()});
+ <h3 class="sh">קראתי לאחרונה</h3>${HIST.length?`<div class="flist">${HIST.slice(0,30).map(x=>`<div class="fitem"><button class="fgo" data-go="${esc(x.h)}">${esc(x.t)}<small>${whenTxt(x.ts)}</small></button></div>`).join('')}</div><p class="hmore"><button id="hclr">ניקוי ההיסטוריה</button></p>`:'<div class="empty">ההיסטוריה ריקה.</div>'}${syncBox()}`;bindSync();
+ M.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>{favTomb(FAVS[+b.dataset.fdel].h);FAVS.splice(+b.dataset.fdel,1);st.set('favs',FAVS);favsView()});
  const c=$('#hclr');if(c)c.onclick=()=>{HIST=[];st.set('hist',HIST);favsView()}}
+
+/* ---------- sync between devices (Netlify) ---------- */
+const SYNC_OK=()=>!isClaudeHost()&&/^https?:/.test(location.protocol);
+let SYNC_APPLY=0,SYNC_T=null;const _set=st.set.bind(st);
+st.set=(k,v)=>{_set(k,v);if(SYNC_APPLY)return;if(['favs','favdel','hist','done','days','nusach'].includes(k)&&st.get('sync',''))schedSync()};
+function schedSync(){clearTimeout(SYNC_T);SYNC_T=setTimeout(()=>syncNow().catch(()=>{}),3000)}
+function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(10));return [...r].map(x=>A[x%A.length]).join('')}
+const fmtCode=c=>c.slice(0,5)+'-'+c.slice(5);
+function localPack(){return{v:1,favs:FAVS,favdel:st.get('favdel',{}),hist:HIST,done:DONE,days:DAYS_L,nusach:st.get('nusach',null)}}
+function mergePack(a,b){if(!b||!b.v)return a;const o={v:1};
+ o.favdel=Object.assign({},b.favdel||{});for(const[k,v]of Object.entries(a.favdel||{}))o.favdel[k]=Math.max(v,o.favdel[k]||0);
+ const fm=new Map();[...(a.favs||[]),...(b.favs||[])].forEach(x=>{const y=fm.get(x.h);if(!y||x.ts>y.ts)fm.set(x.h,x)});o.favs=[...fm.values()].filter(x=>!(o.favdel[x.h]>x.ts)).sort((x,y)=>y.ts-x.ts);
+ const hm2=new Map();[...(a.hist||[]),...(b.hist||[])].forEach(x=>{const y=hm2.get(x.h);if(!y||x.ts>y.ts)hm2.set(x.h,x)});o.hist=[...hm2.values()].sort((x,y)=>y.ts-x.ts).slice(0,40);
+ o.done={};for(const k of ['daf','ps','par'])o.done[k]=Object.assign({},(b.done||{})[k]||{},(a.done||{})[k]||{});
+ o.days=[...new Set([...(a.days||[]),...(b.days||[])])].sort().slice(-800);o.nusach=a.nusach||b.nusach;return o}
+function applyPack(o){SYNC_APPLY=1;try{FAVS=o.favs;HIST=o.hist;DONE=o.done;DAYS_L.length=0;DAYS_L.push(...o.days);st.set('favs',FAVS);st.set('favdel',o.favdel);st.set('hist',HIST);st.set('done',DONE);st.set('days',DAYS_L);if(o.nusach)st.set('nusach',o.nusach)}finally{SYNC_APPLY=0}}
+async function syncNow(){const c=st.get('sync','');if(!c||!SYNC_OK())return;const u='/api/sync?code='+c;
+ const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('get');const remote=await r.json();
+ const m=mergePack(localPack(),remote);applyPack(m);const w=await fetch(u,{method:'PUT',body:JSON.stringify(m)});if(!w.ok)throw new Error('put');st.set('sync_at',Date.now());return m}
+function syncBox(){if(!SYNC_OK())return `<h3 class="sh">סנכרון בין מכשירים</h3><div class="empty">הסנכרון פועל באתר: tizontehilim.netlify.app</div>`;
+ const c=st.get('sync',''),at=st.get('sync_at',0);
+ return `<h3 class="sh">סנכרון בין מכשירים</h3><div class="sync">${c?`<p>קוד הסנכרון שלך:</p><p class="scode" dir="ltr">${fmtCode(c)}</p><p class="sub">הקלידו אותו במכשיר השני, באותו מסך. ${at?'סונכרן '+whenTxt(at):''}</p><p class="hmore"><button id="sgo" class="pill">🔄 סנכרן עכשיו</button><button id="scopy">העתק קוד</button><button id="soff">נתק מכשיר זה</button></p>`
+ :`<p class="hmore"><button id="snew" class="pill">צור קוד סנכרון</button></p><form id="sjoin" class="sjoin"><input id="sin" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="XXXXX-XXXXX" aria-label="קוד סנכרון"><button>חבר מכשיר</button></form>`}<p id="smsg" class="sub"></p></div>`}
+function bindSync(){const msg=t=>{const e=$('#smsg');if(e)e.textContent=t};
+ const run=async(first)=>{msg('מסנכרן…');try{await syncNow();favsView();setTimeout(()=>{const e=$('#smsg');if(e)e.textContent=first?'המכשיר מחובר ✓':'סונכרן ✓'},0)}catch(e){msg('הסנכרון לא הצליח. בדקו חיבור לאינטרנט ונסו שוב.')}};
+ const n=$('#snew');if(n)n.onclick=()=>{st.set('sync',newCode());run(1)};
+ const j=$('#sjoin');if(j)j.onsubmit=e=>{e.preventDefault();const v=$('#sin').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-HJ-NP-Z2-9]{10}$/.test(v)){msg('הקוד צריך להיות 10 תווים, כמו ABCDE-23456.');return}st.set('sync',v);run(1)};
+ const g=$('#sgo');if(g)g.onclick=()=>run();
+ const cp=$('#scopy');if(cp)cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(fmtCode(st.get('sync',''))).then(()=>msg('הקוד הועתק'))};
+ const o=$('#soff');if(o)o.onclick=()=>{st.set('sync','');st.set('sync_at',0);favsView()}}
+if(st.get('sync','')&&SYNC_OK())setTimeout(()=>syncNow().then(()=>{const h=location.hash.slice(1)||'home';if(['home','favs','marks'].includes(h))route()}).catch(()=>{}),1500);
 function favHome(){const f=FAVS.slice(0,6),h=HIST.filter(x=>!f.some(y=>y.h==x.h)).slice(0,4);if(!f.length&&!h.length)return'';
  return `${f.length?`<h3 class="sh">★ מועדפים</h3><p class="hmore">${f.map(x=>`<button data-go="${esc(x.h)}">${esc(x.t)}</button>`).join('')}</p>`:''}${h.length?`<h3 class="sh">קראתי לאחרונה</h3><p class="hmore">${h.map(x=>`<button data-go="${esc(x.h)}">${esc(x.t)}</button>`).join('')}<button data-go="favs">הכל ←</button></p>`:''}`}
 
