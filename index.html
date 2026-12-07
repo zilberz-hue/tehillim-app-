@@ -141,11 +141,13 @@ h1{font-size:clamp(24px,3vw,30px)}
 .navs{display:none}
 @media(min-width:900px){.topbar{display:none}.lay .tabs{top:12px!important;max-height:calc(100vh - 24px)}
 .navs{display:flex;gap:6px;margin:0 0 10px}.navs input{flex:1;min-width:0;min-height:42px;border:1px solid var(--cardL);background:var(--bg);color:var(--ink);border-radius:10px;padding:0 10px;font-size:15px}.navs button{min-height:42px;padding:0 12px;border:0;border-radius:10px;background:var(--green);color:light-dark(#fff,#16130e);font-weight:700}}
+.tag{white-space:nowrap}.brand{flex:none}.topr{display:flex;align-items:center;gap:16px;min-width:0}.hprog{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--green);color:var(--green);background:var(--card);font-weight:700;text-decoration:none;white-space:nowrap}.hprog:hover{background:var(--green);color:light-dark(#fff,#16130e)}
+@media(max-width:899px){.hprog{display:none}}
 </style>
 </head>
 <body>
 <header class="cover"><div class="in">
-  <div class="top"><div class="brand"><img src="logo.png" alt="" width="251" height="149"><div><h1>אור יומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></div><div class="date" id="hd"></div></div>
+  <div class="top"><div class="brand"><img src="logo.png" alt="" width="251" height="149"><div><h1>אור יומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></div><div class="topr"><div class="date" id="hd"></div><a class="hprog" href="#marks">✓ ההתקדמות שלי</a></div></div>
   <div class="today" id="today"><div class="card"><small>טוען את הפרקים…</small></div></div>
 </div></header>
 <div class="topbar" id="topbar"><div class="tbin"><form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק (כג או 23) או מילים מתוך הפסוקים" aria-label="חיפוש בתהילים"><button>חפש</button></form><a class="tbprog" href="#marks" aria-label="ההתקדמות שלי" title="ההתקדמות שלי">✓<span class="tx">&nbsp;ההתקדמות שלי</span></a></div></div>
