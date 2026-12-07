@@ -165,6 +165,9 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
  .cover{padding:10px 14px 8px!important}.top{flex-direction:row!important;align-items:center!important;gap:10px!important}
  .brand{gap:8px}.brand img{width:38px!important}.brand h1{font-size:24px!important;margin:0}
  header.cover,.tabs{zoom:min(var(--z,1.1),1.2)!important}
+ .aform{flex-wrap:wrap}.aform textarea{order:-1;flex:1 1 100%;min-height:96px;font-size:17px}.aform .amic{width:48px;height:46px}.aform #asend{flex:1;min-height:46px}
+ footer{padding-bottom:64px!important}
+ body[data-v=ask] .zc{display:none}
  .txt{font-size:calc(var(--fs) * .85)}.txt.sid{font-size:calc(var(--fs) * .74);line-height:1.75}.sid .sth{font-size:.92em!important;margin:.9em 0 .25em}.sid section section .sth{font-size:.82em!important}
  .crumb{font-size:13px}main h2{font-size:24px}
  .top{flex-wrap:wrap!important;justify-content:space-between!important;row-gap:2px!important}.topr{display:contents!important}
@@ -391,7 +394,7 @@ function parView(idxs,date){
 function parRoute(v){view2('parasha');const go=()=>{let m=v.match(/^parasha-(\d+)$/);if(m){const i=Math.min(53,+m[1]);const s=SCH().find(x=>x[0]>=ymd(now)&&x[1].includes(i));return parView(s?s[1]:[i],s?s[0]:null)}const c=curPar();parView(c[1],c[0])};
  if(PD)return go();M.innerHTML='<p class="sub">טוען…</p>';fetch('parasha.json').then(r=>r.json()).then(d=>{PD=d;go();renderToday()}).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הפרשות.</div>'})}
 function view2(k){for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',String(b.dataset.v==k))}
-function view(v){document.body.classList.remove('onhome');viewIn(v);toMain();const a=document.querySelector('#tabs button[aria-current="true"]'),tb=document.getElementById('tabs');if(a&&tb&&tb.scrollWidth>tb.clientWidth){const r=a.getBoundingClientRect(),q=tb.getBoundingClientRect();tb.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2)}}
+function view(v){document.body.classList.remove('onhome');document.body.dataset.v=v;viewIn(v);toMain();const a=document.querySelector('#tabs button[aria-current="true"]'),tb=document.getElementById('tabs');if(a&&tb&&tb.scrollWidth>tb.clientWidth){const r=a.getBoundingClientRect(),q=tb.getBoundingClientRect();tb.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2)}}
 function viewIn(v){
  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',String(v.startsWith(b.dataset.v)||(v[0]=='p'&&b.dataset.v=='all')||(v[0]=='d'&&b.dataset.v=='month')||(v[0]=='w'&&/^w\d/.test(v)&&b.dataset.v=='week')||(v[0]=='b'&&/^b\d/.test(v)&&b.dataset.v=='books')));
  let m;
@@ -550,7 +553,7 @@ function askView(){view2('ask');
  <p class="note">כלי לימוד בבינה מלאכותית, אינו תחליף לשאלת רב.</p>
  <div id="alog" class="alog" aria-live="polite"></div>
  <div class="asug" id="asug">${sug.map(q=>`<button type="button">${esc(q)}</button>`).join('')}</div>
- <form id="af" class="aform"><button type="button" id="amic" class="amic" aria-label="שאלה בקול" title="שאלה בקול"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="aq" rows="2" placeholder="כתבו שאלה…" aria-label="שאלה"></textarea><button class="pill" id="asend">שאל</button></form>
+ <form id="af" class="aform"><button type="button" id="amic" class="amic" aria-label="שאלה בקול" title="שאלה בקול"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="aq" rows="3" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,260)+'px'" placeholder="כתבו שאלה…" aria-label="שאלה"></textarea><button class="pill" id="asend">שאל</button></form>
  <p class="avo"><label><input type="checkbox" id="avoice" ${st.get('avoice',0)?'checked':''}> הקראת התשובות בקול</label> <span id="amsg" class="sub"></span></p>
  ${ASK_H.length?'<p style="text-align:center"><button type="button" id="aclr">שיחה חדשה</button></p>':''}`;
  renderAsk();
