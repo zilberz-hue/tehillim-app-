@@ -575,29 +575,38 @@ function speakText(t){stopSpeak();const txt=t.replace(/[*#_>`]/g,'').replace(/\s
 const NUS={ashkenaz:'אשכנז',sefard:'ספרד',edot:'עדות המזרח'},SIDX={},SFILE={};
 const SQ={shach:['שחרית','0.0','1','2'],brs:['ברכות השחר','0.0.0','1.0','0.1'],mincha:['מנחה','0.1','3','4'],arvit:['ערבית','0.2','4','5'],ksm:['קריאת שמע שעל המיטה','0.2.11','6','8'],
  kab:['קבלת שבת','1.0','15','11'],sarv:['ערבית של שבת','1.1','16','12'],sshach:['שחרית של שבת','1.3','18','17'],smin:['מנחה של שבת','1.6','21','20'],havd:['הבדלה','1.8','23.0','22.1'],
- bhm:['ברכת המזון','3.0','10.0','14'],nehe:['ברכות הנהנין','3.1','11','16'],derech:['תפילת הדרך','3.4','11.20','28.12']};
+ bhm:['ברכת המזון','3.0','10.0','14'],nehe:['ברכות הנהנין','3.1','11','16'],derech:['תפילת הדרך','3.4','11.20','28.12'],
+ ay:['אשר יצר','0.0.0.2','1.0','0.1'],chatzot:['תיקון חצות','edot:1','edot:1','1'],chan:['הדלקת נרות חנוכה','2.5.0','33.0','25.0'],meein:['ברכה מעין שלוש','3.1.0.1','11.0','15'],
+ challa:['הפרשת חלה','sefard:11.18','11.18','28.6'],trumot:['הפרשת תרומות ומעשרות','sefard:11.19','11.19','28.8'],shonot:['ברכות נוספות','sefard:11.15','11.15','28'],gomel:['ברכת הגומל','0.0.5.1.1','18.9','17.5'],
+ levana:['ברכת הלבנה','0.2.10','5','7'],nerot:['הדלקת נרות שבת','sefard:13','13','9'],mila:['ברית מילה','sefard:8.2','8.2','28.2'],sheva:['שבע ברכות','sefard:8.1','8.1','28.1']};
+function isChanuka(){let d=new Date();const z=zmanim(d);if(z&&z[9][1]&&d>z[9][1])d=new Date(d.getTime()+864e5);for(let k=0;k<8;k++){const h=hparts(new Date(d.getTime()-k*864e5));if(h.m=='Kislev'&&h.d==25)return true}return false}
 const nusach=()=>st.get('nusach','sefard');
-const sqPath=k=>SQ[k][1+Object.keys(NUS).indexOf(nusach())];
+const sqPath=k=>SQ[k][1+Object.keys(NUS).indexOf(nusach())].replace(':','~');
 function sidIdx(n){return SIDX[n]?Promise.resolve(SIDX[n]):fetch(`siddur/${n}/index.json`).then(r=>r.json()).then(d=>SIDX[n]=d)}
 function sidFile(n,i){const k=n+'/'+i;return SFILE[k]?Promise.resolve(SFILE[k]):fetch(`siddur/${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>SFILE[k]=d)}
 function sidNow(){const d=new Date(),z=zmanim(d)||[],noon=z[5]&&z[5][1],ss=z[9]&&z[9][1],dw=d.getDay(),aft=ss&&d>ss;
- if((dw==5&&aft))return ['kab','sarv'];if(dw==6&&!aft)return d<noon?['sshach']:['smin'];if(dw==6&&aft)return ['arvit','havd'];
- if(aft||d.getHours()<4)return ['arvit','ksm'];return noon&&d<noon?['brs','shach']:['mincha']}
+ if((dw==5&&aft))return ['kab','sarv'];if(dw==5&&isChanuka()&&z[9]&&d>new Date(z[9][1]-3e6))return ['chan','nerot'];if(dw==6&&!aft)return d<noon?['sshach']:['smin'];if(dw==6&&aft)return ['arvit','havd'];
+ const ch=isChanuka()&&(aft||d>(z[8]&&z[8][1]))?['chan']:[];
+ if(aft||d.getHours()<4)return [...ch,'arvit','ksm'];return noon&&d<noon?['brs','shach']:['mincha']}
 function sidRoute(v){view2('siddur');const n=nusach();M.innerHTML='<p class="sub">טוען את הסידור…</p>';
- const m=v.match(/^siddur-(\d+(?:\.\d+)*)$/);
- sidIdx(n).then(ix=>m?sidRead(n,ix,m[1]):sidHome(n,ix)).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הסידור. בדקו את החיבור ורעננו.</div>'})}
+ const m=v.match(/^siddur-(?:(ashkenaz|sefard|edot)~)?(\d+(?:\.\d+)*)$/),rn=m&&m[1]||n;
+ sidIdx(rn).then(ix=>m?sidRead(rn,ix,m[2]):sidHome(n,ix)).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הסידור. בדקו את החיבור ורעננו.</div>'})}
 function nusPick(n){return `<div class="nus" role="group" aria-label="נוסח">${Object.entries(NUS).map(([k,t])=>`<button data-nus="${k}" aria-pressed="${k==n}">${t}</button>`).join('')}</div>`}
 function bindNus(){for(const b of M.querySelectorAll('[data-nus]'))b.onclick=()=>{st.set('nusach',b.dataset.nus);if(location.hash=='#siddur')sidRoute('siddur');else location.hash='#siddur'}}
-function sidHome(n,ix){const q=k=>`<button class="hcard" data-go="siddur-${sqPath(k)}"><small>${k=='brs'||k=='shach'||k=='mincha'||k=='arvit'?'תפילת היום':'עכשיו'}</small><b>${SQ[k][0]}</b><span>נוסח ${NUS[n]}</span></button>`;
+function sidHome(n,ix){const q=k=>`<button class="hcard" data-go="siddur-${sqPath(k)}"><small>${k=='chan'?'חנוכה שמח':['brs','shach','mincha','arvit'].includes(k)?'תפילת השעה':'עכשיו'}</small><b>${SQ[k][0]}</b><span>נוסח ${NUS[n]}</span></button>`;
  const chip=k=>`<button data-go="siddur-${sqPath(k)}">${SQ[k][0]}</button>`;
  M.innerHTML=`<h2>סידור תפילה</h2><p class="sub">בחרו נוסח (נשמר במכשיר). הסידור מציע את התפילה המתאימה לשעה לפי זמני ${esc(LOC.city)}.</p>${nusPick(n)}
  <h3 class="sh">עכשיו</h3><div class="hgrid">${sidNow().map(q).join('')}</div>
- <h3 class="sh">גישה מהירה</h3><p class="hmore">${['shach','mincha','arvit','bhm','nehe','derech','ksm','kab','sarv','sshach','smin','havd'].map(chip).join('')}</p>
+ <h3 class="sh">תפילות יומיות</h3><p class="hmore">${['shach','mincha','arvit','ay','ksm','chatzot'].map(chip).join('')}</p>
+ ${isChanuka()?`<h3 class="sh">מועדים</h3><p class="hmore">${chip('chan')}</p>`:''}
+ <h3 class="sh">שבת</h3><p class="hmore">${['nerot','kab','sarv','sshach','smin','havd'].map(chip).join('')}</p>
+ <h3 class="sh">ברכות</h3><p class="hmore">${['bhm','meein','nehe','shonot','derech','gomel','levana','challa','trumot'].map(chip).join('')}</p>
+ <h3 class="sh">שמחות</h3><p class="hmore">${['mila','sheva'].map(chip).join('')}</p>
  <h3 class="sh">כל הסידור</h3><div class="stoc">${ix.map((t,i)=>`<details><summary>${esc(t.t)}</summary><p><button data-go="siddur-${i}">כל ה${esc(t.t.replace(/^סדר /,''))}</button>${(t.c||[]).map((c,j)=>`<button data-go="siddur-${i}.${j}">${esc(c.t)}</button>`).join('')}</p></details>`).join('')}</div>
  <p class="note">מקור הנוסח: ספריא (Sefaria), על בסיס תורת אמת ומהדורות נחלת הכלל.</p>`;bindNus()}
 function sidRender(node,dep){let h='';if(node.p)h+=node.p.map(x=>`<p class="sp">${x}</p>`).join('');
  if(node.c)h+=node.c.map(c=>`<section class="sc${dep}"><h${Math.min(dep+3,5)} class="sth">${esc(c.t)}</h${Math.min(dep+3,5)}>${sidRender(c,dep+1)}</section>`).join('');return h}
-function sidRead(n,ix,path){const pa=path.split('.').map(Number);
+function sidRead(n,ix,path){const pa=path.split('.').map(Number),X=n!=nusach()?n+'~':'';
  return sidFile(n,pa[0]).then(root=>{let node=root,crumbs=[[String(pa[0]),root.t]],tn=ix[pa[0]];const sibs=[ix];
   for(let i=1;i<pa.length;i++){sibs.push(tn.c);node=node.c&&node.c[pa[i]];tn=tn.c&&tn.c[pa[i]];if(!node)throw 0;crumbs.push([pa.slice(0,i+1).join('.'),node.t])}
   const par=sibs[sibs.length-1],li=pa[pa.length-1],base=pa.slice(0,-1).join('.'),pre=base?base+'.':'';
@@ -605,9 +614,9 @@ function sidRead(n,ix,path){const pa=path.split('.').map(Number);
   const kids=node.c?`<p class="hmore stoc2">${node.c.map((c,j)=>`<button data-jump="sj${j}">${esc(c.t)}</button>`).join('')}</p>`:'';
   let body=node.p?node.p.map(x=>`<p class="sp">${x}</p>`).join(''):'';
   if(node.c)body+=node.c.map((c,j)=>`<section id="sj${j}"><h3 class="sth">${esc(c.t)}</h3>${sidRender(c,1)}</section>`).join('');
-  M.innerHTML=`<p class="crumb"><a href="#siddur">סידור · ${NUS[n]}</a>${crumbs.slice(0,-1).map(c=>` › <a href="#siddur-${c[0]}">${esc(c[1])}</a>`).join('')}</p>
+  M.innerHTML=`<p class="crumb"><a href="#siddur">סידור · ${NUS[n]}</a>${crumbs.slice(0,-1).map(c=>` › <a href="#siddur-${X}${c[0]}">${esc(c[1])}</a>`).join('')}</p>
   <h2>${esc(node.t)}</h2>${kids}<div class="txt sid">${body}</div>
-  <div class="pager">${prev?`<button data-go="siddur-${prev[0]}">→ ${esc(prev[1])}</button>`:'<span></span>'}${next?`<button data-go="siddur-${next[0]}">${esc(next[1])} ←</button>`:'<span></span>'}</div>`;
+  <div class="pager">${X?`<p class="note">תפילה זו אינה מופיעה בנוסח ${NUS[nusach()]} במאגר, ולכן מוצגת בנוסח ${NUS[n]}.</p>`:''}${prev?`<button data-go="siddur-${X}${prev[0]}">→ ${esc(prev[1])}</button>`:'<span></span>'}${next?`<button data-go="siddur-${X}${next[0]}">${esc(next[1])} ←</button>`:'<span></span>'}</div>`;
   for(const b of M.querySelectorAll('[data-jump]'))b.onclick=()=>document.getElementById(b.dataset.jump).scrollIntoView({behavior:'smooth'});
   st.set('sidlast',[n,path,node.t])})}
 
