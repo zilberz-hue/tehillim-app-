@@ -6,6 +6,7 @@
 <title>האור היומי · תהילים, דף יומי ופרשת השבוע</title>
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<script>try{const t=JSON.parse(localStorage.getItem('teh_theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -177,7 +178,8 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
  .brand h1{grid-row:1;grid-column:2;font-size:20px!important;line-height:1.15;margin:0;align-self:end}
  .date{grid-row:2;grid-column:2;display:block!important;text-align:start!important;margin:0;line-height:1.2;align-self:start;min-width:0}
  .date .dh{display:block;font-size:12px;font-weight:500;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .hsrch{grid-row:1/3;grid-column:3;width:36px!important;height:36px!important}.hsrch svg{width:18px;height:18px}
+ .top{grid-template-columns:auto 1fr auto auto!important}.hthm{grid-row:1/3;grid-column:3;width:36px;height:36px;font-size:16px}
+ .hsrch{grid-row:1/3;grid-column:4;width:36px!important;height:36px!important}.hsrch svg{width:18px;height:18px}
  .tabs{padding:4px 10px!important;gap:2px!important}.tabs button{padding:7px 11px!important;font-size:15px;min-height:0!important}
  .hsrch{display:grid!important}
  .topbar{display:none}.sopen .topbar{display:block}.topbar .hs input{font-size:16px}
@@ -203,6 +205,9 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
 .pz{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;padding-top:8px;border-top:1px solid var(--cardL);font-size:13.5px;color:var(--mute);width:100%}.pz b{color:var(--ink);font-weight:700}
 .tabs button{font-weight:700!important;color:var(--ink)!important;font-size:16.5px}.tabs button[aria-current=true]{color:var(--green)!important;font-weight:800!important}
 .tabs .grp{font-size:13.5px;font-weight:800;color:var(--gold)}
+.hthm{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--cardL);background:var(--card);cursor:pointer;font-size:18px;line-height:1}
+.hthm .i-sun{display:none}:root[data-theme=dark] .hthm .i-sun{display:inline}:root[data-theme=dark] .hthm .i-moon{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hthm .i-sun{display:inline}:root:not([data-theme=light]) .hthm .i-moon{display:none}}
 .onhome .today{display:none}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
 .hcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:var(--card);border:1px solid var(--cardL);border-radius:16px;padding:16px 18px;cursor:pointer;color:var(--ink);position:relative;min-height:118px}
@@ -215,7 +220,7 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
 </head>
 <body>
 <header class="cover"><div class="in">
-  <div class="top"><a class="brand" href="#home" title="לעמוד הבית" aria-label="האור היומי, לעמוד הבית"><img src="logo.png" alt="" width="251" height="149"><div><h1>האור היומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></a><div class="topr"><div class="date" id="hd"></div><button class="hsrch" id="hsrch" aria-label="חיפוש" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><a class="hinst" href="#install">📲 התקנה</a><a class="hprog" href="#marks">✓ ההתקדמות שלי</a></div></div>
+  <div class="top"><a class="brand" href="#home" title="לעמוד הבית" aria-label="האור היומי, לעמוד הבית"><img src="logo.png" alt="" width="251" height="149"><div><h1>האור היומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></a><div class="topr"><div class="date" id="hd"></div><button class="hthm" id="hthm" aria-label="מצב כהה" title="מצב בהיר / כהה"><span class="i-moon">🌙</span><span class="i-sun">☀️</span></button><button class="hsrch" id="hsrch" aria-label="חיפוש" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><a class="hinst" href="#install">📲 התקנה</a><a class="hprog" href="#marks">✓ ההתקדמות שלי</a></div></div>
   <div class="today" id="today"><div class="card"><small>טוען את הפרקים…</small></div></div>
 </div></header>
 <div class="topbar" id="topbar"><div class="tbin"><form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק או מילים" aria-label="חיפוש בתהילים"><button>חפש</button></form><a class="tbprog" href="#marks" aria-label="ההתקדמות שלי" title="ההתקדמות שלי">✓<span class="tx">&nbsp;ההתקדמות שלי</span></a></div></div>
@@ -747,5 +752,9 @@ addEventListener('scroll',up,{passive:true});addEventListener('resize',up);new R
 b.onclick=()=>{const o=document.body.classList.toggle('sopen');b.setAttribute('aria-expanded',o);if(o){scrollTo({top:0});setTimeout(()=>document.getElementById('hq').focus(),50)}};
 document.getElementById('hs').addEventListener('submit',()=>{if(matchMedia('(max-width:600px)').matches){document.body.classList.remove('sopen');b.setAttribute('aria-expanded',false)}});
 zt.onclick=()=>{const o=z.classList.toggle('open');zt.setAttribute('aria-expanded',o)}})();</script>
+<script>(function(){const b=document.getElementById('hthm'),r=document.documentElement,m=document.querySelector('meta[name=theme-color]');
+const cur=()=>r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const sync=()=>{const d=cur()=='dark';b.setAttribute('aria-label',d?'מצב בהיר':'מצב כהה');if(m)m.content=d?'#1f1912':'#f6efe2'};
+b.onclick=()=>{const n=cur()=='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('teh_theme',JSON.stringify(n))}catch(e){}sync()};sync()})();</script>
 </body>
 </html>
