@@ -138,16 +138,20 @@ h1{font-size:clamp(24px,3vw,30px)}
 .today .card small{font-size:12px}
 .today .card b{font-size:19px;margin-top:1px;white-space:nowrap}
 @media(max-width:600px){.top{flex-direction:column;align-items:flex-start;gap:6px}.brand img{width:44px}.tag{display:none}.cover{padding-top:8px}.date{justify-content:flex-start;text-align:start}.today .card{min-width:128px}}
+.navs{display:none}
+@media(min-width:900px){.topbar{display:none}.lay .tabs{top:12px!important;max-height:calc(100vh - 24px)}
+.navs{display:flex;gap:6px;margin:0 0 10px}.navs input{flex:1;min-width:0;min-height:42px;border:1px solid var(--cardL);background:var(--bg);color:var(--ink);border-radius:10px;padding:0 10px;font-size:15px}.navs button{min-height:42px;padding:0 12px;border:0;border-radius:10px;background:var(--green);color:light-dark(#fff,#16130e);font-weight:700}}
 </style>
 </head>
 <body>
-<div class="topbar" id="topbar"><div class="tbin"><form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק (כג או 23) או מילים מתוך הפסוקים" aria-label="חיפוש בתהילים"><button>חפש</button></form><a class="tbprog" href="#marks" aria-label="ההתקדמות שלי" title="ההתקדמות שלי">✓<span class="tx">&nbsp;ההתקדמות שלי</span></a></div></div>
 <header class="cover"><div class="in">
   <div class="top"><div class="brand"><img src="logo.png" alt="" width="251" height="149"><div><h1>אור יומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></div><div class="date" id="hd"></div></div>
   <div class="today" id="today"><div class="card"><small>טוען את הפרקים…</small></div></div>
 </div></header>
+<div class="topbar" id="topbar"><div class="tbin"><form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק (כג או 23) או מילים מתוך הפסוקים" aria-label="חיפוש בתהילים"><button>חפש</button></form><a class="tbprog" href="#marks" aria-label="ההתקדמות שלי" title="ההתקדמות שלי">✓<span class="tx">&nbsp;ההתקדמות שלי</span></a></div></div>
 <div class="lay">
 <nav class="tabs" id="tabs" aria-label="ניווט">
+  <form class="navs" id="hs2" role="search"><input id="hq2" type="search" placeholder="חיפוש פרק או מילים" aria-label="חיפוש"><button aria-label="חפש">חפש</button></form>
   <span class="grp">תהילים</span>
   <button data-v="all">כל הפרקים</button>
   <button data-v="month">חודשי</button>
@@ -546,6 +550,7 @@ function speakText(t){stopSpeak();const txt=t.replace(/[*#_>`]/g,'').replace(/\s
  if(TTS){TTS.speak(parts.map(x=>({text:x,language:'he'}))).catch(()=>{});return}
  try{const v=speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang));parts.forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='he-IL';if(v)u.voice=v;speechSynthesis.speak(u)})}catch(e){}}
 
+(function(){const f=document.getElementById('hs2');if(f)f.onsubmit=e=>{e.preventDefault();const v=document.getElementById('hq2').value;document.getElementById('hq').value=v;document.getElementById('hs').onsubmit({preventDefault(){}});document.getElementById('hq2').value=''}})();
 const route=()=>{const h=location.hash.slice(1)||'all';if(P)view(h)};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h='#'+g.dataset.go;if(location.hash==h)route();else location.hash=h;return}
  const t=e.target.closest('#tabs button');if(t){const h='#'+t.dataset.v;if(location.hash==h)route();else location.hash=h}});
