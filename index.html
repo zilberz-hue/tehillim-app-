@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>אור יומי · תהילים, דף יומי ופרשת השבוע</title>
+<title>האור היומי · תהילים, דף יומי ופרשת השבוע</title>
 <link rel="icon" href="logo.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -147,7 +147,7 @@ h1{font-size:clamp(24px,3vw,30px)}
 </head>
 <body>
 <header class="cover"><div class="in">
-  <div class="top"><div class="brand"><img src="logo.png" alt="" width="251" height="149"><div><h1>אור יומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></div><div class="topr"><div class="date" id="hd"></div><a class="hprog" href="#marks">✓ ההתקדמות שלי</a></div></div>
+  <div class="top"><div class="brand"><img src="logo.png" alt="" width="251" height="149"><div><h1>האור היומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></div><div class="topr"><div class="date" id="hd"></div><a class="hprog" href="#marks">✓ ההתקדמות שלי</a></div></div>
   <div class="today" id="today"><div class="card"><small>טוען את הפרקים…</small></div></div>
 </div></header>
 <div class="topbar" id="topbar"><div class="tbin"><form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="חיפוש פרק (כג או 23) או מילים מתוך הפסוקים" aria-label="חיפוש בתהילים"><button>חפש</button></form><a class="tbprog" href="#marks" aria-label="ההתקדמות שלי" title="ההתקדמות שלי">✓<span class="tx">&nbsp;ההתקדמות שלי</span></a></div></div>
@@ -410,7 +410,7 @@ function findView(){
 const ART='https://claude.ai/artifact/Xk225hTFt5nb3nx7QR2WDF';
 function shareUrl(){const hs=location.hash||'';const host=location.hostname||'';return /claude|anthropic|^$|usercontent/.test(host)||location.protocol=='blob:'||location.protocol=='about:'?ART+hs:location.origin+location.pathname+hs}
 function pageText(){const parts=[...M.querySelectorAll('.txt,.gm')].map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.cm,.ot').forEach(x=>x.remove());c.querySelectorAll('sup').forEach(x=>x.textContent='('+x.textContent+') ');return c.textContent.replace(/\s+/g,' ').trim()});return parts.join('\n\n')}
-function openShare(){const t=(M.querySelector('h2')||{}).textContent||'אור יומי',u=shareUrl();const msg=`${t}\n${u}`;
+function openShare(){const t=(M.querySelector('h2')||{}).textContent||'האור היומי',u=shareUrl();const msg=`${t}\n${u}`;
  const go=async()=>{try{if(navigator.share){await navigator.share({title:t,text:t,url:u});return true}}catch(e){if(e&&e.name=='AbortError')return true}return false};
  go().then(ok=>{if(ok)return;let d=$('#shp');if(d)d.remove();
   M.insertAdjacentHTML('afterbegin',`<div id="shp" class="shp" role="dialog" aria-label="שיתוף"><b>שיתוף: ${esc(t)}</b><div class="shb">
@@ -483,7 +483,7 @@ try{if('serviceWorker' in navigator&&location.protocol=='https:'&&!/claude|anthr
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.DEFERRED_INSTALL=e});
 
 // ---- advisor (היועץ) ----
-const ASK_SYS=`אתה "שאל את האור", היועץ באפליקציית "אור יומי" (תהילים, דף יומי ופרשת השבוע). עונים בעברית פשוטה, חמה ומכבדת, כמו תלמיד חכם שמסביר לחבר. תחומים: הלכה, פרקי תהילים, סוגיות בגמרא, פרשת השבוע, מנהגים ושאלות אמונה. בכל תשובה הלכתית מביאים את המקורות (שולחן ערוך, משנה ברורה, רמב"ם וכו') ומציינים מחלוקות ומנהגי עדות כשיש. כשאינך בטוח במקור או בציטוט, אומרים זאת במפורש ולא ממציאים מראה מקום. בשאלה מעשית או רגישה (כשרות בספק, שבת, טהרה, אבלות, רפואה, ממונות) מסיימים בהמלצה לשאול רב מוסמך. תשובות ממוקדות, עד כ־250 מילים, אלא אם התבקש פירוט.`;
+const ASK_SYS=`אתה "שאל את האור", היועץ באפליקציית "האור היומי" (תהילים, דף יומי ופרשת השבוע). עונים בעברית פשוטה, חמה ומכבדת, כמו תלמיד חכם שמסביר לחבר. תחומים: הלכה, פרקי תהילים, סוגיות בגמרא, פרשת השבוע, מנהגים ושאלות אמונה. בכל תשובה הלכתית מביאים את המקורות (שולחן ערוך, משנה ברורה, רמב"ם וכו') ומציינים מחלוקות ומנהגי עדות כשיש. כשאינך בטוח במקור או בציטוט, אומרים זאת במפורש ולא ממציאים מראה מקום. בשאלה מעשית או רגישה (כשרות בספק, שבת, טהרה, אבלות, רפואה, ממונות) מסיימים בהמלצה לשאול רב מוסמך. תשובות ממוקדות, עד כ־250 מילים, אלא אם התבקש פירוט.`;
 let SAMPLE=null,ASK_H=[],askBusy=false;if(window.claude)claude.use('sample').then(x=>{SAMPLE=x}).catch(()=>{});
 const isClaudeHost=()=>!!window.claude||/claude|anthropic|usercontent/.test(location.hostname);
 function askView(){view2('ask');
