@@ -407,19 +407,19 @@ function viewIn(v){
  else if(m=v.match(/^w(\d)$/)){const d=+m[1]%7,l=segs(WEEK[d]);
   reader(`יום ${DAYS[d]}`,`פרקים ${rlabel(WEEK[d])} · ${vcount(l)} פסוקים`,l,`<button data-go="w${(d+6)%7}">→ יום ${DAYS[(d+6)%7]}</button><button data-go="w${(d+1)%7}">יום ${DAYS[(d+1)%7]} ←</button>`,1)}
  else if(m=v.match(/^b(\d)$/)){const b=Math.min(4,+m[1]),l=segs(BOOKS[b]);reader(BNAME[b],`פרקים ${rlabel(BOOKS[b])}`,l,'')}
- else if(v=='month'){M.innerHTML=`<h2>חלוקה חודשית</h2><p class="sub">כל ספר התהילים בשלושים יום, לפי ימי החודש העברי. היום יום ${hebG(dm)}.</p><div class="list">${MONTH.map((r,i)=>`<button data-go="d${i+1}" ${i+1==dm?'class="pill"':''}>יום ${hebG(i+1)}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
- else if(v=='week'){M.innerHTML=`<h2>חלוקה שבועית</h2><p class="sub">כל ספר התהילים בשבעה ימים.</p><div class="list">${WEEK.map((r,i)=>`<button data-go="w${i}" ${i==wd?'class="pill"':''}>יום ${DAYS[i]}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
- else if(v=='books'){M.innerHTML=`<h2>חמשת הספרים</h2><p class="sub">חלוקת ספר תהילים לחמישה ספרים, כחמשה חומשי תורה.</p><div class="list">${BOOKS.map((r,i)=>`<button data-go="b${i}">${BNAME[i]}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
- else if(v=='marks'){M.innerHTML=`<h2>ההתקדמות שלי</h2>${progressHtml()}<div class="ins"><h4>תזכורות</h4><p style="margin:0">קובץ יומן עם תזכורת כל בוקר ב־7:00 לתהילים ולדף היומי, ותזכורת בכל יום שישי בצהריים לפרשה ולזמני השבת. פותחים את הקובץ והתזכורות נכנסות ליומן בטלפון.</p><p style="margin:10px 0 0"><button id="icsb" class="pill" type="button">הוסף תזכורות ליומן</button> <span id="icsm" class="sub"></span></p></div><div class="ins"><h4>אפליקציה בטלפון</h4><p style="margin:0">באתר בנטליפיי אפשר להתקין את האפליקציה במסך הבית, והיא עובדת גם בלי אינטרנט. באייפון: כפתור השיתוף בספארי ואז „הוספה למסך הבית”. באנדרואיד: תפריט כרום ואז „התקנת אפליקציה”.</p>${window.DEFERRED_INSTALL?'<p style="margin:10px 0 0"><button id="instb" class="pill" type="button">התקן עכשיו</button></p>':''}</div><h3 style="font:800 22px 'Frank Ruhl Libre',serif">סימניות</h3><p class="sub">פרקים ששמרת. הסימניות נשמרות בדפדפן הזה בלבד.</p>${marks.length?`<div class="grid">${marks.map(c=>`<button data-go="p${c}">${heb(c)}</button>`).join('')}</div>`:'<div class="empty">עדיין אין סימניות. פתחו פרק ולחצו על „הוסף לסימניות”.</div>'}`;const ib=$('#icsb');if(ib)ib.onclick=()=>saveIcs($('#icsm'));const ins=$('#instb');if(ins)ins.onclick=()=>{window.DEFERRED_INSTALL.prompt();window.DEFERRED_INSTALL=null}}
+ else if(v=='month'){M.innerHTML=`<h2>חלוקה חודשית</h2><p class="sub">היום: יום ${hebG(dm)} בחודש</p><div class="list">${MONTH.map((r,i)=>`<button data-go="d${i+1}" ${i+1==dm?'class="pill"':''}>יום ${hebG(i+1)}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
+ else if(v=='week'){M.innerHTML=`<h2>חלוקה שבועית</h2><div class="list">${WEEK.map((r,i)=>`<button data-go="w${i}" ${i==wd?'class="pill"':''}>יום ${DAYS[i]}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
+ else if(v=='books'){M.innerHTML=`<h2>חמשת הספרים</h2><div class="list">${BOOKS.map((r,i)=>`<button data-go="b${i}">${BNAME[i]}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
+ else if(v=='marks'){M.innerHTML=`<h2>ההתקדמות שלי</h2>${progressHtml()}<p class="hmore"><button data-go="install" class="noinst">📲 התקנה בטלפון</button></p><h3 class="sh">סימניות</h3>${marks.length?`<div class="grid">${marks.map(c=>`<button data-go="p${c}">${heb(c)}</button>`).join('')}</div>`:'<div class="empty">עדיין אין סימניות. פתחו פרק ולחצו על „הוסף לסימניות”.</div>'}`}
  else if(v=='name'){nameView()}
  else if(v=='find'){findView()}
- else{M.innerHTML=`<h2>כל הפרקים</h2><p class="sub">מאה וחמישים פרקים. בחרו פרק לקריאה. פרקים שסימנתם שקראתם מסומנים ב־✓ (${Object.keys(DONE.ps).length} מתוך 150).</p><div class="grid">${P.map((_,i)=>`<button data-go="p${i+1}" class="${marks.includes(i+1)?'mk':''}${DONE.ps[i+1]?' rd':''}" ${DONE.ps[i+1]?'aria-label="'+heb(i+1)+', נקרא"':''}>${heb(i+1)}</button>`).join('')}</div>`}
+ else{M.innerHTML=`<h2>כל הפרקים</h2><p class="sub">✓ ${Object.keys(DONE.ps).length} מתוך 150</p><div class="grid">${P.map((_,i)=>`<button data-go="p${i+1}" class="${marks.includes(i+1)?'mk':''}${DONE.ps[i+1]?' rd':''}" ${DONE.ps[i+1]?'aria-label="'+heb(i+1)+', נקרא"':''}>${heb(i+1)}</button>`).join('')}</div>`}
 }
 let firstView=1;function toMain(){if(firstView||(location.hash.slice(1)||"home")=="home"){firstView=0;window.scrollTo(0,0);return}const t=matchMedia('(min-width:900px)').matches?null:document.querySelector('.tabs'),y=M.getBoundingClientRect().top+window.scrollY-(t?t.getBoundingClientRect().height:0)-document.getElementById('topbar').getBoundingClientRect().height-6;window.scrollTo(0,Math.max(0,y))}
 function nameView(){
  const q=st.get('name','');
- M.innerHTML=`<h2>תהילים לפי שם ותאריך לידה</h2><p class="sub">לפי המנהג, אומרים את פסוקי פרק קיט שמתחילים באותיות השם, ואחריהם את אותיות „נשמה”.</p>
- <div class="ins" id="bdbox"><h4>תאריך לידה עברי והפרק האישי</h4><p style="margin:0 0 8px">מקלידים תאריך לידה לועזי, והאפליקציה ממירה אותו לתאריך העברי (אם הלידה הייתה אחרי השקיעה, מסמנים את התיבה, כי היום העברי כבר התחלף). לפי המנהג, אומרים כל יום את הפרק שמספרו כמספר השנה שהאדם נמצא בה: מי שמלאו לו 40 שנה אומר פרק מא. השנה מתחלפת ביום ההולדת העברי.</p><form class="search" id="bf" style="margin:0"><input type="date" id="bq" aria-label="תאריך לידה" value="${esc(st.get('bd',''))}"><label style="display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px"><input type="checkbox" id="bn" ${st.get('bdn',0)?'checked':''}>נולד אחרי השקיעה</label><button class="pill">חשב</button></form><div id="br"></div></div>
+ M.innerHTML=`<h2>תהילים לפי שם ותאריך לידה</h2>
+ <div class="ins" id="bdbox"><h4>תאריך לידה עברי והפרק האישי</h4><form class="search" id="bf" style="margin:0"><input type="date" id="bq" aria-label="תאריך לידה" value="${esc(st.get('bd',''))}"><label style="display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px"><input type="checkbox" id="bn" ${st.get('bdn',0)?'checked':''}>נולד אחרי השקיעה</label><button class="pill">חשב</button></form><div id="br"></div></div>
  ${tools()}</div><form class="search" id="nf"><input id="nq" placeholder="לדוגמה: שרה בת רבקה" value="${esc(q)}" aria-label="שם"><button class="pill">הצג</button></form><div id="nr"></div>`;
  const run=()=>{const s=$('#nq').value;st.set('name',s);
   const fin={ך:'כ',ם:'מ',ן:'נ',ף:'פ',ץ:'צ'};const L=[...s].map(c=>fin[c]||c).filter(c=>AB.includes(c));
@@ -449,7 +449,7 @@ function birthPs(v,after){const[Y,Mo,D]=v.split('-').map(Number);let bd=new Date
  <p style="margin:4px 0">הפרק שלך השנה: ${chp(ch)}</p>${nx?`<p class="sub" style="margin:4px 0">מיום ההולדת הבא (${HFH.format(nx)}, ${fmtG(nx)}) עוברים ל${ch+1<=150?'פרק '+heb(ch+1):'פרק הבא'}.</p>`:''}`}
 let PQ='';
 function findView(){
- M.innerHTML=`<h2>חיפוש</h2><p class="sub">הקלידו מספר פרק (23 או כג) או מילים מתוך הפסוקים, בלי ניקוד.</p>
+ M.innerHTML=`<h2>חיפוש</h2>
  <form class="search" id="sf"><input id="sq" placeholder="לדוגמה: כג, או: ה׳ רועי" aria-label="חיפוש"><button class="pill">חפש</button></form><div id="sr"></div>`;
  const run=()=>{const q=$('#sq').value.trim();if(!q){$('#sr').innerHTML='';return}
   const n=parseNum(q);if(n>=1&&n<=150){$('#sr').innerHTML=`<button class="hit" data-go="p${n}"><b>מעבר לפרק</b><p>פרק ${heb(n)}</p></button>`}
@@ -481,7 +481,7 @@ function sunAt(d,lat,lon,alt,rise){const r=Math.PI/180;const jd=Date.UTC(d.getFu
 function zmanim(d){const {lat,lon}=LOC;const ne=sunAt(d,lat,lon,-0.833,1),sh=sunAt(d,lat,lon,-0.833,0);if(!ne||!sh)return null;const hz=(sh-ne)/12,at=k=>new Date(ne.getTime()+k*hz);
  return [['עלות השחר',sunAt(d,lat,lon,-16.1,1)],['זמן ציצית ותפילין (משיכיר)',sunAt(d,lat,lon,-11.5,1)],['הנץ החמה',ne],['סוף זמן קריאת שמע (גר״א)',at(3)],['סוף זמן תפילה (גר״א)',at(4)],['חצות היום',at(6)],['מנחה גדולה',at(6.5)],['מנחה קטנה',at(9.5)],['פלג המנחה',at(10.75)],['שקיעה',sh],['צאת הכוכבים',sunAt(d,lat,lon,-8.5,0)]]}
 function zmView(){view2('zmanim');const z=zmanim(new Date());const nowT=new Date();
- M.innerHTML=`<h2>זמני היום</h2><p class="sub">${esc(hdate(now))} · ${esc(LOC.city)}</p>${locBar()}${z?`<div class="list">${z.filter(x=>x[1]).map(([n,t])=>`<div class="zrow${t<nowT?' past':''}"><span>${n}</span><b>${hm(t)}</b></div>`).join('')}</div>`:'<div class="empty">לא ניתן לחשב זמנים למיקום הזה.</div>'}<p class="note">הזמנים מחושבים לפי נוסחה אסטרונומית ולפי המיקום שזוהה, ועשויים לסטות בדקה או שתיים. שעות זמניות לפי הגר״א, מהנץ עד השקיעה. לפסק הלכה יש לבדוק מול לוח מקומי.</p>`;bindLoc()}
+ M.innerHTML=`<h2>זמני היום</h2><p class="sub">${esc(hdate(now))} · ${esc(LOC.city)}</p>${locBar()}${z?`<div class="list">${z.filter(x=>x[1]).map(([n,t])=>`<div class="zrow${t<nowT?' past':''}"><span>${n}</span><b>${hm(t)}</b></div>`).join('')}</div>`:'<div class="empty">לא ניתן לחשב זמנים למיקום הזה.</div>'}<p class="note">זמנים משוערים. לפסק הלכה בדקו לוח מוסמך.</p>`;bindLoc()}
 /* ---------- progress tracker ---------- */
 let DONE=st.get('done',{daf:{},ps:{},par:{}});const DAYS_L=st.get('days',[]);
 function markDay(){const t=ymd(new Date());if(!DAYS_L.includes(t)){DAYS_L.push(t);st.set('days',DAYS_L.slice(-800))}}
@@ -492,13 +492,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('.dn');if(!b)retu
 function progressHtml(){const nd=Object.keys(DONE.daf).length,np=Object.keys(DONE.ps).length,npar=Object.keys(DONE.par).length;
  const bar=(n,t)=>`<div class="bar"><i style="width:${Math.min(100,n/t*100).toFixed(1)}%"></i></div>`;
  return `<div class="prog"><div><small>רצף לימוד</small><b>${streak()==1?'יום אחד':streak()+' ימים'}</b></div><div><small>פרקי תהילים שקראתי</small><b>${np} מתוך 150</b>${bar(np,150)}</div><div><small>דפי גמרא שלמדתי</small><b>${nd} מתוך 2,711</b>${bar(nd,2711)}</div><div><small>פרשות שלמדתי</small><b>${npar} מתוך 54</b>${bar(npar,54)}</div></div>`}
-/* ---------- reminders (.ics) ---------- */
-function icsText(){const u=shareUrl().split('#')[0];const dt=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const st0=new Date();st0.setDate(st0.getDate()+1);st0.setHours(7,0,0,0);
- const fri=new Date();fri.setDate(fri.getDate()+((5-fri.getDay()+7)%7||7));fri.setHours(12,0,0,0);
- const ev=(id,s,rr,sum,desc)=>`BEGIN:VEVENT\r\nUID:${id}@sefer-tehillim\r\nDTSTAMP:${dt(new Date())}\r\nDTSTART:${dt(s)}\r\nDURATION:PT15M\r\nRRULE:${rr}\r\nSUMMARY:${sum}\r\nDESCRIPTION:${desc} ${u}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:PT0M\r\nDESCRIPTION:${sum}\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
- return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Sefer Tehillim//HE\r\n${ev('daily',st0,'FREQ=DAILY','תהילים ודף יומי','פרקי התהילים של היום והדף היומי:')}${ev('friday',fri,'FREQ=WEEKLY;BYDAY=FR','שבת שלום! פרשת השבוע וזמני שבת','פרשת השבוע וזמני כניסת השבת:')}END:VCALENDAR\r\n`}
-async function saveIcs(msgEl){const data=icsText();try{const dl=window.claude?await claude.use('downloads'):null;if(dl){await dl.save({filename:'tehillim-reminders.ics',data});msgEl.textContent='הקובץ נשמר. פתחו אותו כדי להוסיף את התזכורות ליומן.';return}}catch(e){if(e&&e.code)return void(msgEl.textContent='ההורדה בוטלה.')}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download='tehillim-reminders.ics';document.body.appendChild(a);a.click();a.remove();msgEl.textContent='הקובץ ירד. פתחו אותו כדי להוסיף את התזכורות ליומן.'}catch(e){msgEl.textContent='ההורדה לא זמינה כאן.'}}
 /* ---------- read aloud ---------- */
 let TTS=null,speaking=false;if(window.claude)claude.use('tts').then(t=>{TTS=t}).catch(()=>{});
 function chunks(s){const out=[];let cur='';for(const part of s.split(/(?<=[׃.:])\s+/)){if((cur+' '+part).length>1500){if(cur)out.push(cur);cur=part}else cur=cur?cur+' '+part:part}if(cur)out.push(cur);return out}
@@ -517,8 +510,8 @@ document.addEventListener('click',e=>{if(e.target.id=='prs'){st.set('pr',{t:$('#
 let DB=null;if(window.claude)claude.use('db').then(d=>{DB=d;if(/^#g/.test(location.hash)||location.hash=='#group')route()}).catch(()=>{});
 const gid=()=>Math.random().toString(36).slice(2,9);let GSUB=null;
 function groupView(id){view2('group');if(GSUB){try{GSUB()}catch(e){}GSUB=null}
- if(!DB){M.innerHTML=`<h2>חלוקת תהילים בקבוצה</h2><p class="sub">מחלקים את ספר התהילים בין חברים, לרפואה, לעילוי נשמה או לישועה. כל אחד לוקח פרקים, וכולם רואים מה כבר נקרא.</p><div class="empty">${window.claude?'טוען את הקבוצה…':`החלוקה בקבוצה פועלת בגרסה ב־Claude, כי היא צריכה מקום משותף לשמור בו את החלוקה. <a href="${ART}#group" target="_blank" rel="noopener">לפתיחת החלוקה בקבוצה</a>`}</div>`;return}
- if(!id){const mine=st.get('groups',[]);M.innerHTML=`<h2>חלוקת תהילים בקבוצה</h2><p class="sub">מחלקים את ספר התהילים בין חברים, לרפואה, לעילוי נשמה או לישועה. כל אחד לוקח פרקים, וכולם רואים מה כבר נקרא.</p>
+ if(!DB){M.innerHTML=`<h2>חלוקת תהילים בקבוצה</h2><p class="sub">מחלקים את ספר התהילים בין חברים.</p><div class="empty">${window.claude?'טוען את הקבוצה…':`החלוקה בקבוצה פועלת בגרסה ב־Claude, כי היא צריכה מקום משותף לשמור בו את החלוקה. <a href="${ART}#group" target="_blank" rel="noopener">לפתיחת החלוקה בקבוצה</a>`}</div>`;return}
+ if(!id){const mine=st.get('groups',[]);M.innerHTML=`<h2>חלוקת תהילים בקבוצה</h2><p class="sub">מחלקים את ספר התהילים בין חברים.</p>
  <form class="search" id="gf" style="flex-wrap:wrap"><input id="gt" placeholder="על מי? לדוגמה: לרפואת שרה בת רבקה" required><button class="pill">פתח קבוצה</button></form><p class="sub" id="gm"></p>
  ${mine.length?`<h3 style="font:800 20px 'Frank Ruhl Libre',serif">הקבוצות שלי</h3><div class="list">${mine.map(g=>`<button data-go="g-${esc(g.id)}">${esc(g.t)}<span>פתח</span></button>`).join('')}</div>`:''}`;
   $('#gf').onsubmit=async e=>{e.preventDefault();const t=$('#gt').value.trim();if(!t)return;const id=gid();try{await DB.doc('groups/'+id).set({t,created:Date.now()});st.set('groups',[{id,t},...mine].slice(0,30));location.hash='#g-'+id}catch(err){$('#gm').textContent='לא ניתן לפתוח קבוצה כרגע.'}};return}
@@ -526,14 +519,14 @@ function groupView(id){view2('group');if(GSUB){try{GSUB()}catch(e){}GSUB=null}
  const draw=()=>{if(!G){M.innerHTML='<div class="empty">הקבוצה לא נמצאה.</div>';return}const read=Object.values(CL).filter(x=>x.r).length,taken=Object.keys(CL).length;
   M.innerHTML=`<h2>${esc(G.t)}</h2><p class="sub">חלוקת ספר תהילים · נלקחו ${taken} פרקים · נקראו ${read} מתוך 150</p><div class="bar big"><i style="width:${(read/150*100).toFixed(1)}%"></i></div>
   <div class="tools"><label style="display:flex;gap:6px;align-items:center">השם שלי <input id="gn" value="${esc(myName())}" style="min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--soft)"></label><span class="sp"></span><button id="gshare" class="pill" type="button">הזמן חברים</button></div>
-  <p class="sub">לחצו על פרק פנוי כדי לקחת אותו. לחיצה על פרק שלכם פותחת אותו לקריאה ומסמנת שנקרא.</p>
+  
   <div class="grid gg">${Array.from({length:150},(_,i)=>{const c=CL[i+1];const cls=c?(c.r?'gr':'gt'):'';return `<button data-gc="${i+1}" class="${cls}" title="${c?esc(c.n):''}">${heb(i+1)}${c?`<small>${esc((c.n||'').slice(0,8))}</small>`:''}</button>`}).join('')}</div>${read==150?'<div class="ins" style="margin-top:18px"><h4>סיימתם את כל ספר התהילים!</h4></div>':''}`;
   $('#gn').onchange=e=>st.set('gname',e.target.value.trim());$('#gshare').onclick=openShare;
   M.querySelectorAll('[data-gc]').forEach(b=>b.onclick=async()=>{const n=+b.dataset.gc,c=CL[n],me=myName()||($('#gn').value.trim());if(!me){$('#gn').focus();$('#gn').placeholder='כתבו שם';return}st.set('gname',me);
    const ref=DB.doc(`groups/${id}/claims/${n}`);try{if(!c)await ref.set({n:me,r:false,at:Date.now()});else if(c.n==me){if(!c.r){await ref.set({n:me,r:true,at:Date.now()});DONE.ps[n]=ymd(new Date());markDay();st.set('done',DONE)}location.hash='#p'+n}}catch(e){}})};
  DB.doc('groups/'+id).get().then(s=>{G=s&&(s.data?s.data():s);if(G&&G.exists===false)G=null;draw()}).catch(()=>{draw()});
  try{GSUB=DB.collection(`groups/${id}/claims`).onSnapshot(snap=>{CL={};(snap.docs||snap).forEach(d=>{CL[d.id]=d.data?d.data():d});draw()})}catch(e){}}
-try{if('serviceWorker' in navigator&&location.protocol=='https:'&&!/claude|anthropic|usercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol=='https:'&&!/claude|anthropic|usercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;location.reload()}})}catch(e){}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.DEFERRED_INSTALL=e;if(location.hash=='#install')installView()});
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(STANDALONE)document.body.classList.add('installed');
 window.addEventListener('appinstalled',()=>{document.body.classList.add('installed');window.DEFERRED_INSTALL=null;if(location.hash=='#install')installView()});
@@ -544,8 +537,8 @@ let SAMPLE=null,ASK_H=[],askBusy=false;if(window.claude)claude.use('sample').the
 const isClaudeHost=()=>!!window.claude||/claude|anthropic|usercontent/.test(location.hostname);
 function askView(){view2('ask');
  const sug=['מה אומרים לפני קריאת תהילים?','מה הכוונה ב"ה׳ רועי לא אחסר"?','מתי זמן הדלקת נרות חנוכה?','מה ההבדל בין רש"י למצודת דוד?','איך מתחילים ללמוד דף יומי?'];
- M.innerHTML=`<h2>שאל את האור</h2><p class="sub">שאלו כל שאלה בהלכה, בפרקי תהילים, בגמרא או בפרשה, ותקבלו תשובה עם מקורות.</p>
- <div class="ins" style="margin-bottom:14px"><p style="margin:0">"שאל את האור" הוא כלי לימוד שמבוסס על בינה מלאכותית, ועלול לטעות. <b>הוא אינו תחליף לשאלת רב.</b> בשאלה הלכתית למעשה, פנו לרב מוסמך.</p></div>
+ M.innerHTML=`<h2>שאל את האור</h2>
+ <p class="note">כלי לימוד בבינה מלאכותית, אינו תחליף לשאלת רב.</p>
  <div id="alog" class="alog" aria-live="polite"></div>
  <div class="asug" id="asug">${sug.map(q=>`<button type="button">${esc(q)}</button>`).join('')}</div>
  <form id="af" class="aform"><button type="button" id="amic" class="amic" aria-label="שאלה בקול" title="שאלה בקול"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="aq" rows="2" placeholder="כתבו שאלה…" aria-label="שאלה"></textarea><button class="pill" id="asend">שאל</button></form>
@@ -632,7 +625,7 @@ function nusPick(n){return `<div class="nus" role="group" aria-label="נוסח">
 function bindNus(){for(const b of M.querySelectorAll('[data-nus]'))b.onclick=()=>{st.set('nusach',b.dataset.nus);if(location.hash=='#siddur')sidRoute('siddur');else location.hash='#siddur'}}
 function sidHome(n,ix){const q=k=>`<button class="hcard" data-go="siddur-${sqPath(k)}"><small>${k=='chan'?'חנוכה שמח':['brs','shach','mincha','arvit'].includes(k)?'תפילת השעה':'עכשיו'}</small><b>${SQ[k][0]}</b><span>נוסח ${NUS[n]}</span></button>`;
  const chip=k=>`<button data-go="siddur-${sqPath(k)}">${SQ[k][0]}</button>`;
- M.innerHTML=`<h2>סידור תפילה</h2><p class="sub">בחרו נוסח (נשמר במכשיר). הסידור מציע את התפילה המתאימה לשעה לפי זמני ${esc(LOC.city)}.</p>${nusPick(n)}
+ M.innerHTML=`<h2>סידור תפילה</h2>${nusPick(n)}
  <h3 class="sh">עכשיו</h3><div class="hgrid">${sidNow().map(q).join('')}</div>
  <h3 class="sh">תפילות יומיות</h3><p class="hmore">${['shach','mincha','arvit','ay','ksm','chatzot'].map(chip).join('')}</p>
  ${isChanuka()?`<h3 class="sh">מועדים</h3><p class="hmore">${chip('chan')}</p>`:''}
@@ -658,12 +651,12 @@ function sidRead(n,ix,path){const pa=path.split('.').map(Number),X=n!=nusach()?n
   st.set('sidlast',[n,path,node.t])})}
 
 function installView(){view2('');const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),inClaude=/claude|anthropic|usercontent/.test(location.hostname),site='https://tizontehilim.netlify.app/';
- let h=`<h2>התקנת האפליקציה בטלפון</h2><p class="sub">אחרי ההתקנה יופיע סמל "האור היומי" במסך הבית, והאפליקציה תיפתח במסך מלא כמו כל אפליקציה.</p>`;
+ let h=`<h2>התקנת האפליקציה בטלפון</h2>`;
  if(STANDALONE||document.body.classList.contains('installed'))h+=`<div class="ins"><h4>✓ האפליקציה כבר מותקנת</h4><p style="margin:0">אפשר לפתוח אותה מהסמל במסך הבית.</p></div>`;
  else if(inClaude)h+=`<div class="ins"><h4>פתחו קודם את האתר</h4><p>ההתקנה עובדת מהאתר עצמו. פתחו בטלפון את הכתובת ואז חזרו לעמוד הזה (📲 התקנה):</p><p><a href="${site}" target="_blank" rel="noopener"><b dir="ltr">tizontehilim.netlify.app</b></a> <button id="cpy">העתקת הקישור</button></p></div>`;
  else if(window.DEFERRED_INSTALL)h+=`<p><button id="doinst" class="bigbtn">📲 התקנת האור היומי</button></p>`;
  if(!STANDALONE&&!inClaude){
-  h+=`<div class="ins"${ios?' open':''}><h4>באייפון (Safari)</h4><ol><li>לחצו על כפתור השיתוף <b>⬆︎</b> בתחתית המסך (או בראשו באייפד).</li><li>גללו ובחרו <b>"הוספה למסך הבית"</b>.</li><li>לחצו <b>"הוספה"</b>.</li></ol><p class="note">באייפון ההתקנה אפשרית מ-Safari (ובגרסאות חדשות גם מ-Chrome דרך כפתור השיתוף).</p></div>`;
+  h+=`<div class="ins"${ios?' open':''}><h4>באייפון (Safari)</h4><ol><li>לחצו על כפתור השיתוף <b>⬆︎</b> בתחתית המסך (או בראשו באייפד).</li><li>גללו ובחרו <b>"הוספה למסך הבית"</b>.</li><li>לחצו <b>"הוספה"</b>.</li></ol></div>`;
   h+=`<div class="ins"><h4>באנדרואיד (Chrome)</h4><ol><li>לחצו על <b>⋮</b> בפינה העליונה.</li><li>בחרו <b>"התקנת אפליקציה"</b> או <b>"הוספה למסך הבית"</b>.</li><li>אשרו.</li></ol></div>`;
   h+=`<div class="ins"><h4>במחשב (Chrome / Edge)</h4><p style="margin:0">לחצו על סמל ההתקנה בצד שורת הכתובת, או בתפריט ⋮ ← "התקנת האור היומי".</p></div>`}
  M.innerHTML=h;const b=$('#doinst');if(b)b.onclick=async()=>{const e=window.DEFERRED_INSTALL;if(!e)return;e.prompt();const r=await e.userChoice;window.DEFERRED_INSTALL=null;if(r.outcome=='accepted')document.body.classList.add('installed');installView()};
@@ -677,7 +670,7 @@ function homeView(){view2('home');document.body.classList.add('onhome');
  const last=st.get('last',null),stv=streak();
  const card=(go,lbl,title,sub,done)=>`<button class="hcard${done?' done':''}" data-go="${go}"><small>${lbl}</small><b>${title}</b>${sub?`<span>${sub}</span>`:''}${done?'<i>✓ הושלם</i>':''}</button>`;
  let par='';if(PD){const c=curPar();par=card('parasha','פרשת השבוע',c[1].map(i=>PD.p[i].he).join('–'),'עם תובנות תורה ורפואה סינית',false)}
- M.innerHTML=`<h2>${greet}</h2><p class="sub">מה לומדים היום? ${stv?`רצף לימוד: <b>${stv==1?'יום אחד':stv+' ימים'}</b> 🔥`:'לחצו על כרטיס כדי להתחיל.'}</p>
+ M.innerHTML=`<h2>${greet}</h2>${stv?`<p class="sub">רצף לימוד: <b>${stv==1?'יום אחד':stv+' ימים'}</b> 🔥</p>`:''}
  <div class="hgrid">
  ${card('d'+dm,'תהילים · יום '+hebG(dm)+' בחודש',rlabel(MONTH[dm-1])+(lastDay?' + '+rlabel(MONTH[29]):''),'החלוקה החודשית',mOk)}
  ${card('w'+wd,'תהילים · יום '+DAYS[wd]+' בשבוע',rlabel(WEEK[wd]),'החלוקה השבועית',wOk)}
