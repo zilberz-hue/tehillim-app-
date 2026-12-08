@@ -216,7 +216,7 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
 .sjoin{display:flex;gap:8px;margin-top:8px}.sjoin input{flex:1;min-width:0;font:600 18px ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--cardL);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);text-transform:uppercase}.sjoin button{border:0;background:var(--green);color:#fff;border-radius:10px;padding:0 16px;font-weight:700}
 .as{position:fixed;bottom:74px;left:14px;z-index:50;display:none;align-items:center;gap:2px;background:var(--green);border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .as button{border:0;background:transparent;color:light-dark(#fff,#16130e);font:700 14px Heebo,sans-serif;min-width:40px;min-height:40px;border-radius:999px;cursor:pointer;padding:0 10px}
-.as #asp{font-size:16px}.as .i-pause,.as.on .i-play{display:none}.as.on .i-pause{display:inline}
+.as #asp{font-size:16px}.as #asr,.as #asf{font-size:17px}.as #asf.on{color:#ffd54a}.as #asr.on{background:light-dark(#fff,#16130e);color:#c0392b}.as .i-pause,.as.on .i-play{display:none}.as.on .i-pause{display:inline}
 .as [data-sp]{display:none}.as.on [data-sp]{display:inline-block}.as [data-sp][aria-pressed=true]{background:light-dark(#fff,#16130e);color:var(--green)}
 body.rd .as{display:flex}
 @media(max-width:600px){.as{bottom:60px;left:10px;padding:3px}.as button{min-width:36px;min-height:36px;font-size:13px;padding:0 8px}}
@@ -519,7 +519,7 @@ function openShare(t0,u0,app){const t=t0||(M.querySelector('h2')||{}).textConten
   <button id="cpl" type="button">העתק קישור</button>${app?'':'<button id="cpt" type="button">העתק את כל הטקסט</button>'}<button id="shx" type="button" aria-label="סגירה">סגור</button></div><p id="shm" class="sub" style="margin:6px 0 0"></p></div>`);
   const cp=(s,okm)=>{navigator.clipboard.writeText(s).then(()=>$('#shm').textContent=okm,()=>$('#shm').textContent='ההעתקה נחסמה כאן. סמנו את הטקסט והעתיקו ידנית.')};
   $('#cpl').onclick=()=>cp(msg,'הקישור הועתק');$('#shp').scrollIntoView({behavior:'smooth',block:'center'});if($('#cpt'))if($('#cpt'))$('#cpt').onclick=()=>cp(`${t}\n\n${pageText()}\n\n${u}`,'הטקסט המלא הועתק, אפשר להדביק בוואטסאפ');$('#shx').onclick=()=>$('#shp').remove();window.scrollTo({top:M.offsetTop-70,behavior:'smooth'})})}
-new MutationObserver(()=>{const tl=M.querySelector('.tools');if(tl&&!tl.querySelector('.shr')){tl.insertAdjacentHTML('beforeend','<button class="rdl" type="button">הקראה</button><button class="shr pill" type="button">שיתוף</button>');tl.querySelector('.shr').onclick=openShare;tl.querySelector('.rdl').onclick=e=>readAloud(e.currentTarget);if(speaking){speaking=false;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}}}).observe(M,{childList:true});
+new MutationObserver(()=>{const tl=M.querySelector('.tools');if(tl&&!tl.querySelector('.shr')){tl.insertAdjacentHTML('beforeend','<button class="rdl" type="button">הקראה</button><button class="shr pill" type="button">שיתוף</button>');tl.querySelector('.shr').onclick=openShare;tl.querySelector('.rdl').onclick=e=>readAloud(e.currentTarget);if(speaking){speaking=false;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}rdLbl(false)}}}).observe(M,{childList:true});
 
 /* ---------- zmanim ---------- */
 function sunAt(d,lat,lon,alt,rise){const r=Math.PI/180;const jd=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)/864e5+2440587.5;const n=Math.round(jd-2451545+0.0008);const Js=n-lon/360;const Mm=(357.5291+0.98560028*Js)%360;const Cc=1.9148*Math.sin(Mm*r)+0.02*Math.sin(2*Mm*r)+0.0003*Math.sin(3*Mm*r);const L=(Mm+Cc+282.9372)%360;const Jt=2451545+Js+0.0053*Math.sin(Mm*r)-0.0069*Math.sin(2*L*r);const sd=Math.sin(L*r)*Math.sin(23.44*r),cd=Math.cos(Math.asin(sd));const cw=(Math.sin(alt*r)-Math.sin(lat*r)*sd)/(Math.cos(lat*r)*cd);if(cw<-1||cw>1)return null;const w=Math.acos(cw)/r;return new Date((Jt+(rise?-w:w)/360-2440587.5)*864e5)}
@@ -540,11 +540,12 @@ function progressHtml(){const nd=Object.keys(DONE.daf).length,np=Object.keys(DON
 /* ---------- read aloud ---------- */
 let TTS=null,speaking=false;if(window.claude)claude.use('tts').then(t=>{TTS=t}).catch(()=>{});
 function chunks(s){const out=[];let cur='';for(const part of s.split(/(?<=[׃.:])\s+/)){if((cur+' '+part).length>1500){if(cur)out.push(cur);cur=part}else cur=cur?cur+' '+part:part}if(cur)out.push(cur);return out}
-function readAloud(btn){if(speaking){speaking=false;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}btn.textContent='הקראה';return}
+function rdLbl(on,err){document.querySelectorAll('.rdl').forEach(b=>b.textContent=err?'הקראה לא זמינה כאן':on?'עצור הקראה':'הקראה');const a=document.getElementById('asr');if(a){a.textContent=on?'■':'🔊';a.setAttribute('aria-label',on?'עצור הקראה':'הקראה בקול');a.classList.toggle('on',on)}}
+function readAloud(btn){if(speaking){speaking=false;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}rdLbl(false);return}
  const txt=pageText().replace(/\(\S+?\)\s*/g,'').replace(/[֑-ֽ֯׀]/g,'').replace(/־/g,' ');if(!txt){return}
- const parts=chunks(txt);speaking=true;btn.textContent='עצור הקראה';const done=()=>{speaking=false;btn.textContent='הקראה'};
+ const parts=chunks(txt);speaking=true;rdLbl(true);const done=()=>{speaking=false;rdLbl(false)};
  if(TTS){TTS.speak(parts.map(t=>({text:t,language:'he'}))).then(done,done);return}
- try{speechSynthesis.cancel();const v=speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang));parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';if(v)u.voice=v;u.rate=.9;if(i==parts.length-1)u.onend=done;speechSynthesis.speak(u)})}catch(e){done();btn.textContent='הקראה לא זמינה כאן'}}
+ try{speechSynthesis.cancel();const v=speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang));parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';if(v)u.voice=v;u.rate=.9;if(i==parts.length-1)u.onend=done;speechSynthesis.speak(u)})}catch(e){done();rdLbl(false,1)}}
 /* ---------- prayers ---------- */
 const PRE=()=>P?P[94].slice(0,3).map(v=>noTaam?strip(v):v).join(' '):'';const POST=()=>P?(noTaam?strip(P[13][6]):P[13][6]):'';
 function prayer(kind){const pr=st.get('pr',{t:'רפואה שלמה',n:''});const forWho=pr.n?`<p class="for">${esc(pr.t=='עילוי נשמת'?'לעילוי נשמת':pr.t=='רפואה שלמה'?'לרפואה שלמה של':pr.t=='הצלחה'?'להצלחת':pr.t=='זיווג הגון'?'לזיווג הגון ל':'לישועת')} ${esc(pr.n)}</p>`:'';
@@ -733,9 +734,10 @@ function favTomb(h){const d=st.get('favdel',{});d[h]=Date.now();st.set('favdel',
 function toggleFav(h,t){if(isFav(h))favTomb(h);FAVS=isFav(h)?FAVS.filter(f=>f.h!=h):[{h,t,ts:Date.now()},...FAVS];st.set('favs',FAVS);decorate(1)}
 function decorate(force){const h=location.hash.slice(1)||'home',h2=M.querySelector('h2');if(!h2||!FAVABLE(h))return;let b=h2.querySelector('.fav');if(b&&!force)return;
  const t=curTitle(),on=isFav(h);if(!b){b=document.createElement('button');b.className='fav';h2.appendChild(b);b.onclick=e=>{e.stopPropagation();toggleFav(location.hash.slice(1),curTitle())}}
- b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'הסר ממועדפים':'הוסף למועדפים');b.title=b.getAttribute('aria-label');
+ b.textContent=on?'★':'☆';const af=document.getElementById('asf');if(af){af.textContent=on?'★':'☆';af.setAttribute('aria-label',b.getAttribute('aria-label')||'');af.classList.toggle('on',on)}b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'הסר ממועדפים':'הוסף למועדפים');b.title=b.getAttribute('aria-label');
  const last=HIST[0];if(t&&!(last&&last.h==h)){HIST=[{h,t,ts:Date.now()},...HIST.filter(x=>x.h!=h)].slice(0,40);st.set('hist',HIST)}else if(t&&last&&last.h==h&&last.t!=t){last.t=t;st.set('hist',HIST)}}
 new MutationObserver(()=>decorate()).observe(M,{childList:true});
+document.addEventListener('click',e=>{if(e.target.closest('#asf'))toggleFav(location.hash.slice(1),curTitle())});
 const whenTxt=ts=>{const d=new Date(ts),n=new Date(),same=d.toDateString()==n.toDateString(),y=new Date(n-864e5).toDateString()==d.toDateString();return (same?'היום':y?'אתמול':d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}))+' · '+hm(d)};
 function favsView(){view2('favs');
  M.innerHTML=`<h2>מועדפים והיסטוריה</h2><h3 class="sh">★ מועדפים</h3>${FAVS.length?`<div class="flist">${FAVS.map((f,i)=>`<div class="fitem"><button class="fgo" data-go="${esc(f.h)}">${esc(f.t)}</button><button class="fdel" data-fdel="${i}" aria-label="הסר">✕</button></div>`).join('')}</div>`:'<div class="empty">עדיין אין מועדפים. לחצו על ☆ ליד שם הפרק, הדף או התפילה.</div>'}
@@ -811,7 +813,7 @@ fetch('psalms.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{P=d;ro
 document.body.insertAdjacentHTML('beforeend','<p class="note" style="max-width:760px;margin:0 auto;padding:0 16px 30px">נוסח: כתב יד לנינגרד (WLC) דרך Open Scriptures, עם הקרי במקום הכתיב. הגמרא ורש״י על הדף היומי, וכן הפירושים (מצודת דוד, מצודת ציון, רש״י, מלבי״ם) מתוך מאגר jbs-text של הטכניון. התאריך העברי מחושב לפי התאריך הלועזי של המכשיר.</p>');
 }
 </script>
-<div class="as" id="as" role="group" aria-label="גלילה אוטומטית"><button id="asp" aria-label="גלילה אוטומטית" title="גלילה אוטומטית"><span class="i-play">▶</span><span class="i-pause">❚❚</span></button><button data-sp="1" aria-label="איטי">איטי</button><button data-sp="2" aria-label="בינוני">בינוני</button><button data-sp="3" aria-label="מהיר">מהיר</button></div>
+<div class="as" id="as" role="group" aria-label="גלילה והקראה"><button id="asf" aria-label="הוסף למועדפים" title="מועדפים">☆</button><button id="asr" aria-label="הקראה בקול" title="הקראה בקול" onclick="readAloud(this)">🔊</button><button id="asp" aria-label="גלילה אוטומטית" title="גלילה אוטומטית"><span class="i-play">▶</span><span class="i-pause">❚❚</span></button><button data-sp="1" aria-label="איטי">איטי</button><button data-sp="2" aria-label="בינוני">בינוני</button><button data-sp="3" aria-label="מהיר">מהיר</button></div>
 <div class="zc" id="zc" role="group" aria-label="גודל הטקסט"><button class="zt" id="zt" aria-label="גודל טקסט" aria-expanded="false">אA</button><button id="zm" aria-label="הקטן טקסט">א−</button><span id="zv">110%</span><button id="zp" aria-label="הגדל טקסט">א+</button></div>
 <script>(function(){const Z=[.9,1,1.1,1.2,1.35,1.5,1.7,1.9];let z;try{z=JSON.parse(localStorage.getItem('teh_z'))}catch(e){}if(!Z.includes(z))z=1.1;
 const ap=()=>{document.documentElement.style.setProperty('--z',z);document.getElementById('zv').textContent=Math.round(z*100)+'%';try{localStorage.setItem('teh_z',JSON.stringify(z))}catch(e){}};
