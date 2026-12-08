@@ -5,5 +5,12 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "@netlify/blobs": "^11.1.12"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "terser": "^5.51.4",
+    "html-minifier-terser": "^7.2.0"
   }
 }
