@@ -214,6 +214,12 @@ a.brand{text-decoration:none;color:inherit;cursor:pointer}
 .fdel{border:1px solid var(--cardL);background:var(--card);border-radius:12px;width:44px;color:var(--mute);cursor:pointer}
 .sync{border:1px solid var(--cardL);border-radius:14px;padding:14px 16px;background:var(--card)}.sync p{margin:0 0 6px}.scode{font:800 28px/1.2 ui-monospace,Menlo,monospace;letter-spacing:2px;color:var(--green);text-align:center;margin:6px 0!important}
 .sjoin{display:flex;gap:8px;margin-top:8px}.sjoin input{flex:1;min-width:0;font:600 18px ui-monospace,Menlo,monospace;letter-spacing:1px;border:1px solid var(--cardL);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);text-transform:uppercase}.sjoin button{border:0;background:var(--green);color:#fff;border-radius:10px;padding:0 16px;font-weight:700}
+.as{position:fixed;bottom:74px;left:14px;z-index:50;display:none;align-items:center;gap:2px;background:var(--green);border-radius:999px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.as button{border:0;background:transparent;color:light-dark(#fff,#16130e);font:700 14px Heebo,sans-serif;min-width:40px;min-height:40px;border-radius:999px;cursor:pointer;padding:0 10px}
+.as #asp{font-size:16px}.as .i-pause,.as.on .i-play{display:none}.as.on .i-pause{display:inline}
+.as [data-sp]{display:none}.as.on [data-sp]{display:inline-block}.as [data-sp][aria-pressed=true]{background:light-dark(#fff,#16130e);color:var(--green)}
+body.rd .as{display:flex}
+@media(max-width:600px){.as{bottom:60px;left:10px;padding:3px}.as button{min-width:36px;min-height:36px;font-size:13px;padding:0 8px}}
 .onhome .today{display:none}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0}
 .hcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:var(--card);border:1px solid var(--cardL);border-radius:16px;padding:16px 18px;cursor:pointer;color:var(--ink);position:relative;min-height:118px}
@@ -805,6 +811,7 @@ fetch('psalms.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{P=d;ro
 document.body.insertAdjacentHTML('beforeend','<p class="note" style="max-width:760px;margin:0 auto;padding:0 16px 30px">נוסח: כתב יד לנינגרד (WLC) דרך Open Scriptures, עם הקרי במקום הכתיב. הגמרא ורש״י על הדף היומי, וכן הפירושים (מצודת דוד, מצודת ציון, רש״י, מלבי״ם) מתוך מאגר jbs-text של הטכניון. התאריך העברי מחושב לפי התאריך הלועזי של המכשיר.</p>');
 }
 </script>
+<div class="as" id="as" role="group" aria-label="גלילה אוטומטית"><button id="asp" aria-label="גלילה אוטומטית" title="גלילה אוטומטית"><span class="i-play">▶</span><span class="i-pause">❚❚</span></button><button data-sp="1" aria-label="איטי">איטי</button><button data-sp="2" aria-label="בינוני">בינוני</button><button data-sp="3" aria-label="מהיר">מהיר</button></div>
 <div class="zc" id="zc" role="group" aria-label="גודל הטקסט"><button class="zt" id="zt" aria-label="גודל טקסט" aria-expanded="false">אA</button><button id="zm" aria-label="הקטן טקסט">א−</button><span id="zv">110%</span><button id="zp" aria-label="הגדל טקסט">א+</button></div>
 <script>(function(){const Z=[.9,1,1.1,1.2,1.35,1.5,1.7,1.9];let z;try{z=JSON.parse(localStorage.getItem('teh_z'))}catch(e){}if(!Z.includes(z))z=1.1;
 const ap=()=>{document.documentElement.style.setProperty('--z',z);document.getElementById('zv').textContent=Math.round(z*100)+'%';try{localStorage.setItem('teh_z',JSON.stringify(z))}catch(e){}};
@@ -824,5 +831,17 @@ zt.onclick=()=>{const o=z.classList.toggle('open');zt.setAttribute('aria-expande
 const cur=()=>r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 const sync=()=>{const d=cur()=='dark';b.setAttribute('aria-label',d?'מצב בהיר':'מצב כהה');if(m)m.content=d?'#1f1912':'#ffffff'};
 b.onclick=()=>{const n=cur()=='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('teh_theme',JSON.stringify(n))}catch(e){}sync()};sync()})();</script>
+<script>(function(){const box=document.getElementById('as'),pp=document.getElementById('asp'),SP={1:22,2:45,3:80};let on=false,sp=+(localStorage.getItem('teh_asp')||1),raf=0,last=0,acc=0;
+const zoom=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1.1;
+const ui=()=>{box.classList.toggle('on',on);pp.setAttribute('aria-label',on?'עצור גלילה':'גלילה אוטומטית');box.querySelectorAll('[data-sp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sp==sp))};
+const step=t=>{if(!on)return;if(last){acc+=(t-last)/1000*SP[sp]*zoom();const d=Math.floor(acc);if(d>=1){acc-=d;scrollBy(0,d)}}last=t;
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-2){stop();return}raf=requestAnimationFrame(step)};
+const start=()=>{on=true;last=0;acc=0;ui();raf=requestAnimationFrame(step)};const stop=()=>{on=false;cancelAnimationFrame(raf);ui()};
+pp.onclick=()=>on?stop():start();
+box.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{sp=+b.dataset.sp;localStorage.setItem('teh_asp',sp);ui()});
+const RD=/^(p\d+|d\d+|w\d|b\d|tikun|daf(-\d+-\d+)?|parasha(-\d+)?|siddur-.+)$/;
+const chk=()=>{const h=location.hash.slice(1)||'home';document.body.classList.toggle('rd',RD.test(h));stop()};
+addEventListener('hashchange',chk);chk();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});ui()})();</script>
 </body>
 </html>
