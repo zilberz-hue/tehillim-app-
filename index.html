@@ -507,7 +507,7 @@ function findView(){
 const ART='https://claude.ai/artifact/Xk225hTFt5nb3nx7QR2WDF';
 function shareUrl(){const hs=location.hash||'';const host=location.hostname||'';return /claude|anthropic|^$|usercontent/.test(host)||location.protocol=='blob:'||location.protocol=='about:'?ART+hs:location.origin+location.pathname+hs}
 function pageText(){const parts=[...M.querySelectorAll('.txt,.gm')].map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.cm,.ot').forEach(x=>x.remove());c.querySelectorAll('sup').forEach(x=>x.textContent='('+x.textContent+') ');return c.textContent.replace(/\s+/g,' ').trim()});return parts.join('\n\n')}
-const APPURL='https://tizontehilim.netlify.app/',APPMSG='האור היומי: תהילים, סידור תפילה, דף יומי ופרשת השבוע, במקום אחד';
+const APPURL='https://oryomi.netlify.app/',APPMSG='האור היומי: תהילים, סידור תפילה, דף יומי ופרשת השבוע, במקום אחד';
 function shareApp(){openShare(APPMSG,APPURL,1)}
 function openShare(t0,u0,app){const t=t0||(M.querySelector('h2')||{}).textContent||'האור היומי',u=u0||shareUrl();const msg=`${t}\n${u}`;
  const go=async()=>{try{if(navigator.share){await navigator.share({title:t,text:t,url:u});return true}}catch(e){if(e&&e.name=='AbortError')return true}return false};
@@ -695,10 +695,10 @@ function sidRead(n,ix,path){const pa=path.split('.').map(Number),X=n!=nusach()?n
   for(const b of M.querySelectorAll('[data-jump]'))b.onclick=()=>document.getElementById(b.dataset.jump).scrollIntoView({behavior:'smooth'});
   st.set('sidlast',[n,path,node.t])})}
 
-function installView(){view2('');const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),inClaude=/claude|anthropic|usercontent/.test(location.hostname),site='https://tizontehilim.netlify.app/';
+function installView(){view2('');const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),inClaude=/claude|anthropic|usercontent/.test(location.hostname),site='https://oryomi.netlify.app/';
  let h=`<h2>התקנת האפליקציה בטלפון</h2>`;
  if(STANDALONE||document.body.classList.contains('installed'))h+=`<div class="ins"><h4>✓ האפליקציה כבר מותקנת</h4><p style="margin:0">אפשר לפתוח אותה מהסמל במסך הבית.</p></div>`;
- else if(inClaude)h+=`<div class="ins"><h4>פתחו קודם את האתר</h4><p>ההתקנה עובדת מהאתר עצמו. פתחו בטלפון את הכתובת ואז חזרו לעמוד הזה (📲 התקנה):</p><p><a href="${site}" target="_blank" rel="noopener"><b dir="ltr">tizontehilim.netlify.app</b></a> <button id="cpy">העתקת הקישור</button></p></div>`;
+ else if(inClaude)h+=`<div class="ins"><h4>פתחו קודם את האתר</h4><p>ההתקנה עובדת מהאתר עצמו. פתחו בטלפון את הכתובת ואז חזרו לעמוד הזה (📲 התקנה):</p><p><a href="${site}" target="_blank" rel="noopener"><b dir="ltr">oryomi.netlify.app</b></a> <button id="cpy">העתקת הקישור</button></p></div>`;
  else if(window.DEFERRED_INSTALL)h+=`<p><button id="doinst" class="bigbtn">📲 התקנת האור היומי</button></p>`;
  if(!STANDALONE&&!inClaude){
   h+=`<div class="ins"${ios?' open':''}><h4>באייפון (Safari)</h4><ol><li>לחצו על כפתור השיתוף <b>⬆︎</b> בתחתית המסך (או בראשו באייפד).</li><li>גללו ובחרו <b>"הוספה למסך הבית"</b>.</li><li>לחצו <b>"הוספה"</b>.</li></ol></div>`;
@@ -761,7 +761,7 @@ function applyPack(o){SYNC_APPLY=1;try{FAVS=o.favs;HIST=o.hist;DONE=o.done;DAYS_
 async function syncNow(){const c=st.get('sync','');if(!c||!SYNC_OK())return;const u='/api/sync?code='+c;
  const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('get');const remote=await r.json();
  const m=mergePack(localPack(),remote);applyPack(m);const w=await fetch(u,{method:'PUT',body:JSON.stringify(m)});if(!w.ok)throw new Error('put');st.set('sync_at',Date.now());return m}
-function syncBox(){if(!SYNC_OK())return `<h3 class="sh">סנכרון בין מכשירים</h3><div class="empty">הסנכרון פועל באתר: tizontehilim.netlify.app</div>`;
+function syncBox(){if(!SYNC_OK())return `<h3 class="sh">סנכרון בין מכשירים</h3><div class="empty">הסנכרון פועל באתר: oryomi.netlify.app</div>`;
  const c=st.get('sync',''),at=st.get('sync_at',0);
  return `<h3 class="sh">סנכרון בין מכשירים</h3><div class="sync">${c?`<p>קוד הסנכרון שלך:</p><p class="scode" dir="ltr">${fmtCode(c)}</p><p class="sub">הקלידו אותו במכשיר השני, באותו מסך. ${at?'סונכרן '+whenTxt(at):''}</p><p class="hmore"><button id="sgo" class="pill">🔄 סנכרן עכשיו</button><button id="scopy">העתק קוד</button><button id="soff">נתק מכשיר זה</button></p>`
  :`<p class="hmore"><button id="snew" class="pill">צור קוד סנכרון</button></p><form id="sjoin" class="sjoin"><input id="sin" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="XXXXX-XXXXX" aria-label="קוד סנכרון"><button>חבר מכשיר</button></form>`}<p id="smsg" class="sub"></p></div>`}
