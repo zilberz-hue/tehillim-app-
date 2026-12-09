@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>כניסות לאתר · האור היומי</title>
+<style>
+body{font-family:system-ui,Arial,sans-serif;background:#f6efe2;color:#3b2f1e;margin:0;padding:24px;max-width:640px;margin:auto}
+h1{color:#8a6a2f;font-size:26px;margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.c{background:#fff;border-radius:14px;padding:16px;text-align:center;box-shadow:0 1px 4px #0001}
+.c b{display:block;font-size:40px;color:#4f7a3a}.c span{font-size:15px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:17px}
+th,td{padding:8px 12px;text-align:center;border-bottom:1px solid #eee}th{background:#efe4cf}
+.bar{height:10px;background:#4f7a3a;border-radius:5px;display:inline-block;vertical-align:middle}
+p.n{font-size:14px;color:#7a6a50}button{font:inherit;background:#4f7a3a;color:#fff;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+a{color:#4f7a3a}
+</style></head><body>
+<h1>📊 כניסות לאתר</h1>
+<div class="cards">
+<div class="c"><b id="tv">…</b><span>כניסות היום</span></div>
+<div class="c"><b id="tu">…</b><span>אנשים חדשים היום</span></div>
+<div class="c"><b id="av">…</b><span>סה״כ כניסות</span></div>
+<div class="c"><b id="au">…</b><span>סה״כ אנשים (מכשירים)</span></div>
+</div>
+<table><thead><tr><th>תאריך</th><th>כניסות</th><th>חדשים</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<p class="n">"כניסה" = פתיחה של האתר (פעם אחת לכל ביקור). "אנשים" = מכשירים שונים שנכנסו בפעם הראשונה. לא נשמרים שמות או פרטים מזהים.</p>
+<p class="n" id="me"></p>
+<p><a href="/">← חזרה לאתר</a></p>
+<script>
+const K=new URLSearchParams(location.search).get('k')||localStorage.getItem('teh_owner')||'';
+const me=document.getElementById('me');
+function drawMe(){const off=localStorage.getItem('teh_nocount')==='1';
+ me.innerHTML=(off?'המכשיר הזה <b>לא נספר</b> במונה. ':'המכשיר הזה נספר במונה. ')+'<button id="tg">'+(off?'לספור גם אותו':'אל תספור את המכשיר שלי')+'</button>';
+ document.getElementById('tg').onclick=()=>{off?localStorage.removeItem('teh_nocount'):localStorage.setItem('teh_nocount','1');drawMe()}}
+drawMe();
+fetch('/api/hit?k='+encodeURIComponent(K),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(s=>{
+ localStorage.setItem('teh_owner',K);
+ const t=s.days.find(x=>x.d===s.today)||{v:0,u:0};
+ tv.textContent=t.v;tu.textContent=t.u;av.textContent=s.total.v;au.textContent=s.total.u;
+ const mx=Math.max(1,...s.days.map(x=>x.v));
+ rows.innerHTML=s.days.slice(0,60).map(x=>{const [y,m,d]=x.d.split('-');return `<tr><td>${d}/${m}/${y}</td><td>${x.v}</td><td>${x.u}</td><td style="width:40%"><span class="bar" style="width:${Math.round(x.v/mx*100)}%"></span></td></tr>`}).join('')||'<tr><td colspan=4>עדיין אין כניסות</td></tr>';
+}).catch(()=>{rows.innerHTML='<tr><td colspan=4>העמוד הזה פרטי</td></tr>'});
+</script></body></html>

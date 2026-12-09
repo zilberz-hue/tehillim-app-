@@ -47,6 +47,7 @@ h1{font:800 clamp(36px,6vw,52px)/1.05 "Frank Ruhl Libre",serif;margin:0;color:va
 .tabs{align-items:center}.tabs .grp{flex:none;font-size:12px;font-weight:600;color:var(--gold);padding-inline:6px 2px}.tabs .sep{flex:none;width:1px;height:24px;background:var(--cardL);margin-inline:8px}
 .tabs button{flex:none;border:0;background:none;font-weight:600;color:var(--mute)}
 .tabs button[aria-current=true]{color:var(--green);background:var(--soft);box-shadow:inset 0 -3px 0 var(--green)}
+.vc{text-align:center;font-size:13px;color:#8a7a5f;padding:0 16px 90px;opacity:.85}.vc a{color:inherit;text-decoration:none}.vc b{font-weight:600}
 main{max-width:760px;margin:0 auto;padding:22px max(4vw,16px) 90px}
 h2{font:800 clamp(28px,5vw,38px)/1.1 "Frank Ruhl Libre",serif;margin:8px 0 4px;text-wrap:balance}
 .sub{color:var(--mute);margin:0 0 18px}
@@ -267,6 +268,7 @@ body.rd .as{display:flex}
 </nav>
 <main id="m"><p class="sub">טוען…</p></main>
 </div>
+<footer class="vc" id="vc" hidden><a href="stats.html" title="פירוט כניסות">👁 <b id="vcv"></b> כניסות לאתר · <b id="vcu"></b> אנשים</a></footer>
 <script src="insights.js"></script>
 <script src="parasha-ins.js"></script>
 <script>
@@ -874,5 +876,11 @@ const RD=/^(p\d+|d\d+|w\d|b\d|tikun|fq|sg-[a-z]+|daf(-\d+-\d+)?|parasha(-\d+)?|s
 const chk=()=>{const h=location.hash.slice(1)||'home';document.body.classList.toggle('rd',RD.test(h));stop()};
 addEventListener('hashchange',chk);chk();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});ui()})();</script>
+<script>
+try{if(location.protocol=='https:'&&!/claude|anthropic|usercontent/.test(location.hostname)){
+const nc=localStorage.getItem('teh_nocount')==='1',first=!localStorage.getItem('teh_vid');
+const hit=(!nc&&!sessionStorage.getItem('teh_hit'))?fetch('/api/hit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n:first})}).then(()=>{sessionStorage.setItem('teh_hit','1');localStorage.setItem('teh_vid','1')}).catch(()=>{}):Promise.resolve();
+document.body.appendChild(document.getElementById('vc'));const ow=localStorage.getItem('teh_owner');if(ow)hit.then(()=>fetch('/api/hit?k='+encodeURIComponent(ow),{cache:'no-store'})).then(r=>{if(!r.ok)throw 0;return r.json()}).then(s=>{const f=n=>n.toLocaleString('he-IL');document.getElementById('vcv').textContent=f(s.total.v);document.getElementById('vcu').textContent=f(s.total.u);document.getElementById('vc').hidden=false}).catch(()=>{})}}catch(e){}
+</script>
 </body>
 </html>

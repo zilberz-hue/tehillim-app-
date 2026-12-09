@@ -6,7 +6,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 
 const OUT = "dist";
 const COPY = ["daf", "siddur", "torah", "md.json", "ml.json", "mz.json", "ra.json", "psalms.json", "parasha.json",
-  "logo.png", "icon-192.png", "icon-512.png", "favicon-48.png", "apple-touch-icon.png", "manifest.webmanifest"];
+  "logo.png", "icon-192.png", "icon-512.png", "favicon-48.png", "apple-touch-icon.png", "manifest.webmanifest", "stats.html"];
 const JS = ["sw.js", "insights.js", "parasha-ins.js"];
 const terserOpts = { compress: { passes: 2 }, mangle: true, format: { comments: false } };
 
