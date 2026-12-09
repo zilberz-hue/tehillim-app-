@@ -63,6 +63,8 @@ h2{font:800 clamp(28px,5vw,38px)/1.1 "Frank Ruhl Libre",serif;margin:8px 0 4px;t
 :root[data-theme=dark] .chap h3{color:var(--gold)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chap h3{color:var(--gold)}}
 .chap h3::after{content:"";flex:1;border-top:1px solid var(--line)}
+.chap{scroll-margin-top:calc((var(--tbh,56px) + 64px)*var(--z,1.1))}.chap.now h3{color:var(--green)!important}.chap.now h3::before{content:"🔊";font-size:.6em}
+.plrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}.plrow .playall{font-weight:800}.plrow small{color:var(--mute);font-size:14px}
 .txt{font:400 var(--fs)/1.9 "Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;text-align:justify}
 .txt .v{margin-inline-end:.15em}
 .txt sup{font:600 .5em Heebo,sans-serif;color:var(--gold);vertical-align:.55em;margin-inline-end:.25em}
@@ -248,6 +250,7 @@ body.rd .as{display:flex}
   <button data-v="books">חמשת הספרים</button>
   <button data-v="name">שם ותאריך לידה</button>
   <button data-v="tikun">התיקון הכללי</button>
+  <button data-v="segulot">פרקים לסגולה</button>
   <button data-v="group">חלוקה בקבוצה</button>
   <span class="sep" aria-hidden="true"></span>
   <span class="grp">לימוד</span>
@@ -343,6 +346,7 @@ function reader(title,sub,list,pager,pray){
  M.innerHTML=h;bindTools(()=>reader(title,sub,list,pager,pray));
  if(one){st.set('last',c);$('#bm').onclick=()=>{marks=marks.includes(c)?marks.filter(x=>x!=c):[...marks,c].sort((a,b)=>a-b);st.set('marks',marks);reader(title,sub,list,pager)}}
 }
+const TK=[16,32,41,42,59,77,90,105,137,150];
 const vcount=list=>list.reduce((a,s)=>a+((s.t||P[s.c-1].length)-(s.f||1)+1),0);
 
 const SH=[['ברכות','Berakhot',64,1],['שבת','Shabbat',157,2],['עירובין','Eruvin',105,3],['פסחים','Pesachim',121,4],['שקלים','Jerusalem_Talmud_Shekalim',22,0],['יומא','Yoma',88,6],['סוכה','Sukkah',56,7],['ביצה','Beitzah',40,8],['ראש השנה','Rosh_Hashanah',35,5],['תענית','Taanit',31,9],['מגילה','Megillah',32,10],['מועד קטן','Moed_Katan',29,11],['חגיגה','Chagigah',27,12],['יבמות','Yevamot',122,13],['כתובות','Ketubot',112,14],['נדרים','Nedarim',91,15],['נזיר','Nazir',66,16],['סוטה','Sotah',49,17],['גיטין','Gittin',90,18],['קידושין','Kiddushin',82,19],['בבא קמא','Bava_Kamma',119,20],['בבא מציעא','Bava_Metzia',119,21],['בבא בתרא','Bava_Batra',176,22],['סנהדרין','Sanhedrin',113,23],['מכות','Makkot',24,24],['שבועות','Shevuot',49,25],['עבודה זרה','Avodah_Zarah',76,26],['הוריות','Horayot',14,27],['זבחים','Zevachim',120,28],['מנחות','Menachot',110,29],['חולין','Chullin',142,30],['בכורות','Bekhorot',61,31],['ערכין','Arakhin',34,32],['תמורה','Temurah',34,33],['כריתות','Keritot',28,34],['מעילה','Meilah',37,35],['נדה','Niddah',73,37]];
@@ -426,11 +430,14 @@ function parRoute(v){view2('parasha');const go=()=>{let m=v.match(/^parasha-(\d+
 function view2(k){for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',String(b.dataset.v==k))}
 function view(v){document.body.classList.remove('onhome');document.body.dataset.v=v;viewIn(v);toMain();const a=document.querySelector('#tabs button[aria-current="true"]'),tb=document.getElementById('tabs');if(a&&tb&&tb.scrollWidth>tb.clientWidth){const r=a.getBoundingClientRect(),q=tb.getBoundingClientRect();tb.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2)}}
 function viewIn(v){
- for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',String(v.startsWith(b.dataset.v)||(v[0]=='p'&&b.dataset.v=='all')||(v[0]=='d'&&b.dataset.v=='month')||(v[0]=='w'&&/^w\d/.test(v)&&b.dataset.v=='week')||(v[0]=='b'&&/^b\d/.test(v)&&b.dataset.v=='books')));
+ for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',String(v.startsWith(b.dataset.v)||(v[0]=='p'&&b.dataset.v=='all')||(v[0]=='d'&&b.dataset.v=='month')||(v[0]=='w'&&/^w\d/.test(v)&&b.dataset.v=='week')||(v[0]=='b'&&/^b\d/.test(v)&&b.dataset.v=='books')||(/^sg-/.test(v)&&b.dataset.v=='segulot')||(v=='fq'&&b.dataset.v=='favs')));
  let m;
  if(v=='parasha'||/^parasha-\d+$/.test(v))return parRoute(v);
  if(v=='home')return homeView();
  if(v=='favs')return favsView();
+ if(v=='segulot')return sgView();
+ if(v=='fq')return fqView();
+ if(m=v.match(/^sg-([a-z]+)$/))return sgRead(m[1]);
  if(v=='sync')return syncView();
  if(v=='install')return installView();
  if(v=='siddur'||v.startsWith('siddur-'))return sidRoute(v);
@@ -448,7 +455,7 @@ function viewIn(v){
    `<button data-go="d${d>1?d-1:30}">→ יום ${hebG(d>1?d-1:30)}</button><button data-go="d${d<30?d+1:1}">יום ${hebG(d<30?d+1:1)} ←</button>`,1)}
  else if(m=v.match(/^w(\d)$/)){const d=+m[1]%7,l=segs(WEEK[d]);
   reader(`יום ${DAYS[d]}`,`פרקים ${rlabel(WEEK[d])} · ${vcount(l)} פסוקים`,l,`<button data-go="w${(d+6)%7}">→ יום ${DAYS[(d+6)%7]}</button><button data-go="w${(d+1)%7}">יום ${DAYS[(d+1)%7]} ←</button>`,1)}
- else if(v=='tikun'){const TK=[16,32,41,42,59,77,90,105,137,150],l=TK.map(c=>({c}));reader('התיקון הכללי',`עשרה מזמורים: ${TK.map(heb).join(', ')} · ${vcount(l)} פסוקים`,l,'')}
+ else if(v=='tikun'){const l=TK.map(c=>({c}));reader('התיקון הכללי',`עשרה מזמורים: ${TK.map(heb).join(', ')} · ${vcount(l)} פסוקים`,l,'')}
  else if(m=v.match(/^b(\d)$/)){const b=Math.min(4,+m[1]),l=segs(BOOKS[b]);reader(BNAME[b],`פרקים ${rlabel(BOOKS[b])}`,l,'')}
  else if(v=='month'){M.innerHTML=`<h2>חלוקה חודשית</h2><p class="sub">היום: יום ${hebG(dm)} בחודש</p><div class="list">${MONTH.map((r,i)=>`<button data-go="d${i+1}" ${i+1==dm?'class="pill"':''}>יום ${hebG(i+1)}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
  else if(v=='week'){M.innerHTML=`<h2>חלוקה שבועית</h2><div class="list">${WEEK.map((r,i)=>`<button data-go="w${i}" ${i==wd?'class="pill"':''}>יום ${DAYS[i]}${segs(r).every(x=>DONE.ps[x.c])?' <b style="color:var(--green)">✓</b>':''}<span>${rlabel(r)}</span></button>`).join('')}</div>`}
@@ -506,7 +513,8 @@ function findView(){
 
 const ART='https://claude.ai/artifact/Xk225hTFt5nb3nx7QR2WDF';
 function shareUrl(){const hs=location.hash||'';const host=location.hostname||'';return /claude|anthropic|^$|usercontent/.test(host)||location.protocol=='blob:'||location.protocol=='about:'?ART+hs:location.origin+location.pathname+hs}
-function pageText(){const parts=[...M.querySelectorAll('.txt,.gm')].map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.cm,.ot').forEach(x=>x.remove());c.querySelectorAll('sup').forEach(x=>x.textContent='('+x.textContent+') ');return c.textContent.replace(/\s+/g,' ').trim()});return parts.join('\n\n')}
+function txtOf(e){const c=e.cloneNode(true);c.querySelectorAll('.cm,.ot').forEach(x=>x.remove());c.querySelectorAll('sup').forEach(x=>x.textContent='('+x.textContent+') ');return c.textContent.replace(/\s+/g,' ').trim()}
+function pageText(){return [...M.querySelectorAll('.txt,.gm')].map(txtOf).join('\n\n')}
 const APPURL='https://oryomi.netlify.app/',APPMSG='האור היומי: תהילים, סידור תפילה, דף יומי ופרשת השבוע, במקום אחד';
 function shareApp(){openShare(APPMSG,APPURL,1)}
 function openShare(t0,u0,app){const t=t0||(M.querySelector('h2')||{}).textContent||'האור היומי',u=u0||shareUrl();const msg=`${t}\n${u}`;
@@ -519,7 +527,7 @@ function openShare(t0,u0,app){const t=t0||(M.querySelector('h2')||{}).textConten
   <button id="cpl" type="button">העתק קישור</button>${app?'':'<button id="cpt" type="button">העתק את כל הטקסט</button>'}<button id="shx" type="button" aria-label="סגירה">סגור</button></div><p id="shm" class="sub" style="margin:6px 0 0"></p></div>`);
   const cp=(s,okm)=>{navigator.clipboard.writeText(s).then(()=>$('#shm').textContent=okm,()=>$('#shm').textContent='ההעתקה נחסמה כאן. סמנו את הטקסט והעתיקו ידנית.')};
   $('#cpl').onclick=()=>cp(msg,'הקישור הועתק');$('#shp').scrollIntoView({behavior:'smooth',block:'center'});if($('#cpt'))if($('#cpt'))$('#cpt').onclick=()=>cp(`${t}\n\n${pageText()}\n\n${u}`,'הטקסט המלא הועתק, אפשר להדביק בוואטסאפ');$('#shx').onclick=()=>$('#shp').remove();window.scrollTo({top:M.offsetTop-70,behavior:'smooth'})})}
-new MutationObserver(()=>{const tl=M.querySelector('.tools');if(tl&&!tl.querySelector('.shr')){tl.insertAdjacentHTML('beforeend','<button class="rdl" type="button">הקראה</button><button class="shr pill" type="button">שיתוף</button>');tl.querySelector('.shr').onclick=openShare;tl.querySelector('.rdl').onclick=e=>readAloud(e.currentTarget);if(speaking){speaking=false;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}rdLbl(false)}}}).observe(M,{childList:true});
+new MutationObserver(()=>{const tl=M.querySelector('.tools');if(tl&&!tl.querySelector('.shr')){tl.insertAdjacentHTML('beforeend','<button class="rdl" type="button">הקראה</button><button class="shr pill" type="button">שיתוף</button>');tl.querySelector('.shr').onclick=openShare;tl.querySelector('.rdl').onclick=e=>readAloud(e.currentTarget);if(speaking)stopRead()}if(M.querySelectorAll('section.chap').length>1&&!M.querySelector('.plrow')){const f=M.querySelector('section.chap');f.insertAdjacentHTML('beforebegin','<div class="plrow"><button class="playall pill" type="button">▶ קריאה רצופה של כל הפרקים</button></div>');M.querySelector('.playall').onclick=()=>readAloud();rdLbl(speaking)}}).observe(M,{childList:true});
 
 /* ---------- zmanim ---------- */
 function sunAt(d,lat,lon,alt,rise){const r=Math.PI/180;const jd=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)/864e5+2440587.5;const n=Math.round(jd-2451545+0.0008);const Js=n-lon/360;const Mm=(357.5291+0.98560028*Js)%360;const Cc=1.9148*Math.sin(Mm*r)+0.02*Math.sin(2*Mm*r)+0.0003*Math.sin(3*Mm*r);const L=(Mm+Cc+282.9372)%360;const Jt=2451545+Js+0.0053*Math.sin(Mm*r)-0.0069*Math.sin(2*L*r);const sd=Math.sin(L*r)*Math.sin(23.44*r),cd=Math.cos(Math.asin(sd));const cw=(Math.sin(alt*r)-Math.sin(lat*r)*sd)/(Math.cos(lat*r)*cd);if(cw<-1||cw>1)return null;const w=Math.acos(cw)/r;return new Date((Jt+(rise?-w:w)/360-2440587.5)*864e5)}
@@ -540,12 +548,33 @@ function progressHtml(){const nd=Object.keys(DONE.daf).length,np=Object.keys(DON
 /* ---------- read aloud ---------- */
 let TTS=null,speaking=false;if(window.claude)claude.use('tts').then(t=>{TTS=t}).catch(()=>{});
 function chunks(s){const out=[];let cur='';for(const part of s.split(/(?<=[׃.:])\s+/)){if((cur+' '+part).length>1500){if(cur)out.push(cur);cur=part}else cur=cur?cur+' '+part:part}if(cur)out.push(cur);return out}
-function rdLbl(on,err){document.querySelectorAll('.rdl').forEach(b=>b.textContent=err?'הקראה לא זמינה כאן':on?'עצור הקראה':'הקראה');const a=document.getElementById('asr');if(a){a.textContent=on?'■':'🔊';a.setAttribute('aria-label',on?'עצור הקראה':'הקראה בקול');a.classList.toggle('on',on)}}
-function readAloud(btn){if(speaking){speaking=false;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}rdLbl(false);return}
- const txt=pageText().replace(/\(\S+?\)\s*/g,'').replace(/[֑-ֽ֯׀]/g,'').replace(/־/g,' ');if(!txt){return}
- const parts=chunks(txt);speaking=true;rdLbl(true);const done=()=>{speaking=false;rdLbl(false)};
- if(TTS){TTS.speak(parts.map(t=>({text:t,language:'he'}))).then(done,done);return}
- try{speechSynthesis.cancel();const v=speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang));parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';if(v)u.voice=v;u.rate=.9;if(i==parts.length-1)u.onend=done;speechSynthesis.speak(u)})}catch(e){done();rdLbl(false,1)}}
+function rdLbl(on,err){document.querySelectorAll('.playall').forEach(b=>b.textContent=err?'הקראה לא זמינה כאן':on?'■ עצור קריאה':'▶ קריאה רצופה של כל הפרקים');document.querySelectorAll('.rdl').forEach(b=>b.textContent=err?'הקראה לא זמינה כאן':on?'עצור הקראה':'הקראה');const a=document.getElementById('asr');if(a){a.textContent=on?'■':'🔊';a.setAttribute('aria-label',on?'עצור הקראה':'הקראה בקול');a.classList.toggle('on',on)}}
+let RQ=0;
+const cleanTx=t=>t.replace(/\(\S+?\)\s*/g,'').replace(/[֑-ֽ֯׀]/g,'').replace(/־/g,' ').trim();
+function stopRead(){speaking=false;RQ++;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}M.querySelectorAll('.chap.now').forEach(x=>x.classList.remove('now'));rdLbl(false)}
+function sayParts(parts){if(TTS)return TTS.speak(parts.map(t=>({text:t,language:'he'})));
+ return new Promise((res,rej)=>{try{const v=speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang));parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';if(v)u.voice=v;u.rate=.9;if(i==parts.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})}catch(e){rej(e)}})}
+function readAloud(btn){if(speaking){stopRead();return}
+ const secs=[...M.querySelectorAll('section.chap')];
+ const L=secs.length>1?secs.map(el=>({el,t:cleanTx([...el.querySelectorAll('.txt')].map(txtOf).join(' '))})).filter(x=>x.t):[{el:null,t:cleanTx(pageText())}].filter(x=>x.t);
+ if(!L.length)return;const id=++RQ;let i=0;speaking=true;rdLbl(true);try{speechSynthesis.cancel()}catch(e){}
+ const next=()=>{if(id!=RQ)return;M.querySelectorAll('.chap.now').forEach(x=>x.classList.remove('now'));
+  if(i>=L.length){speaking=false;rdLbl(false);return}const it=L[i++];
+  if(it.el){it.el.classList.add('now');const as=document.getElementById('as');if(!(as&&as.classList.contains('on')))it.el.scrollIntoView({behavior:'smooth',block:'start'})}
+  sayParts(chunks(it.t)).then(next,()=>{if(id!=RQ)return;speaking=false;rdLbl(false,1)})};
+ next()}
+/* ---------- segulot & favourites in sequence ---------- */
+const SG=[['parnasa','לפרנסה',[23,104,128,145]],['refua','לרפואה',[1,6,13,20,102,130]],['zivug','לזיווג הגון',[32,38,70,71,124]],['banim','לזרע של קיימא',[20,102,103,127,128]],['leida','ללידה קלה',[20]],['derech','לדרך ולשמירה',[91,121]],['tzara','להצלה מצרה',[20,91,121,130,142]],['teshuva','לתשובה',[51]],['toda','להודיה',[100]],['neshama','לעילוי נשמה',[16,17,72,91,104,130]]];
+function sgView(){view2('segulot');
+ M.innerHTML=`<h2>פרקים לסגולה</h2><p class="sub">לפי המנהג המקובל</p><div class="list">${SG.map(([k,n,cs])=>`<button data-go="sg-${k}">${n}<span>${cs.map(heb).join(', ')}</span></button>`).join('')}
+ <button data-go="tikun">התיקון הכללי<span>${TK.map(heb).join(', ')}</span></button><button data-go="name">פרק קיט לפי אותיות השם<span>לעילוי נשמה ולרפואה</span></button></div>`}
+function sgRead(k){const g=SG.find(x=>x[0]==k);if(!g)return sgView();const l=g[2].map(c=>({c}));
+ reader(`תהילים ${g[1]}`,`פרקים ${g[2].map(heb).join(', ')} · ${vcount(l)} פסוקים`,l,`<button data-go="segulot">→ כל הסגולות</button>`,1)}
+function favChaps(){const out=[];const add=l=>l.forEach(s=>{if(!out.some(x=>x.c==s.c&&x.f==s.f))out.push(s)});
+ for(const f of FAVS){let m;if(m=f.h.match(/^p(\d+)$/))add([{c:+m[1]}]);else if(m=f.h.match(/^d(\d+)$/))add(segs(MONTH[+m[1]-1]));else if(m=f.h.match(/^w(\d)$/))add(segs(WEEK[+m[1]]));else if(m=f.h.match(/^b(\d)$/))add(segs(BOOKS[+m[1]]));else if(f.h=='tikun')add(TK.map(c=>({c})));else if(m=f.h.match(/^sg-([a-z]+)$/)){const g=SG.find(x=>x[0]==m[1]);if(g)add(g[2].map(c=>({c})))}}
+ return out.sort((a,b)=>a.c-b.c||(a.f||0)-(b.f||0))}
+function fqView(){const l=favChaps();if(!l.length){view2('favs');M.innerHTML=`<h2>המועדפים ברצף</h2><div class="empty">אין עדיין פרקי תהילים במועדפים. לחצו על ☆ ליד שם הפרק.</div><p class="hmore"><button data-go="favs">→ למועדפים</button></p>`;return}
+ reader('המועדפים ברצף',`${l.length==1?'פרק אחד':l.length+' פרקים'}: ${[...new Set(l.map(s=>s.c))].map(heb).join(', ')} · ${vcount(l)} פסוקים`,l,`<button data-go="favs">→ למועדפים</button>`)}
 /* ---------- prayers ---------- */
 const PRE=()=>P?P[94].slice(0,3).map(v=>noTaam?strip(v):v).join(' '):'';const POST=()=>P?(noTaam?strip(P[13][6]):P[13][6]):'';
 function prayer(kind){const pr=st.get('pr',{t:'רפואה שלמה',n:''});const forWho=pr.n?`<p class="for">${esc(pr.t=='עילוי נשמת'?'לעילוי נשמת':pr.t=='רפואה שלמה'?'לרפואה שלמה של':pr.t=='הצלחה'?'להצלחת':pr.t=='זיווג הגון'?'לזיווג הגון ל':'לישועת')} ${esc(pr.n)}</p>`:'';
@@ -726,7 +755,7 @@ function prayCard(){const p=prayNow();if(!p)return'';const z=zmanim(new Date());
 /* ---------- favourites & history ---------- */
 let FAVS=st.get('favs',null);if(!FAVS){FAVS=(st.get('marks',[])||[]).map(c=>({h:'p'+c,t:'פרק '+heb(c),ts:Date.now()}));st.set('favs',FAVS)}
 let HIST=st.get('hist',[]);
-const FAVABLE=h=>/^(p\d+|d\d+|w\d|b\d|tikun|daf(-\d+-\d+)?|parasha(-\d+)?|siddur-.+)$/.test(h);
+const FAVABLE=h=>/^(p\d+|d\d+|w\d|b\d|tikun|sg-[a-z]+|daf(-\d+-\d+)?|parasha(-\d+)?|siddur-.+)$/.test(h);
 const curTitle=()=>{const h=M.querySelector('h2');if(!h)return'';const c=h.cloneNode(true);c.querySelectorAll('.fav').forEach(x=>x.remove());return c.textContent.trim()};
 const favKey=h=>h=='daf'?'daf-'+SH[DT[0]][3]+'-'+DT[1]:h;
 function isFav(h){return FAVS.some(f=>f.h==h)}
@@ -737,10 +766,10 @@ function decorate(force){const h=location.hash.slice(1)||'home',h2=M.querySelect
  b.textContent=on?'★':'☆';const af=document.getElementById('asf');if(af){af.textContent=on?'★':'☆';af.setAttribute('aria-label',b.getAttribute('aria-label')||'');af.classList.toggle('on',on)}b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'הסר ממועדפים':'הוסף למועדפים');b.title=b.getAttribute('aria-label');
  const last=HIST[0];if(t&&!(last&&last.h==h)){HIST=[{h,t,ts:Date.now()},...HIST.filter(x=>x.h!=h)].slice(0,40);st.set('hist',HIST)}else if(t&&last&&last.h==h&&last.t!=t){last.t=t;st.set('hist',HIST)}}
 new MutationObserver(()=>decorate()).observe(M,{childList:true});
-document.addEventListener('click',e=>{if(e.target.closest('#asf'))toggleFav(location.hash.slice(1),curTitle())});
+document.addEventListener('click',e=>{if(e.target.closest('#asf')&&FAVABLE(location.hash.slice(1)))toggleFav(location.hash.slice(1),curTitle())});
 const whenTxt=ts=>{const d=new Date(ts),n=new Date(),same=d.toDateString()==n.toDateString(),y=new Date(n-864e5).toDateString()==d.toDateString();return (same?'היום':y?'אתמול':d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'}))+' · '+hm(d)};
 function favsView(){view2('favs');
- M.innerHTML=`<h2>מועדפים והיסטוריה</h2><h3 class="sh">★ מועדפים</h3>${FAVS.length?`<div class="flist">${FAVS.map((f,i)=>`<div class="fitem"><button class="fgo" data-go="${esc(f.h)}">${esc(f.t)}</button><button class="fdel" data-fdel="${i}" aria-label="הסר">✕</button></div>`).join('')}</div>`:'<div class="empty">עדיין אין מועדפים. לחצו על ☆ ליד שם הפרק, הדף או התפילה.</div>'}
+ M.innerHTML=`<h2>מועדפים והיסטוריה</h2><h3 class="sh">★ מועדפים</h3>${favChaps().length?`<p class="hmore"><button data-go="fq" class="pill">▶ קריאה רצופה של כל הפרקים</button><button data-go="segulot">פרקים לסגולה</button></p>`:''}${FAVS.length?`<div class="flist">${FAVS.map((f,i)=>`<div class="fitem"><button class="fgo" data-go="${esc(f.h)}">${esc(f.t)}</button><button class="fdel" data-fdel="${i}" aria-label="הסר">✕</button></div>`).join('')}</div>`:'<div class="empty">עדיין אין מועדפים. לחצו על ☆ ליד שם הפרק, הדף או התפילה.</div>'}
  <h3 class="sh">קראתי לאחרונה</h3>${HIST.length?`<div class="flist">${HIST.slice(0,30).map(x=>`<div class="fitem"><button class="fgo" data-go="${esc(x.h)}">${esc(x.t)}<small>${whenTxt(x.ts)}</small></button></div>`).join('')}</div><p class="hmore"><button id="hclr">ניקוי ההיסטוריה</button></p>`:'<div class="empty">ההיסטוריה ריקה.</div>'}`;
  M.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>{favTomb(FAVS[+b.dataset.fdel].h);FAVS.splice(+b.dataset.fdel,1);st.set('favs',FAVS);favsView()});
  const c=$('#hclr');if(c)c.onclick=()=>{HIST=[];st.set('hist',HIST);favsView()}}
@@ -841,7 +870,7 @@ const step=t=>{if(!on)return;if(last){acc+=(t-last)/1000*SP[sp]*zoom();const d=M
 const start=()=>{on=true;last=0;acc=0;ui();raf=requestAnimationFrame(step)};const stop=()=>{on=false;cancelAnimationFrame(raf);ui()};
 pp.onclick=()=>on?stop():start();
 box.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{sp=+b.dataset.sp;localStorage.setItem('teh_asp',sp);ui()});
-const RD=/^(p\d+|d\d+|w\d|b\d|tikun|daf(-\d+-\d+)?|parasha(-\d+)?|siddur-.+)$/;
+const RD=/^(p\d+|d\d+|w\d|b\d|tikun|fq|sg-[a-z]+|daf(-\d+-\d+)?|parasha(-\d+)?|siddur-.+)$/;
 const chk=()=>{const h=location.hash.slice(1)||'home';document.body.classList.toggle('rd',RD.test(h));stop()};
 addEventListener('hashchange',chk);chk();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});ui()})();</script>
