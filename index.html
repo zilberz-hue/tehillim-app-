@@ -232,6 +232,36 @@ body.rd .as{display:flex}
 .hcard.done{border-color:var(--green);background:var(--soft)}.hcard i{font-style:normal;font-size:13px;font-weight:700;color:var(--green)}
 .hmore0{}@media(max-width:600px){.hgrid{grid-template-columns:1fr 1fr;gap:8px}.hcard{padding:12px;min-height:96px}.hcard b{font-size:21px}.hcard span{font-size:12.5px}}
 .hmore{display:flex;flex-wrap:wrap;gap:8px}.hmore button{border:1px solid var(--cardL);background:var(--card);border-radius:999px;padding:8px 16px;color:var(--ink)}
+/* LUXE: gold frames in the logo's bronze-gold, double hairlines, sparkle corners, ornamental dividers. White stays white. */
+:root{--g1:light-dark(#e9d29c,#f0d79a);--g2:light-dark(#a8763a,#9c7038);--g3:light-dark(#c99a52,#d4ad6c);--ga:light-dark(rgba(168,118,58,.28),rgba(212,173,108,.3));--gl:light-dark(rgba(168,118,58,.16),rgba(212,173,108,.2));
+--fr:linear-gradient(135deg,var(--g1),var(--g2) 28%,var(--g1) 50%,var(--g2) 72%,var(--g3));--fsh:0 10px 26px -16px light-dark(rgba(110,75,25,.45),rgba(0,0,0,.7));
+--orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 12'%3E%3Cdefs%3E%3ClinearGradient id='a' gradientUnits='userSpaceOnUse' x1='0' x2='160' y1='0' y2='0'%3E%3Cstop offset='0' stop-color='%23c99a52' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%23b88746'/%3E%3Cstop offset='1' stop-color='%23c99a52' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 6H66M94 6H160' stroke='url(%23a)' stroke-width='1.2'/%3E%3Cpath d='M80 0l4 6-4 6-4-6z' fill='%23b88746'/%3E%3Ccircle cx='70' cy='6' r='1.4' fill='%23b88746'/%3E%3Ccircle cx='90' cy='6' r='1.4' fill='%23b88746'/%3E%3C/svg%3E")}
+.hcard,.pnow,.today .card,.prog>div,.shp,.sync,.stoc details,.fgo,.fdel,.loc,.aa{border:1px solid transparent!important;background:linear-gradient(var(--card),var(--card)) padding-box,var(--fr) border-box!important;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--gl),var(--fsh)}
+.hcard.done{background:linear-gradient(var(--soft),var(--soft)) padding-box,var(--fr) border-box!important}
+.hcard{border-radius:18px;transition:transform .2s,box-shadow .2s}.hcard:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--ga),0 14px 30px -14px light-dark(rgba(110,75,25,.5),rgba(0,0,0,.8))}
+.hcard::before,.pnow::before{content:"✦";position:absolute;bottom:12px;inset-inline-end:14px;font-size:11px;line-height:1;color:var(--g3);opacity:.75;pointer-events:none}
+.hcard::after,.pnow::after{content:"✦";position:absolute;bottom:24px;inset-inline-end:26px;font-size:7px;line-height:1;color:var(--g3);opacity:.55;pointer-events:none}
+.pnow{position:relative;border-radius:44px 44px 18px 18px;padding-top:20px;background:linear-gradient(160deg,light-dark(#fffdf8,#2c2419),var(--card) 60%) padding-box,var(--fr) border-box!important}
+.pnow small{letter-spacing:.2px}
+main h2{position:relative;padding-bottom:16px}main h2::after{content:"";position:absolute;bottom:0;inset-inline-start:0;width:150px;height:12px;background:var(--orn) no-repeat right center/contain}
+:root[dir=ltr] main h2::after{background-position:left center}
+.chap h3::after{border-top:0;height:1px;background:linear-gradient(to left,var(--g3),transparent)}
+.ins,.pray,.cm{border-inline-start:0!important;position:relative;border:1px solid var(--gl)}
+.ins::before,.pray::before,.cm::before{content:"";position:absolute;inset-block:10px;inset-inline-start:0;width:3px;border-radius:3px;background:linear-gradient(var(--g1),var(--g2),var(--g1))}
+.cover{border-bottom:0!important;position:relative}
+.cover::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--g3) 15%,var(--g1) 50%,var(--g3) 85%,transparent)}
+.tabs{border-bottom-color:var(--gl)}
+.lay .tabs .sep,.tabs .sep{background:linear-gradient(to left,transparent,var(--g3),transparent)}
+.tabs button[aria-current=true]{background:light-dark(#fbf8f1,#241d14)!important}
+.grid button{border-color:var(--ga)}.grid button:hover{border-color:var(--g2);color:var(--g2)}
+.list button,.pager button,.tools button,.hmore button,.stoc p button,.asug button{border-color:var(--ga)}
+.list button:hover,.pager button:hover,.tools button:hover,.hmore button:hover{border-color:var(--g2)}
+.hsrch,.hthm,.hinst,.nus{border-color:var(--ga)!important}
+.zc,.sc button,.as{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--g3),0 6px 16px rgba(0,0,0,.25)!important}
+.hs button,.navs button,.sb,.bigbtn,.sjoin button,.nus button[aria-pressed=true]{background:linear-gradient(180deg,light-dark(#5c9c24,#97d14a),var(--green))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px var(--ga)}
+.brand img{filter:drop-shadow(0 2px 6px light-dark(rgba(168,118,58,.25),rgba(212,173,108,.25)))}
+@media(min-width:900px){.lay .tabs{border:1px solid transparent!important;background:linear-gradient(var(--card),var(--card)) padding-box,var(--fr) border-box!important;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--gl),var(--fsh)}.navs{border-bottom-color:var(--gl)}}
+@media(max-width:600px){.cover::after{height:1.5px}.hcard{border-radius:16px}.pnow{border-radius:36px 36px 16px 16px}main h2{padding-bottom:14px}main h2::after{width:120px}}
 </style>
 </head>
 <body>
