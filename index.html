@@ -262,18 +262,19 @@ main h2{position:relative;padding-bottom:16px}main h2::after{content:"";position
 .brand img{filter:drop-shadow(0 2px 6px light-dark(rgba(168,118,58,.25),rgba(212,173,108,.25)))}
 @media(min-width:900px){.lay .tabs{border:1px solid transparent!important;background:linear-gradient(var(--card),var(--card)) padding-box,var(--fr) border-box!important;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--gl),var(--fsh)}.navs{border-bottom-color:var(--gl)}}
 @media(max-width:600px){.cover::after{height:1.5px}.hcard{border-radius:16px}.pnow{border-radius:36px 36px 16px 16px}main h2{padding-bottom:14px}main h2::after{width:120px}}
-/* SPLASH: opening screen with logo, name and tagline */
-.spl{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg);text-align:center;padding:24px;transition:opacity .5s ease,visibility .5s}
+/* SPLASH: continues the installed app's system splash (same round icon, centred, same white), then adds the name and tagline */
+.spl{position:fixed;inset:0;z-index:1000;background:#fff;transition:opacity .45s ease,visibility .45s}
 .spl.out{opacity:0;visibility:hidden}
-.spl img{width:min(46vw,190px);height:auto;filter:drop-shadow(0 4px 14px light-dark(rgba(168,118,58,.3),rgba(212,173,108,.3)))}
-.spl b{display:block;font:800 clamp(40px,11vw,56px)/1.1 "Frank Ruhl Libre",serif;color:var(--covT);margin-top:6px}
+.spl img{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%}
+.spl .tx{position:absolute;left:0;right:0;top:calc(50% + 100px);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:0 24px}
+.spl b{display:block;font:800 clamp(38px,10vw,52px)/1.1 "Frank Ruhl Libre",serif;color:#8a6230}
 .spl i{display:block;width:170px;height:12px;background:var(--orn) no-repeat center/contain}
-.spl span{display:block;font:600 17px/1.6 Heebo,sans-serif;color:var(--green);max-width:320px}
-@media(prefers-reduced-motion:no-preference){.spl>*{animation:splIn .7s ease both}.spl b{animation-delay:.12s}.spl i{animation-delay:.22s}.spl span{animation-delay:.3s}@keyframes splIn{from{opacity:0;transform:translateY(8px)}}}
+.spl span{display:block;font:600 17px/1.6 Heebo,sans-serif;color:#4f8a1c}
+@media(prefers-reduced-motion:no-preference){.spl .tx>*{animation:splIn .6s ease both}.spl i{animation-delay:.1s}.spl span{animation-delay:.18s}@keyframes splIn{from{opacity:0;transform:translateY(8px)}}}
 </style>
 </head>
 <body>
-<div class="spl" id="spl" aria-hidden="true"><img src="logo.png" alt="" width="251" height="149"><b>האור היומי</b><i></i><span>תהילים · דף יומי<br>פרשת השבוע · שאל את האור</span></div>
+<div class="spl" id="spl" aria-hidden="true"><img src="icon-512.png" alt="" width="160" height="160"><div class="tx"><b>האור היומי</b><i></i><span>תהילים · דף יומי<br>פרשת השבוע · שאל את האור</span></div></div>
 <script>(function(){const t0=Date.now(),sp=document.getElementById('spl');let done=0;function hide(){if(done)return;done=1;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600)},Math.max(0,1300-(Date.now()-t0)))}addEventListener('load',hide);setTimeout(hide,3500);sp.addEventListener('click',()=>{done=1;sp.classList.add('out');setTimeout(()=>sp.remove(),600)})})()</script>
 <header class="cover"><div class="in">
   <div class="top"><a class="brand" href="#home" title="לעמוד הבית" aria-label="האור היומי, לעמוד הבית"><img src="logo.png" alt="" width="251" height="149"><div><h1>האור היומי</h1><p class="tag">תהילים · דף יומי · פרשת השבוע · שאל את האור</p></div></a><div class="topr"><div class="date" id="hd"></div><button class="hthm" id="hthm" aria-label="מצב כהה" title="מצב בהיר / כהה"><span class="i-moon">🌙</span><span class="i-sun">☀️</span></button><button class="hsrch" id="hsrch" aria-label="חיפוש" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><a class="hinst" href="#install">📲 התקנה</a><a class="hprog" href="#marks">✓ ההתקדמות שלי</a></div></div>
