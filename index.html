@@ -519,7 +519,7 @@ function txtOf(e){const c=e.cloneNode(true);c.querySelectorAll('.cm,.ot').forEac
 function pageText(){return [...M.querySelectorAll('.txt,.gm')].map(txtOf).join('\n\n')}
 const APPURL='https://oryomi.netlify.app/',APPMSG='האור היומי: תהילים, סידור תפילה, דף יומי ופרשת השבוע, במקום אחד';
 function shareApp(){openShare(APPMSG,APPURL,1)}
-function openShare(t0,u0,app){const t=t0||(M.querySelector('h2')||{}).textContent||'האור היומי',u=u0||shareUrl();const msg=`${t}\n${u}`;
+function openShare(t0,u0,app){if(typeof t0!='string')t0='';if(typeof u0!='string')u0='';const t=t0||(M.querySelector('h2')||{}).textContent||'האור היומי',u=u0||shareUrl();const msg=`${t}\n${u}`;
  const go=async()=>{try{if(navigator.share){await navigator.share({title:t,text:t,url:u});return true}}catch(e){if(e&&e.name=='AbortError')return true}return false};
  go().then(ok=>{if(ok)return;let d=$('#shp');if(d)d.remove();
   M.insertAdjacentHTML('afterbegin',`<div id="shp" class="shp" role="dialog" aria-label="שיתוף"><b>שיתוף: ${esc(t)}</b><div class="shb">
@@ -585,24 +585,46 @@ function prayer(kind){const pr=st.get('pr',{t:'רפואה שלמה',n:''});const
 document.addEventListener('click',e=>{if(e.target.id=='prs'){st.set('pr',{t:$('#prt').value,n:$('#prn').value.trim()});route()}});
 /* ---------- group (shared) ---------- */
 let DB=null;if(window.claude)claude.use('db').then(d=>{DB=d;if(/^#g/.test(location.hash)||location.hash=='#group')route()}).catch(()=>{});
-const gid=()=>Math.random().toString(36).slice(2,9);let GSUB=null;
+const gid=()=>Math.random().toString(36).slice(2,10).padEnd(8,'0');let GSUB=null,GSEQ=0;
+const GAPI=!window.claude&&/^https?:$/.test(location.protocol);
+const gPost=b=>fetch('/api/group',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok&&r.status!=409)throw new Error(j.error||r.status);return j});
+const GB={ok:()=>GAPI||!!DB,
+ create:async t=>{if(GAPI){const j=await gPost({op:'create',t});if(!j.id)throw 0;return j.id}const id=gid();await DB.doc('groups/'+id).set({t,created:Date.now()});return id},
+ watch(id,cb){if(GAPI){let on=true,tm=0;const tick=async()=>{if(!on)return;const q=GSEQ;try{const r=await fetch('/api/group?id='+encodeURIComponent(id),{cache:'no-store'});if(r.status==404){cb(null,{});return}const g=await r.json();if(q==GSEQ)cb(g,g.c||{})}catch(e){}if(on)tm=setTimeout(tick,document.hidden?20000:6000)};tick();const v=()=>{if(!document.hidden&&on){clearTimeout(tm);tick()}};document.addEventListener('visibilitychange',v);return()=>{on=false;clearTimeout(tm);document.removeEventListener('visibilitychange',v)}}
+  let G,CL={},un=null;DB.doc('groups/'+id).get().then(s=>{G=s&&(s.data?s.data():s);if(G&&G.exists===false)G=null;cb(G,CL)}).catch(()=>cb(null,{}));
+  try{un=DB.collection(`groups/${id}/claims`).onSnapshot(snap=>{CL={};(snap.docs||snap).forEach(d=>{CL[d.id]=d.data?d.data():d});if(G!==undefined)cb(G,CL)})}catch(e){}return()=>{try{un&&un()}catch(e){}}},
+ async set(id,n,me,op){if(GAPI){const j=await gPost({op,id,n,name:me});return j.c?{g:j,taken:j.error=='taken'}:{taken:j.error=='taken',g:j.g}}
+  const ref=DB.doc(`groups/${id}/claims/${n}`);if(op=='release')await ref.delete();else await ref.set({n:me,r:op=='read',at:Date.now()});return null}};
+const setH=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}};
 function groupView(id){view2('group');if(GSUB){try{GSUB()}catch(e){}GSUB=null}
- if(!DB){M.innerHTML=`<h2>חלוקת תהילים בקבוצה</h2><p class="sub">מחלקים את ספר התהילים בין חברים.</p><div class="empty">${window.claude?'טוען את הקבוצה…':`החלוקה בקבוצה פועלת בגרסה ב־Claude, כי היא צריכה מקום משותף לשמור בו את החלוקה. <a href="${ART}#group" target="_blank" rel="noopener">לפתיחת החלוקה בקבוצה</a>`}</div>`;return}
- if(!id){const mine=st.get('groups',[]);M.innerHTML=`<h2>חלוקת תהילים בקבוצה</h2><p class="sub">מחלקים את ספר התהילים בין חברים.</p>
- <form class="search" id="gf" style="flex-wrap:wrap"><input id="gt" placeholder="על מי? לדוגמה: לרפואת שרה בת רבקה" required><button class="pill">פתח קבוצה</button></form><p class="sub" id="gm"></p>
+ const head=`<h2>חלוקת תהילים בקבוצה</h2><p class="sub">פותחים קבוצה (למשל לרפואה או לעילוי נשמה), שולחים את הקישור לחברים, וכל אחד לוקח פרקים. רואים בזמן אמת מי לקח מה ומה כבר נקרא.</p>`;
+ if(!GB.ok()){M.innerHTML=head+`<div class="empty">${window.claude?'טוען את הקבוצה…':'החלוקה בקבוצה זמינה באתר עצמו. <a href="'+APPURL+'#group" target="_blank" rel="noopener">לפתיחה</a>'}</div>`;return}
+ if(!id){const mine=st.get('groups',[]);M.innerHTML=head+`
+ <form class="search" id="gf" style="flex-wrap:wrap"><input id="gt" placeholder="על מי? לדוגמה: לרפואת שרה בת רבקה" required maxlength="120"><button class="pill">פתח קבוצה</button></form><p class="sub" id="gm"></p>
  ${mine.length?`<h3 style="font:800 20px 'Frank Ruhl Libre',serif">הקבוצות שלי</h3><div class="list">${mine.map(g=>`<button data-go="g-${esc(g.id)}">${esc(g.t)}<span>פתח</span></button>`).join('')}</div>`:''}`;
-  $('#gf').onsubmit=async e=>{e.preventDefault();const t=$('#gt').value.trim();if(!t)return;const id=gid();try{await DB.doc('groups/'+id).set({t,created:Date.now()});st.set('groups',[{id,t},...mine].slice(0,30));location.hash='#g-'+id}catch(err){$('#gm').textContent='לא ניתן לפתוח קבוצה כרגע.'}};return}
- M.innerHTML=`<p class="sub">טוען את הקבוצה…</p>`;let G=null,CL={};const myName=()=>st.get('gname','');
- const draw=()=>{if(!G){M.innerHTML='<div class="empty">הקבוצה לא נמצאה.</div>';return}const read=Object.values(CL).filter(x=>x.r).length,taken=Object.keys(CL).length;
-  M.innerHTML=`<h2>${esc(G.t)}</h2><p class="sub">חלוקת ספר תהילים · נלקחו ${taken} פרקים · נקראו ${read} מתוך 150</p><div class="bar big"><i style="width:${(read/150*100).toFixed(1)}%"></i></div>
-  <div class="tools"><label style="display:flex;gap:6px;align-items:center">השם שלי <input id="gn" value="${esc(myName())}" style="min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--soft)"></label><span class="sp"></span><button id="gshare" class="pill" type="button">הזמן חברים</button></div>
-  
-  <div class="grid gg">${Array.from({length:150},(_,i)=>{const c=CL[i+1];const cls=c?(c.r?'gr':'gt'):'';return `<button data-gc="${i+1}" class="${cls}" title="${c?esc(c.n):''}">${heb(i+1)}${c?`<small>${esc((c.n||'').slice(0,8))}</small>`:''}</button>`}).join('')}</div>${read==150?'<div class="ins" style="margin-top:18px"><h4>סיימתם את כל ספר התהילים!</h4></div>':''}`;
-  $('#gn').onchange=e=>st.set('gname',e.target.value.trim());$('#gshare').onclick=openShare;
-  M.querySelectorAll('[data-gc]').forEach(b=>b.onclick=async()=>{const n=+b.dataset.gc,c=CL[n],me=myName()||($('#gn').value.trim());if(!me){$('#gn').focus();$('#gn').placeholder='כתבו שם';return}st.set('gname',me);
-   const ref=DB.doc(`groups/${id}/claims/${n}`);try{if(!c)await ref.set({n:me,r:false,at:Date.now()});else if(c.n==me){if(!c.r){await ref.set({n:me,r:true,at:Date.now()});DONE.ps[n]=ymd(new Date());markDay();st.set('done',DONE)}location.hash='#p'+n}}catch(e){}})};
- DB.doc('groups/'+id).get().then(s=>{G=s&&(s.data?s.data():s);if(G&&G.exists===false)G=null;draw()}).catch(()=>{draw()});
- try{GSUB=DB.collection(`groups/${id}/claims`).onSnapshot(snap=>{CL={};(snap.docs||snap).forEach(d=>{CL[d.id]=d.data?d.data():d});draw()})}catch(e){}}
+  $('#gf').onsubmit=async e=>{e.preventDefault();const t=$('#gt').value.trim();if(!t)return;$('#gm').textContent='פותח קבוצה…';try{const id=await GB.create(t);st.set('groups',[{id,t},...mine.filter(g=>g.id!=id)].slice(0,30));location.hash='#g-'+id}catch(err){$('#gm').textContent='לא ניתן לפתוח קבוצה כרגע. נסו שוב בעוד רגע.'}};return}
+ M.innerHTML=`<p class="sub">טוען את הקבוצה…</p>`;let G=null,CL={},shell=false;const myName=()=>st.get('gname','');
+ const remember=()=>{const l=st.get('groups',[]);if(G&&!l.some(g=>g.id==id))st.set('groups',[{id,t:G.t},...l].slice(0,30))};
+ const upd=()=>{if(!shell)return;const read=Object.values(CL).filter(x=>x.r).length,taken=Object.keys(CL).length,me=myName();
+  $('#gs').textContent=`נלקחו ${taken} פרקים · נקראו ${read} מתוך 150 · נשארו ${150-taken} פנויים`;$('#gb').style.width=(read/150*100).toFixed(1)+'%';
+  setH($('#gg'),Array.from({length:150},(_,i)=>{const c=CL[i+1];const cls=c?(c.r?'gr':'gt'):'';return `<button data-gc="${i+1}" class="${cls}" title="${c?esc(c.n)+(c.r?' · נקרא':' · לקח'):'פנוי'}">${heb(i+1)}${c?`<small>${esc((c.n||'').slice(0,8))}</small>`:''}</button>`}).join(''));
+  const my=Object.entries(CL).filter(([,c])=>me&&c.n==me).map(([n,c])=>[+n,c]).sort((a,b)=>a[0]-b[0]);
+  setH($('#gmy'),my.length?`<h3 style="font:800 20px 'Frank Ruhl Libre',serif;margin:18px 0 8px">הפרקים שלי</h3><div class="list">${my.map(([n,c])=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button data-go="p${n}" style="flex:1">פרק ${heb(n)}<span>${c.r?'✓ נקרא':'לקריאה'}</span></button>${c.r?'':`<button class="pill" type="button" data-gd="${n}">סיימתי</button><button type="button" data-gx="${n}" style="min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--soft)">שחרר</button>`}</div>`).join('')}</div>`:'');
+  $('#gdone').innerHTML=read==150?'<div class="ins" style="margin-top:18px"><h4>סיימתם את כל ספר התהילים!</h4></div>':''};
+ const act=async(n,op)=>{const me=myName()||$('#gn').value.trim();if(!me){$('#gn').focus();$('#gn').placeholder='כתבו שם';$('#gw').textContent='כתבו קודם את השם שלכם, ואז בחרו פרק.';return false}st.set('gname',me);$('#gw').textContent='';
+  GSEQ++;try{const r=await GB.set(id,n,me,op);if(r&&r.g){G=r.g;CL=r.g.c||{}}if(r&&r.taken){$('#gw').textContent=`פרק ${heb(n)} כבר נלקח על ידי מישהו אחר.`;upd();return false}
+   if(op=='read'){DONE.ps[n]=ymd(new Date());markDay();st.set('done',DONE)}upd();return true}catch(e){$('#gw').textContent='לא הצלחנו לשמור. בדקו חיבור ונסו שוב.';return false}};
+ const build=()=>{shell=true;M.innerHTML=`<h2>${esc(G.t)}</h2><p class="sub" id="gs"></p><div class="bar big"><i id="gb"></i></div>
+  <div class="tools" style="flex-wrap:wrap;gap:8px"><label style="display:flex;gap:6px;align-items:center">השם שלי <input id="gn" value="${esc(myName())}" maxlength="40" placeholder="כתבו שם" style="width:140px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--soft)"></label><span class="sp"></span><button id="gshare" class="pill" type="button">הזמן חברים</button></div>
+  <p class="sub" style="margin:8px 0">לוחצים על פרק פנוי כדי לקחת אותו. אחרי שקראתם, לוחצים "סיימתי" (או שוב על הפרק). <span style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--gold);background:light-dark(#fbf1d9,#3a2f1c)"></span> נלקח · <span style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--green);background:light-dark(#e4f1d4,#24381a)"></span> נקרא</p><p class="sub" id="gw" style="color:#b45309;font-weight:700"></p>
+  <div id="gwrap"><div id="gmy"></div><div class="grid gg" id="gg" style="margin-top:12px"></div></div><div id="gdone"></div>`;
+  $('#gn').onchange=e=>{st.set('gname',e.target.value.trim());setTimeout(upd,400)};
+  $('#gshare').onclick=()=>openShare(`${G.t}: בואו נחלק יחד את ספר התהילים. כל אחד לוקח פרקים כאן`,shareUrl());
+  $('#gwrap').addEventListener('click',async e=>{const b=e.target.closest('[data-gc],[data-gd],[data-gx]');if(!b)return;
+   if(b.dataset.gd){act(+b.dataset.gd,'read');return}if(b.dataset.gx){act(+b.dataset.gx,'release');return}
+   const n=+b.dataset.gc,c=CL[n],me=myName()||$('#gn').value.trim();if(c&&c.n!=me){$('#gw').textContent=`פרק ${heb(n)} נלקח על ידי ${c.n}.`;return}
+   if(!c){await act(n,'claim');return}if(!c.r){if(await act(n,'read'))location.hash='#p'+n}else location.hash='#p'+n})};
+ GSUB=GB.watch(id,(g,cl)=>{if(location.hash!='#g-'+id)return;if(!g){if(!G)M.innerHTML='<div class="empty">הקבוצה לא נמצאה. בדקו שהקישור הועתק במלואו.</div>';return}G=g;CL=cl||{};remember();if(!shell)build();upd()})}
 try{if('serviceWorker' in navigator&&location.protocol=='https:'&&!/claude|anthropic|usercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;location.reload()}})}catch(e){}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.DEFERRED_INSTALL=e;if(location.hash=='#install')installView()});
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(STANDALONE)document.body.classList.add('installed');
