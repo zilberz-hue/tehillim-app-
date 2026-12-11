@@ -66,6 +66,7 @@ h2{font:800 clamp(28px,5vw,38px)/1.1 "Frank Ruhl Libre",serif;margin:8px 0 4px;t
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chap h3{color:var(--gold)}}
 .chap h3::after{content:"";flex:1;border-top:1px solid var(--line)}
 .chap{scroll-margin-top:calc((var(--tbh,56px) + 64px)*var(--z,1.1))}.chap.now h3{color:var(--green)!important}.chap.now h3::before{content:"🔊";font-size:.6em}
+.vgb{font-size:14px;white-space:nowrap}.vgn{color:var(--mute);font-size:13px}.plrow .bk{font-weight:700}
 .plrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}.plrow .playall{font-weight:800}.plrow small{color:var(--mute);font-size:14px}
 .txt{font:400 var(--fs)/1.9 "Noto Serif Hebrew","Frank Ruhl Libre","Times New Roman",serif;text-align:justify}
 .txt .v{margin-inline-end:.15em}
@@ -510,7 +511,7 @@ function viewIn(v){
  else if(v=='marks'){M.innerHTML=`<h2>ההתקדמות שלי</h2>${progressHtml()}<p class="hmore"><button onclick="shareApp()">📤 שתף את האפליקציה</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button></p><p class="hmore"><button data-go="favs">★ מועדפים והיסטוריה</button><button data-go="sync">🔄 סנכרון בין מכשירים</button></p>`}
  else if(v=='name'){nameView()}
  else if(v=='find'){findView()}
- else{M.innerHTML=`<h2>כל הפרקים</h2><p class="sub">✓ ${Object.keys(DONE.ps).length} מתוך 150</p><div class="grid">${P.map((_,i)=>`<button data-go="p${i+1}" class="${marks.includes(i+1)?'mk':''}${DONE.ps[i+1]?' rd':''}" ${DONE.ps[i+1]?'aria-label="'+heb(i+1)+', נקרא"':''}>${heb(i+1)}</button>`).join('')}</div>`}
+ else{const bp=st.get('bookpos',0);M.innerHTML=`<h2>כל הפרקים</h2><p class="sub">✓ ${Object.keys(DONE.ps).length} מתוך 150</p><div class="plrow"><button class="pill" type="button" onclick="bookPlay(1)">▶ הקראת כל הספר מפרק א׳</button>${bp>1?`<button type="button" onclick="bookPlay(${bp})">▶ המשך הקראה מפרק ${heb(bp)}</button>`:''}${vgBtn()}<small class="vgn" style="flex-basis:100%"></small></div><div class="grid">${P.map((_,i)=>`<button data-go="p${i+1}" class="${marks.includes(i+1)?'mk':''}${DONE.ps[i+1]?' rd':''}" ${DONE.ps[i+1]?'aria-label="'+heb(i+1)+', נקרא"':''}>${heb(i+1)}</button>`).join('')}</div>`;vgLbl()}
 }
 let firstView=1;function toMain(){if(firstView||(location.hash.slice(1)||"home")=="home"){firstView=0;window.scrollTo(0,0);return}const t=matchMedia('(min-width:900px)').matches?null:document.querySelector('.tabs'),y=M.getBoundingClientRect().top+window.scrollY-(t?t.getBoundingClientRect().height:0)-document.getElementById('topbar').getBoundingClientRect().height-6;window.scrollTo(0,Math.max(0,y))}
 function nameView(){
@@ -574,7 +575,7 @@ function openShare(t0,u0,app){if(typeof t0!='string')t0='';if(typeof u0!='string
   <button id="cpl" type="button">העתק קישור</button>${app?'':'<button id="cpt" type="button">העתק את כל הטקסט</button>'}<button id="shx" type="button" aria-label="סגירה">סגור</button></div><p id="shm" class="sub" style="margin:6px 0 0"></p></div>`);
   const cp=(s,okm)=>{navigator.clipboard.writeText(s).then(()=>$('#shm').textContent=okm,()=>$('#shm').textContent='ההעתקה נחסמה כאן. סמנו את הטקסט והעתיקו ידנית.')};
   $('#cpl').onclick=()=>cp(msg,'הקישור הועתק');$('#shp').scrollIntoView({behavior:'smooth',block:'center'});if($('#cpt'))if($('#cpt'))$('#cpt').onclick=()=>cp(`${t}\n\n${pageText()}\n\n${u}`,'הטקסט המלא הועתק, אפשר להדביק בוואטסאפ');$('#shx').onclick=()=>$('#shp').remove();window.scrollTo({top:M.offsetTop-70,behavior:'smooth'})})}
-new MutationObserver(()=>{const tl=M.querySelector('.tools');if(tl&&!tl.querySelector('.shr')){tl.insertAdjacentHTML('beforeend','<button class="rdl" type="button">הקראה</button><button class="shr pill" type="button">שיתוף</button>');tl.querySelector('.shr').onclick=openShare;tl.querySelector('.rdl').onclick=e=>readAloud(e.currentTarget);if(speaking)stopRead()}if(M.querySelectorAll('section.chap').length>1&&!M.querySelector('.plrow')){const f=M.querySelector('section.chap');f.insertAdjacentHTML('beforebegin','<div class="plrow"><button class="playall pill" type="button">▶ קריאה רצופה של כל הפרקים</button></div>');M.querySelector('.playall').onclick=()=>readAloud();rdLbl(speaking)}}).observe(M,{childList:true});
+new MutationObserver(()=>{const tl=M.querySelector('.tools');if(tl&&!tl.querySelector('.shr')){tl.insertAdjacentHTML('beforeend','<button class="rdl" type="button">הקראה</button>'+vgBtn()+'<button class="shr pill" type="button">שיתוף</button>');vgLbl();tl.querySelector('.shr').onclick=openShare;tl.querySelector('.rdl').onclick=e=>readAloud(e.currentTarget);if(speaking)stopRead()}if(M.querySelectorAll('section.chap').length>1&&!M.querySelector('.plrow')){const f=M.querySelector('section.chap');f.insertAdjacentHTML('beforebegin','<div class="plrow"><button class="playall pill" type="button">▶ קריאה רצופה של כל הפרקים</button></div>');M.querySelector('.playall').onclick=()=>readAloud();rdLbl(speaking)}const pc=curCh();if(pc&&M.querySelector('section.chap')&&!M.querySelector('.plrow')){M.querySelector('section.chap').insertAdjacentHTML('beforebegin',`<div class="plrow"><button class="playall pill one" type="button" data-l="▶ הקראת הפרק">▶ הקראת הפרק</button><button class="playall bk" type="button" data-l="▶ מכאן והלאה, עד סוף הספר">▶ מכאן והלאה, עד סוף הספר</button><small class="vgn"></small></div>`);M.querySelector('.playall.one').onclick=()=>{if(speaking){stopRead();return}readAloud()};M.querySelector('.playall.bk').onclick=()=>{if(speaking){stopRead();return}bookPlay(pc)};rdLbl(speaking);vgLbl()}}).observe(M,{childList:true});
 
 /* ---------- zmanim ---------- */
 function sunAt(d,lat,lon,alt,rise){const r=Math.PI/180;const jd=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)/864e5+2440587.5;const n=Math.round(jd-2451545+0.0008);const Js=n-lon/360;const Mm=(357.5291+0.98560028*Js)%360;const Cc=1.9148*Math.sin(Mm*r)+0.02*Math.sin(2*Mm*r)+0.0003*Math.sin(3*Mm*r);const L=(Mm+Cc+282.9372)%360;const Jt=2451545+Js+0.0053*Math.sin(Mm*r)-0.0069*Math.sin(2*L*r);const sd=Math.sin(L*r)*Math.sin(23.44*r),cd=Math.cos(Math.asin(sd));const cw=(Math.sin(alt*r)-Math.sin(lat*r)*sd)/(Math.cos(lat*r)*cd);if(cw<-1||cw>1)return null;const w=Math.acos(cw)/r;return new Date((Jt+(rise?-w:w)/360-2440587.5)*864e5)}
@@ -595,18 +596,32 @@ function progressHtml(){const nd=Object.keys(DONE.daf).length,np=Object.keys(DON
 /* ---------- read aloud ---------- */
 let TTS=null,speaking=false;if(window.claude)claude.use('tts').then(t=>{TTS=t}).catch(()=>{});
 function chunks(s){const out=[];let cur='';for(const part of s.split(/(?<=[׃.:])\s+/)){if((cur+' '+part).length>1500){if(cur)out.push(cur);cur=part}else cur=cur?cur+' '+part:part}if(cur)out.push(cur);return out}
-function rdLbl(on,err){document.querySelectorAll('.playall').forEach(b=>b.textContent=err?'הקראה לא זמינה כאן':on?'■ עצור קריאה':'▶ קריאה רצופה של כל הפרקים');document.querySelectorAll('.rdl').forEach(b=>b.textContent=err?'הקראה לא זמינה כאן':on?'עצור הקראה':'הקראה');const a=document.getElementById('asr');if(a){a.textContent=on?'■':'🔊';a.setAttribute('aria-label',on?'עצור הקראה':'הקראה בקול');a.classList.toggle('on',on)}}
+function rdLbl(on,err){document.querySelectorAll('.playall').forEach(b=>b.textContent=err?'הקראה לא זמינה כאן':on?(b.classList.contains('bk')?(BOOK?'■ עצור (המקום נשמר)':b.dataset.l):'■ עצור קריאה'):(b.dataset.l||'▶ קריאה רצופה של כל הפרקים'));document.querySelectorAll('.rdl').forEach(b=>b.textContent=err?'הקראה לא זמינה כאן':on?'עצור הקראה':'הקראה');const a=document.getElementById('asr');if(a){a.textContent=on?'■':'🔊';a.setAttribute('aria-label',on?'עצור הקראה':'הקראה בקול');a.classList.toggle('on',on)}}
 let RQ=0;
+/* voice gender: f/m, saved; picks a matching Hebrew voice, else shifts pitch */
+let VG=st.get('vg','f');const MV=/asaf|avri|\bmale\b|גבר/i,FV=/carmit|hila|female|אישה/i;
+function pickVoice(){let L=[];try{L=speechSynthesis.getVoices().filter(v=>/^(he|iw)/i.test(v.lang))}catch(e){}
+ const g=x=>FV.test(x.name)?'f':MV.test(x.name)?'m':'';
+ let v=L.find(x=>g(x)==VG);if(v)return{v,p:1,ok:1};
+ if(VG=='f'){v=L.find(x=>g(x)=='')||L[0];return{v,p:v&&g(v)=='m'?1.3:1,ok:!v||g(v)!='m'}}
+ v=L.find(x=>g(x)=='')||L[0];return{v,p:.7,ok:0}}
+try{speechSynthesis.onvoiceschanged=()=>vgLbl()}catch(e){}
+function vgBtn(){return `<button class="vgb" type="button" onclick="vgSet()" aria-label="בחירת קול ההקראה"></button>`}
+function vgLbl(){const V=pickVoice();document.querySelectorAll('.vgb').forEach(b=>{b.textContent=VG=='m'?'🎙 קול גבר':'🎙 קול אישה';b.title=V.ok?'':(VG=='m'?'אין במכשיר קול גבר בעברית, הקול מונמך':'אין במכשיר קול אישה בעברית, הקול מוגבה')});document.querySelectorAll('.vgn').forEach(n=>n.textContent=V.ok||TTS?'':(VG=='m'?'אין במכשיר הזה קול גבר בעברית, לכן הקול מונמך.':'אין במכשיר הזה קול אישה בעברית, לכן הקול מוגבה.'))}
+function vgSet(){VG=VG=='m'?'f':'m';st.set('vg',VG);vgLbl();if(speaking){const b=BOOK;stopRead();if(b)bookPlay(curCh());else readAloud()}}
+/* whole-book reading: chapter after chapter, remembers where it stopped */
+let BOOK=0;const curCh=()=>{const m=location.hash.match(/^#p(\d+)$/);return m?+m[1]:0};
+function bookPlay(n){n=Math.min(150,Math.max(1,n||1));BOOK=1;st.set('bookpos',n);if(curCh()!=n){location.hash='p'+n;setTimeout(()=>{if(curCh()==n&&!speaking){BOOK=1;readAloud()}},400)}else readAloud()}
 const cleanTx=t=>t.replace(/\(\S+?\)\s*/g,'').replace(/[֑-ֽ֯׀]/g,'').replace(/־/g,' ').trim();
-function stopRead(){speaking=false;RQ++;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}M.querySelectorAll('.chap.now').forEach(x=>x.classList.remove('now'));rdLbl(false)}
+function stopRead(){speaking=false;BOOK=0;RQ++;try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}M.querySelectorAll('.chap.now').forEach(x=>x.classList.remove('now'));rdLbl(false)}
 function sayParts(parts){if(TTS)return TTS.speak(parts.map(t=>({text:t,language:'he'})));
- return new Promise((res,rej)=>{try{const v=speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang));parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';if(v)u.voice=v;u.rate=.9;if(i==parts.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})}catch(e){rej(e)}})}
+ return new Promise((res,rej)=>{try{const V=pickVoice();parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='he-IL';if(V.v)u.voice=V.v;u.pitch=V.p;u.rate=.9;if(i==parts.length-1){u.onend=res;u.onerror=res}speechSynthesis.speak(u)})}catch(e){rej(e)}})}
 function readAloud(btn){if(speaking){stopRead();return}
  const secs=[...M.querySelectorAll('section.chap')];
  const L=secs.length>1?secs.map(el=>({el,t:cleanTx([...el.querySelectorAll('.txt')].map(txtOf).join(' '))})).filter(x=>x.t):[{el:null,t:cleanTx(pageText())}].filter(x=>x.t);
- if(!L.length)return;const id=++RQ;let i=0;speaking=true;rdLbl(true);try{speechSynthesis.cancel()}catch(e){}
+ if(!L.length)return;if(BOOK&&curCh())st.set('bookpos',curCh());const id=++RQ;let i=0;speaking=true;rdLbl(true);try{speechSynthesis.cancel()}catch(e){}
  const next=()=>{if(id!=RQ)return;M.querySelectorAll('.chap.now').forEach(x=>x.classList.remove('now'));
-  if(i>=L.length){speaking=false;rdLbl(false);return}const it=L[i++];
+  if(i>=L.length){speaking=false;rdLbl(false);if(BOOK){const c=curCh();if(c&&c<150)bookPlay(c+1);else{BOOK=0;st.set('bookpos',0)}}return}const it=L[i++];
   if(it.el){it.el.classList.add('now');const as=document.getElementById('as');if(!(as&&as.classList.contains('on')))it.el.scrollIntoView({behavior:'smooth',block:'start'})}
   sayParts(chunks(it.t)).then(next,()=>{if(id!=RQ)return;speaking=false;rdLbl(false,1)})};
  next()}
@@ -686,14 +701,14 @@ function askView(){view2('ask');
  <div id="alog" class="alog" aria-live="polite"></div>
  <div class="asug" id="asug">${sug.map(q=>`<button type="button">${esc(q)}</button>`).join('')}</div>
  <form id="af" class="aform"><button type="button" id="amic" class="amic" aria-label="שאלה בקול" title="שאלה בקול"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><textarea id="aq" rows="3" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,260)+'px'" placeholder="כתבו שאלה…" aria-label="שאלה"></textarea><button class="pill" id="asend">שאל</button></form>
- <p class="avo"><label><input type="checkbox" id="avoice" ${st.get('avoice',0)?'checked':''}> הקראת התשובות בקול</label> <span id="amsg" class="sub"></span></p>
+ <p class="avo"><label><input type="checkbox" id="avoice" ${st.get('avoice',0)?'checked':''}> הקראת התשובות בקול</label> ${vgBtn()} <span id="amsg" class="sub"></span></p>
  ${ASK_H.length?'<p style="text-align:center"><button type="button" id="aclr">שיחה חדשה</button></p>':''}`;
  renderAsk();
  $('#asug').onclick=e=>{const b=e.target.closest('button');if(b){$('#aq').value=b.textContent;askSend()}};
  $('#af').onsubmit=e=>{e.preventDefault();askSend()};
  $('#aq').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();askSend()}};
  const c=$('#aclr');if(c)c.onclick=()=>{ASK_H=[];askView()};
- $('#avoice').onchange=e=>{st.set('avoice',e.target.checked?1:0);if(!e.target.checked)stopSpeak()};
+ vgLbl();$('#avoice').onchange=e=>{st.set('avoice',e.target.checked?1:0);if(!e.target.checked)stopSpeak()};
  const mic=$('#amic');if(!DICT&&!SR)mic.style.display='none';mic.onclick=()=>micToggle();
  if(!isClaudeHost()&&location.protocol=='file:')$('#alog').innerHTML='<div class="empty">היועץ עובד רק כשהאתר מחובר לאינטרנט.</div>';
 }
@@ -743,7 +758,7 @@ function micToggle(){const q=$('#aq');stopSpeak();
 function stopSpeak(){try{TTS&&TTS.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function speakText(t){stopSpeak();const txt=t.replace(/[*#_>`]/g,'').replace(/\s+/g,' ').trim();if(!txt)return;const parts=chunks(txt);
  if(TTS){TTS.speak(parts.map(x=>({text:x,language:'he'}))).catch(()=>{});return}
- try{const v=speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang));parts.forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='he-IL';if(v)u.voice=v;speechSynthesis.speak(u)})}catch(e){}}
+ try{const V=pickVoice();parts.forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='he-IL';if(V.v)u.voice=V.v;u.pitch=V.p;speechSynthesis.speak(u)})}catch(e){}}
 
 (function(){const f=document.getElementById('hs2');if(f)f.onsubmit=e=>{e.preventDefault();const v=document.getElementById('hq2').value;document.getElementById('hq').value=v;document.getElementById('hs').onsubmit({preventDefault(){}});document.getElementById('hq2').value=''}})();
 const NUS={ashkenaz:'אשכנז',sefard:'ספרד',edot:'עדות המזרח'},SIDX={},SFILE={};
