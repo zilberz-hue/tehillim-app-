@@ -56,6 +56,7 @@ h2{font:800 clamp(28px,5vw,38px)/1.1 "Frank Ruhl Libre",serif;margin:8px 0 4px;t
 .grid button.mk{border-color:var(--gold);color:var(--gold)}
 .list{display:grid;gap:8px}
 .list button{text-align:start;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 16px}
+.brl{grid-template-columns:1fr 1fr}.brl button{min-height:52px;font-weight:600;line-height:1.3}
 .list button span{color:var(--mute);font-size:14px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
 .tools .sp{flex:1}
@@ -256,6 +257,7 @@ body.rd .as{display:flex}
   <span class="sep" aria-hidden="true"></span>
   <span class="grp">לימוד</span>
   <button data-v="siddur">סידור תפילה</button>
+  <button data-v="brachot">ברכות</button>
   <button data-v="parasha">פרשת השבוע</button>
   <button data-v="daf">דף יומי</button>
   <button data-v="zmanim">זמני היום</button>
@@ -443,6 +445,7 @@ function viewIn(v){
  if(v=='sync')return syncView();
  if(v=='install')return installView();
  if(v=='siddur'||v.startsWith('siddur-'))return sidRoute(v);
+ if(v=='brachot'||v.startsWith('br-'))return brRoute(v);
  if(v=='zmanim')return zmView();
  if(v=='ask')return askView();
  if(v=='group')return groupView(null);
@@ -702,7 +705,7 @@ function speakText(t){stopSpeak();const txt=t.replace(/[*#_>`]/g,'').replace(/\s
 
 (function(){const f=document.getElementById('hs2');if(f)f.onsubmit=e=>{e.preventDefault();const v=document.getElementById('hq2').value;document.getElementById('hq').value=v;document.getElementById('hs').onsubmit({preventDefault(){}});document.getElementById('hq2').value=''}})();
 const NUS={ashkenaz:'אשכנז',sefard:'ספרד',edot:'עדות המזרח'},SIDX={},SFILE={};
-const SQ={shach:['שחרית','0.0','1','2'],brs:['ברכות השחר','0.0.0','1.0','0.1'],mincha:['מנחה','0.1','3','4'],arvit:['ערבית','0.2','4','5'],ksm:['קריאת שמע שעל המיטה','0.2.11','6','8'],
+const SQ={shach:['שחרית','0.0','1','2'],brs:['ברכות השחר','0.0.0','1.1','0.1'],mincha:['מנחה','0.1','3','4'],arvit:['ערבית','0.2','4','5'],ksm:['קריאת שמע שעל המיטה','0.2.11','6','8'],
  kab:['קבלת שבת','1.0','15','11'],sarv:['ערבית של שבת','1.1','16','12'],sshach:['שחרית של שבת','1.3','18','17'],smin:['מנחה של שבת','1.6','21','20'],havd:['הבדלה','1.8','23.0','22.1'],
  bhm:['ברכת המזון','3.0','10.0','14'],nehe:['ברכות הנהנין','3.1','11','16'],derech:['תפילת הדרך','3.4','11.20','28.12'],
  ay:['אשר יצר','0.0.0.2','1.0','0.1'],chatzot:['תיקון חצות','edot:1','edot:1','1'],chan:['הדלקת נרות חנוכה','2.5.0','33.0','25.0'],meein:['ברכה מעין שלוש','3.1.0.1','11.0','15'],
@@ -721,7 +724,7 @@ function sidRoute(v){view2('siddur');const n=nusach();M.innerHTML='<p class="sub
  const m=v.match(/^siddur-(?:(ashkenaz|sefard|edot)~)?(\d+(?:\.\d+)*)$/),rn=m&&m[1]||n;
  sidIdx(rn).then(ix=>m?sidRead(rn,ix,m[2]):sidHome(n,ix)).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הסידור. בדקו את החיבור ורעננו.</div>'})}
 function nusPick(n){return `<div class="nus" role="group" aria-label="נוסח">${Object.entries(NUS).map(([k,t])=>`<button data-nus="${k}" aria-pressed="${k==n}">${t}</button>`).join('')}</div>`}
-function bindNus(){for(const b of M.querySelectorAll('[data-nus]'))b.onclick=()=>{st.set('nusach',b.dataset.nus);if(location.hash=='#siddur')sidRoute('siddur');else location.hash='#siddur'}}
+function bindNus(){for(const b of M.querySelectorAll('[data-nus]'))b.onclick=()=>{st.set('nusach',b.dataset.nus);if(location.hash=='#siddur')sidRoute('siddur');else if(location.hash=='#brachot')brRoute('brachot');else location.hash='#siddur'}}
 function sidHome(n,ix){const q=k=>`<button class="hcard" data-go="siddur-${sqPath(k)}"><small>${k=='chan'?'חנוכה שמח':['brs','shach','mincha','arvit'].includes(k)?'תפילת השעה':'עכשיו'}</small><b>${SQ[k][0]}</b><span>נוסח ${NUS[n]}</span></button>`;
  const chip=k=>`<button data-go="siddur-${sqPath(k)}">${SQ[k][0]}</button>`;
  M.innerHTML=`<h2>סידור תפילה</h2>${nusPick(n)}
@@ -729,7 +732,7 @@ function sidHome(n,ix){const q=k=>`<button class="hcard" data-go="siddur-${sqPat
  <h3 class="sh">תפילות יומיות</h3><p class="hmore">${['shach','mincha','arvit','ay','ksm','chatzot'].map(chip).join('')}<button data-go="tikun">התיקון הכללי</button></p>
  ${isChanuka()?`<h3 class="sh">מועדים</h3><p class="hmore">${chip('chan')}</p>`:''}
  <h3 class="sh">שבת</h3><p class="hmore">${['nerot','kab','sarv','sshach','smin','havd'].map(chip).join('')}</p>
- <h3 class="sh">ברכות</h3><p class="hmore">${['bhm','meein','nehe','shonot','derech','gomel','levana','challa','trumot'].map(chip).join('')}</p>
+ <h3 class="sh">ברכות</h3><p class="hmore">${['bhm','meein','nehe','derech','gomel','levana'].map(chip).join('')}<button data-go="brachot" class="pill">כל הברכות ←</button></p>
  <h3 class="sh">שמחות</h3><p class="hmore">${['mila','sheva'].map(chip).join('')}</p>
  <h3 class="sh">כל הסידור</h3><div class="stoc">${ix.map((t,i)=>`<details><summary>${esc(t.t)}</summary><p><button data-go="siddur-${i}">כל ה${esc(t.t.replace(/^סדר /,''))}</button>${(t.c||[]).map((c,j)=>`<button data-go="siddur-${i}.${j}">${esc(c.t)}</button>`).join('')}</p></details>`).join('')}</div>
  <p class="note">מקור הנוסח: ספריא (Sefaria), על בסיס תורת אמת ומהדורות נחלת הכלל.</p>`;bindNus()}
@@ -748,6 +751,32 @@ function sidRead(n,ix,path){const pa=path.split('.').map(Number),X=n!=nusach()?n
   <div class="pager">${X?`<p class="note">תפילה זו אינה מופיעה בנוסח ${NUS[nusach()]} במאגר, ולכן מוצגת בנוסח ${NUS[n]}.</p>`:''}${prev?`<button data-go="siddur-${X}${prev[0]}">→ ${esc(prev[1])}</button>`:'<span></span>'}${next?`<button data-go="siddur-${X}${next[0]}">${esc(next[1])} ←</button>`:'<span></span>'}</div>`;
   for(const b of M.querySelectorAll('[data-jump]'))b.onclick=()=>document.getElementById(b.dataset.jump).scrollIntoView({behavior:'smooth'});
   st.set('sidlast',[n,path,node.t])})}
+/* ---------- brachot tab ---------- */
+// [key,title,ashkenaz,sefard,edot]: a path or list of paths in siddur/<nusach>; null = not in this nusach (shown from another), '-' = included in another item
+const BR=[['בבוקר',[['modeh','מודה אני','0.0.0.0','0.0','0.0'],['netila','נטילת ידיים ואשר יצר',['0.0.0.1','0.0.0.2'],'1.0','-'],['brs','ברכות השחר וברכות התורה',['0.0.0.5','0.0.0.12'],'1.1',['0.1','0.2']],['tzitzit','ציצית, טלית ותפילין',['0.0.0.4','0.0.0.7','0.0.0.8'],['0.1','0.2'],['2.1','2.2']]]],
+ ['בסעודה',[['hamotzi','נטילת ידיים והמוציא','-','9',null],['nehe','ברכות לפני האוכל','3.1.0.0',['10.2','11.1','11.2','11.3'],'16'],['bhm','ברכת המזון','3.0','10.0','14'],['meein','ברכה מעין שלוש','3.1.0.1.0','11.0','15'],['nefashot','בורא נפשות','3.1.0.1.1','11.4','-']]],
+ ['ריח, ראייה ושמיעה',[['reiya','ריח, ברקים, רעמים, קשת וים','3.1.1',['11.6','11.7','11.8','11.9','11.10','11.11','11.12','11.13'],['28.9','28.10']],['shehech','שהחיינו',null,'11.5',null],['ilanot','ברכת האילנות',null,'11.14',null],['shonot','ברכות הראייה הנוספות',null,'11.15',null]]],
+ ['בדרך',[['derech','תפילת הדרך','3.4',['11.20','11.21'],'28.12'],['gomel','ברכת הגומל','0.0.5.1.1','18.9','17.5'],['trufa','תפילה לפני נטילת תרופה',null,null,'28.11']]],
+ ['מצוות בבית',[['mezuza','מזוזה, מעקה וטבילת כלים','3.2',['11.17','11.16'],['28.4','28.5','28.7']],['challa','הפרשת חלה','-','11.18','28.6'],['trumot','תרומות ומעשרות',null,'11.19','28.8'],['eruv','עירוב תבשילין',null,'12',null]]],
+ ['שבת ומועדים',[['nerot','הדלקת נרות שבת',null,'13','9'],['kidl','קידוש ליל שבת','1.2.2','17.4','13.3'],['kidy','קידושא רבה','1.5.0','20.1','19.1'],['havd','הבדלה','1.8','23.0','22.1'],['chan','הדלקת נרות חנוכה','2.5.0','33.0','25.0'],['lulav','נטילת לולב','2.4.1','24',null],['omer','ספירת העומר','0.2.6','4.3','6'],['levana','ברכת הלבנה','0.2.10','5','7']]],
+ ['שמחות',[['erusin','אירוסין ונישואין',null,'8.0','28.0'],['sheva','שבע ברכות',null,'8.1','28.1'],['mila','ברית מילה',null,'8.2','28.2'],['pidyon','פדיון הבן',null,'8.4','28.3']]],
+ ['בלילה',[['ksm','קריאת שמע שעל המיטה','0.2.11','6','8']]]];
+const NK=Object.keys(NUS),BRL=BR.flatMap(g=>g[1]);
+function brPaths(it,n){const v=it[2+NK.indexOf(n)];if(v&&v!='-')return [n,[].concat(v)];for(const m of ['sefard','edot','ashkenaz']){const w=it[2+NK.indexOf(m)];if(w&&w!='-')return [m,[].concat(w)]}return null}
+const brShown=n=>BRL.filter(it=>it[2+NK.indexOf(n)]!='-');
+function sidNode(n,path){const pa=path.split('.').map(Number);return sidFile(n,pa[0]).then(r=>{let x=r;for(const i of pa.slice(1))x=x&&x.c&&x.c[i];if(!x)throw 0;return x})}
+function brRoute(v){view2('brachot');const k=v.slice(3);if(v=='brachot'||!BRL.some(it=>it[0]==k))return brHome();brRead(k)}
+function brHome(){const n=nusach();
+ M.innerHTML=`<h2>ברכות</h2>${nusPick(n)}${BR.map(([g,l])=>{const x=l.filter(it=>it[2+NK.indexOf(n)]!='-');return x.length?`<h3 class="sh">${g}</h3><div class="list brl">${x.map(it=>`<button data-go="br-${it[0]}">${it[1]}</button>`).join('')}</div>`:''}).join('')}
+ <p class="note">מקור הנוסח: ספריא (Sefaria).</p>`;bindNus()}
+function brRead(k){const n=nusach(),it=BRL.find(x=>x[0]==k),[rn,ps]=brPaths(it,n),L=brShown(n),i=L.findIndex(x=>x[0]==k);
+ M.innerHTML='<p class="sub">טוען…</p>';
+ Promise.all(ps.map(p=>sidNode(rn,p))).then(ns=>{const one=ns.length==1;
+  const body=ns.map(x=>{let h=x.p?x.p.map(p=>`<p class="sp">${p}</p>`).join(''):'';if(x.c)h+=x.c.map(c=>`<section><h3 class="sth">${esc(c.t)}</h3>${sidRender(c,1)}</section>`).join('');return one?h:`<section><h3 class="sth">${esc(x.t)}</h3>${h}</section>`}).join('');
+  const pv=L[i-1],nx=L[i+1];
+  M.innerHTML=`<p class="crumb"><a href="#brachot">ברכות · ${NUS[n]}</a></p><h2>${it[1]}</h2><div class="txt sid">${body}</div>
+  <div class="pager">${rn!=n?`<p class="note">אינה מופיעה בנוסח ${NUS[n]} במאגר, ולכן מוצגת בנוסח ${NUS[rn]}.</p>`:''}${pv?`<button data-go="br-${pv[0]}">→ ${pv[1]}</button>`:'<span></span>'}${nx?`<button data-go="br-${nx[0]}">${nx[1]} ←</button>`:'<span></span>'}</div>`;
+  st.set('sidlast',[rn,ps[0],it[1]])}).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הברכה. בדקו את החיבור ורעננו.</div>'})}
 
 function installView(){view2('');const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),inClaude=/claude|anthropic|usercontent/.test(location.hostname),site='https://oryomi.netlify.app/';
  let h=`<h2>התקנת האפליקציה בטלפון</h2>`;
@@ -779,7 +808,7 @@ function prayCard(){const p=prayNow();if(!p)return'';const z=zmanim(new Date());
 /* ---------- favourites & history ---------- */
 let FAVS=st.get('favs',null);if(!FAVS){FAVS=(st.get('marks',[])||[]).map(c=>({h:'p'+c,t:'פרק '+heb(c),ts:Date.now()}));st.set('favs',FAVS)}
 let HIST=st.get('hist',[]);
-const FAVABLE=h=>/^(p\d+|d\d+|w\d|b\d|tikun|sg-[a-z]+|daf(-\d+-\d+)?|parasha(-\d+)?|siddur-.+)$/.test(h);
+const FAVABLE=h=>/^(p\d+|d\d+|w\d|b\d|tikun|sg-[a-z]+|daf(-\d+-\d+)?|parasha(-\d+)?|siddur-.+|br-[a-z]+)$/.test(h);
 const curTitle=()=>{const h=M.querySelector('h2');if(!h)return'';const c=h.cloneNode(true);c.querySelectorAll('.fav').forEach(x=>x.remove());return c.textContent.trim()};
 const favKey=h=>h=='daf'?'daf-'+SH[DT[0]][3]+'-'+DT[1]:h;
 function isFav(h){return FAVS.some(f=>f.h==h)}
