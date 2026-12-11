@@ -262,11 +262,12 @@ main h2{position:relative;padding-bottom:16px}main h2::after{content:"";position
 .brand img{filter:drop-shadow(0 2px 6px light-dark(rgba(168,118,58,.25),rgba(212,173,108,.25)))}
 @media(min-width:900px){.lay .tabs{border:1px solid transparent!important;background:linear-gradient(var(--card),var(--card)) padding-box,var(--fr) border-box!important;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--gl),var(--fsh)}.navs{border-bottom-color:var(--gl)}}
 @media(max-width:600px){.cover::after{height:1.5px}.hcard{border-radius:16px}.pnow{border-radius:36px 36px 16px 16px}main h2{padding-bottom:14px}main h2::after{width:120px}}
-/* SPLASH: continues the installed app's system splash (same round icon, centred, same white), then adds the name and tagline */
-.spl{position:fixed;inset:0;z-index:1000;background:#fff;transition:opacity .45s ease,visibility .45s}
+/* SPLASH: continues the installed app's system splash (same square icon, size and spot, same white; measured from the user's Android recording), then adds the name and tagline */
+.spl{--s:min(61.6vw,300px);--c:50%;position:fixed;inset:0;z-index:1000;background:#fff;transition:opacity .45s ease,visibility .45s}
 .spl.out{opacity:0;visibility:hidden}
-.spl img{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%}
-.spl .tx{position:absolute;left:0;right:0;top:calc(50% + 100px);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:0 24px}
+.spl img{position:absolute;left:50%;top:var(--c);width:var(--s);height:var(--s);transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+@media(display-mode:standalone){.spl{--c:calc(50% - 16px)}}
+.spl .tx{position:absolute;left:0;right:0;top:calc(var(--c) + var(--s)/2 + 18px);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:0 24px}
 .spl b{display:block;font:800 clamp(38px,10vw,52px)/1.1 "Frank Ruhl Libre",serif;color:#8a6230}
 .spl i{display:block;width:170px;height:12px;background:var(--orn) no-repeat center/contain}
 .spl span{display:block;font:600 17px/1.6 Heebo,sans-serif;color:#4f8a1c}
