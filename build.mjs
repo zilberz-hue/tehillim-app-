@@ -14,7 +14,10 @@ await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT);
 for (const f of COPY) await cp(f, `${OUT}/${f}`, { recursive: true });
 for (const f of JS) {
-  const r = await minJs(await readFile(f, "utf8"), terserOpts);
+  let src = await readFile(f, "utf8");
+  // New cache name on every deploy, so open pages pick up the update and reload by themselves.
+  if (f === "sw.js") src = src.replace(/const V='[^']*'/, `const V='tehillim-${(process.env.COMMIT_REF || Date.now().toString(36)).slice(0, 10)}'`);
+  const r = await minJs(src, terserOpts);
   await writeFile(`${OUT}/${f}`, r.code);
 }
 const html = await minHtml(await readFile("index.html", "utf8"), {
