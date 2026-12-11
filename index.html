@@ -136,7 +136,12 @@ header.cover,.tabs,main,footer,.topbar{zoom:var(--z,1.1)}
 .sc button{width:52px;height:52px;border-radius:50%;border:0;background:var(--green);color:light-dark(#fff,#16130e);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;transition:opacity .25s,transform .25s}
 .sc button svg{width:26px;height:26px}.sc button.off{opacity:0;transform:scale(.6);pointer-events:none}.sc button:active{transform:scale(.92)}
 .rp{position:fixed;top:0;inset-inline-start:0;height:3px;background:var(--green);z-index:9;width:0;transition:width .1s}
-.alog{display:flex;flex-direction:column;gap:10px;margin:8px 0 14px}.amsg{padding:12px 16px;border-radius:14px;line-height:1.75;white-space:pre-wrap;max-width:92%}
+.alog{display:flex;flex-direction:column;gap:10px;margin:8px 0 14px;min-width:0}.amsg{overflow-wrap:anywhere;box-sizing:border-box}
+.aa{white-space:normal!important;align-self:stretch!important;max-width:100%!important;font-size:18px;line-height:1.9;padding:18px 22px!important}
+.aa p{margin:0 0 12px}.aa p:last-of-type{margin-bottom:6px}.aa h4{font:800 1.14em/1.4 'Frank Ruhl Libre',serif;color:var(--gold);margin:16px 0 6px}.aa h4:first-child{margin-top:0}
+.aa ol,.aa ul{margin:0 0 12px;padding-inline-start:24px}.aa li{margin-bottom:6px}.aa li::marker{color:var(--gold)}.aa b{font-weight:800}.aa blockquote{margin:0 0 12px;padding-inline-start:12px;border-inline-start:3px solid var(--gl,var(--line));color:var(--mute)}
+@media(max-width:899px){.aa{font-size:17px;padding:14px 16px!important}}
+.amsg{padding:12px 16px;border-radius:14px;line-height:1.75;white-space:pre-wrap;max-width:92%}
 .au{align-self:flex-start;background:var(--green);color:light-dark(#fff,#16130e)}.aa{align-self:flex-end;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .asug{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.asug button{border:1px solid var(--cardL);background:var(--card);border-radius:999px;padding:8px 14px;color:var(--ink)}
 .aform{display:flex;gap:8px;align-items:stretch}.aform textarea{flex:1;font:inherit;font-size:17px;border:1px solid var(--cardL);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;resize:vertical;min-height:52px}.aform button{min-width:72px}
@@ -595,7 +600,7 @@ function openShare(t0,u0,app){if(typeof t0!='string')t0='';if(typeof u0!='string
   $('#cpl').onclick=()=>cp(msg,'הקישור הועתק');$('#shp').scrollIntoView({behavior:'smooth',block:'center'});if($('#cpt'))if($('#cpt'))$('#cpt').onclick=()=>cp(`${t}\n\n${pageText()}\n\n${u}`,'הטקסט המלא הועתק, אפשר להדביק בוואטסאפ');$('#shx').onclick=()=>$('#shp').remove();window.scrollTo({top:M.offsetTop-70,behavior:'smooth'})})}
 new MutationObserver(()=>{const tl=M.querySelector('.tools');if(tl&&!tl.querySelector('.shr')){tl.insertAdjacentHTML('beforeend','<button class="shr pill" type="button">שיתוף</button>');tl.querySelector('.shr').onclick=openShare;if(speaking)stopRead()}
  /* read-aloud + voice at the top of every reading page */
- const h2=M.querySelector('h2');if(h2&&(tl||M.querySelector('.txt,.gm,section.chap'))&&!M.querySelector('.rbar')){const pc=curCh(),at=M.querySelector('h2~p.sub')||h2;
+ const h2=M.querySelector('h2');if(h2&&(tl||M.querySelector('.txt,.gm,section.chap'))&&!M.querySelector('.rbar')&&!/^#g(-|roup)/.test(location.hash)){const pc=curCh(),at=M.querySelector('h2~p.sub')||h2;
   at.insertAdjacentHTML('afterend',`<div class="plrow rbar"><button class="rdl pill" type="button">▶ הקראה</button>${pc?'<button class="playall bk" type="button" data-l="▶ מכאן עד סוף הספר">▶ מכאן עד סוף הספר</button>':''}${vgBtn()}<small class="vgn" style="flex-basis:100%"></small></div>`);
   const rb=M.querySelector('.rbar');rb.querySelector('.rdl').onclick=e=>readAloud(e.currentTarget);const bk=rb.querySelector('.bk');if(bk)bk.onclick=()=>{if(speaking){stopRead();return}bookPlay(pc)};rdLbl(speaking);vgLbl()}}).observe(M,{childList:true});
 
@@ -753,13 +758,25 @@ function askView(){view2('ask');
  const mic=$('#amic');if(!DICT&&!SR)mic.style.display='none';mic.onclick=()=>micToggle();
  if(!isClaudeHost()&&location.protocol=='file:')$('#alog').innerHTML='<div class="empty">היועץ עובד רק כשהאתר מחובר לאינטרנט.</div>';
 }
+/* clean, safe rendering of the advisor's answers (no raw # or **) */
+function mdHtml(t){const inl=x=>x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g,'$1$2').replace(/`([^`]+)`/g,'$1').replace(/\*\*/g,'');
+ let out='',ls=null;const close=()=>{if(ls){out+='</'+ls+'>';ls=null}};
+ for(let ln of esc(t).split('\n')){ln=ln.trim();let m;
+  if(!ln){close();continue}
+  if(/^([-*_]\s*){3,}$/.test(ln)){close();continue}
+  if(m=ln.match(/^#{1,6}\s*(.+)$/)){close();out+=`<h4>${inl(m[1]).replace(/<\/?b>/g,'')}</h4>`;continue}
+  if(m=ln.match(/^\*\*([^*]+)\*\*:?$/)){close();out+=`<h4>${m[1]}</h4>`;continue}
+  if(m=ln.match(/^[-*•]\s+(.+)$/)){if(ls!='ul'){close();out+='<ul>';ls='ul'}out+=`<li>${inl(m[1])}</li>`;continue}
+  if(m=ln.match(/^&gt;\s?(.*)$/)){close();out+=`<blockquote>${inl(m[1])}</blockquote>`;continue}
+  close();out+=`<p>${inl(ln)}</p>`}
+ close();return out}
 function renderAsk(){const L=$('#alog');if(!L)return;L.innerHTML='';
- for(const m of ASK_H){const d=document.createElement('div');d.className='amsg '+(m.role=='user'?'au':'aa');d.textContent=m.content||(m.role=='assistant'?'חושב…':'');if(m.role=='assistant'&&m.content){const b=document.createElement('button');b.type='button';b.className='aspk';b.textContent='🔊 הקראה';b.onclick=()=>speakText(m.content);d.appendChild(b)}L.appendChild(d)}
+ for(const m of ASK_H){const d=document.createElement('div');d.className='amsg '+(m.role=='user'?'au':'aa');if(m.role=='assistant'&&m.content)d.innerHTML=mdHtml(m.content);else d.textContent=m.content||(m.role=='assistant'?'חושב…':'');if(m.role=='assistant'&&m.content){const b=document.createElement('button');b.type='button';b.className='aspk';b.textContent='🔊 הקראה';b.onclick=()=>speakText(m.content);d.appendChild(b)}L.appendChild(d)}
  const sg=$('#asug');if(sg)sg.style.display=ASK_H.length?'none':'';const le=L.lastElementChild;if(le&&ASK_H.length)le.scrollIntoView({block:'nearest'})}
 async function askSend(){const q=$('#aq').value.trim();if(!q||askBusy)return;askBusy=true;$('#aq').value='';$('#asend').disabled=true;
  ASK_H.push({role:'user',content:q});const a={role:'assistant',content:''};ASK_H.push(a);renderAsk();
  const last=()=>{const n=document.querySelectorAll('#alog .aa');return n[n.length-1]};
- const upd=t=>{a.content=t;const el=last();if(el)el.textContent=t||'חושב…'};
+ const upd=t=>{a.content=t;const el=last();if(el){if(t)el.innerHTML=mdHtml(t);else el.textContent='חושב…'}};
  const hist=ASK_H.slice(0,-1).map(m=>({role:m.role,content:m.content}));
  try{
   if(isClaudeHost()){
@@ -775,7 +792,7 @@ async function askSend(){const q=$('#aq').value.trim();if(!q||askBusy)return;ask
  }catch(e){upd(e&&e.code=='rate_limited'?'יותר מדי שאלות ברצף. נסו שוב בעוד דקה.':e&&e.code=='not_granted'?'צריך לאשר את השימוש ביועץ כדי לקבל תשובה.':'לא הצלחתי לקבל תשובה. נסו שוב.')}
  askBusy=false;const sb=$('#asend');if(sb)sb.disabled=false;
  if(st.get('avoice',0)&&a.content)speakText(a.content);
- if(ASK_H.length==2)askView()}
+ if(ASK_H.length==2)askView();else renderAsk()}
 
 // ---- voice for advisor ----
 let DICT=null;if(window.claude)claude.use('dictation').then(x=>{DICT=x;const m=$('#amic');if(m&&DICT)m.style.display=''}).catch(()=>{});
