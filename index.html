@@ -290,22 +290,43 @@ main h2{position:relative;padding-bottom:16px}main h2::after{content:"";position
 
 /* reading goal */
 .gch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.gch button.pill{background:var(--soft);border-color:var(--green)!important;color:var(--green);font-weight:800}
-.gch button{border:1px solid var(--ga,var(--cardL));background:var(--card);border-radius:999px;padding:9px 16px;color:var(--ink);font-size:15.5px;min-height:42px}
-.gdays button{min-width:52px}
-.gnum{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--mute)}
-.gnum input,.gin{min-height:42px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;font-size:17px;color:var(--ink)}
-.gnum input{width:76px;text-align:center}
-.gin{width:100%;margin-top:10px}
-.gform .sh{margin-top:22px}
-.gprev{margin:22px 0 10px;font-size:16px;color:var(--mute)}.gprev b{color:var(--green)}
+.gform .sh{margin:26px 0 10px}
+.gtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gtiles button,.gin,.gstep,.gseg{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--fr,var(--cardL)) border-box;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--gl,transparent)}
+.gtiles button{position:relative;min-height:70px;border-radius:16px;padding:12px 14px;font:700 18px/1.25 'Frank Ruhl Libre',serif;color:var(--ink);text-align:center;transition:transform .15s}
+.gtiles button.on{background:linear-gradient(var(--soft),var(--soft)) padding-box,linear-gradient(var(--green),var(--green)) border-box;box-shadow:inset 0 0 0 3px var(--soft),inset 0 0 0 4px color-mix(in srgb,var(--green) 35%,transparent);color:var(--green);font-weight:800}
+.gtiles button.on::after{content:"✓";position:absolute;top:7px;inset-inline-start:10px;font:800 13px sans-serif;color:var(--green)}
+.gseg{display:flex;border-radius:999px;padding:5px;gap:4px}
+.gseg button{flex:1;white-space:nowrap;border:0;background:none;border-radius:999px;min-height:44px;padding:6px 10px;font-size:16px;font-weight:600;color:var(--mute)}
+.gseg button.on{background:var(--green);color:#fff;font-weight:800;box-shadow:0 3px 10px -4px color-mix(in srgb,var(--green) 70%,transparent)}
+.gbk{margin-top:10px}.gbk button{font-size:15px;padding:6px 4px}
+.gin{display:block;width:100%;margin-top:10px;min-height:52px;border-radius:14px;padding:0 16px;font:600 19px 'Frank Ruhl Libre',serif;color:var(--ink);outline:0}
+.gin:focus{box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--green)}
+.gstep{display:flex;align-items:center;justify-content:space-between;border-radius:18px;padding:8px}
+.gstep>button{width:52px;height:52px;border-radius:50%;border:1px solid var(--ga,var(--cardL));background:var(--card);font:600 26px/1 sans-serif;color:var(--green);flex:none}
+.gstep label{display:flex;align-items:baseline;justify-content:center;gap:8px;flex:1}
+.gstep input{width:3.2ch;border:0;background:none;text-align:center;font:800 40px/1 'Frank Ruhl Libre',serif;color:var(--wine2,var(--gold));outline:0;-moz-appearance:textfield;padding:0}
+.gstep input::-webkit-inner-spin-button,.gstep input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.gstep span{font-size:17px;color:var(--mute)}
+.gquick{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.gquick button{border:0;background:none;border-radius:999px;padding:5px 14px;font-size:15px;font-weight:700;color:var(--gold)}
+.gquick button.on{background:var(--soft);color:var(--green)}
+.gprev{margin:26px 0 12px;text-align:center;font-size:16px;color:var(--mute)}.gprev b{color:var(--green)}
+.gok{display:block;width:100%;min-height:54px;border:0;border-radius:999px;background:var(--green);color:#fff;font:800 19px 'Frank Ruhl Libre',serif;box-shadow:0 8px 20px -10px color-mix(in srgb,var(--green) 80%,transparent)}
+.gok:disabled{opacity:.4}
+.gcan{justify-content:center;margin-top:10px}
 .gcard em.gbar{display:block;align-self:stretch;height:5px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px}
 .gcard em.gbar i{display:block;height:100%;background:var(--green)}
 .gcard small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .glist button.gtoday{border-color:var(--green)!important;background:var(--soft)}
-.pager .gdone{flex-basis:100%}
 .hgrid .gcard{grid-column:1/-1}
-#gok:disabled{opacity:.45}
+.pager.gpg{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+.pager.gpg>*{width:auto!important;min-width:0;white-space:nowrap;min-height:48px;border-radius:999px;font-size:16px}
+.pager.gpg .gdone,.pager.gpg .gall{grid-column:1/-1}
+.pager.gpg .gdone{border:0!important;background:var(--green);color:#fff;font:800 19px 'Frank Ruhl Libre',serif;min-height:54px;box-shadow:0 8px 20px -10px color-mix(in srgb,var(--green) 80%,transparent)}
+.pager.gpg .gdone.was{background:var(--soft);color:var(--green);border:1px solid var(--green)!important;box-shadow:none}
+.pager.gpg .gnx{grid-column:2}
+
 </style>
 </head>
 <body>
@@ -416,15 +437,16 @@ function loadCm(k,cb){if(!k||C[k])return cb();M.querySelectorAll('.txt').forEach
  fetch(k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{C[k]=d;cb()}).catch(()=>{M.querySelectorAll('[data-ld]').forEach(e=>e.textContent='לא ניתן היה לטעון את הפירוש. נסו שוב.')})}
 function tools(){return `<div class="tools"><button id="fm" aria-label="הקטנת גופן">א−</button><button id="fp" aria-label="הגדלת גופן">א+</button><button id="tt" aria-pressed="${!noTaam}">${noTaam?'הצג טעמים':'הסתר טעמים'}</button><select id="cs" aria-label="פירוש"><option value="">בלי פירוש</option>${Object.entries(CM).map(([k,n])=>`<option value="${k}" ${k==cm?'selected':''}>פירוש: ${n}</option>`).join('')}</select><span class="sp"></span>`}
 function bindTools(re){$('#fm').onclick=()=>{fs=Math.max(16,fs-2);st.set('fs',fs);applyFs()};$('#fp').onclick=()=>{fs=Math.min(48,fs+2);st.set('fs',fs);applyFs()};$('#tt').onclick=()=>{noTaam=!noTaam;st.set('nt',noTaam);re()};$('#cs').onchange=e=>{cm=e.target.value;st.set('cm',cm);loadCm(cm,re)}}
+let GMODE=0;
 function reader(title,sub,list,pager,pray){
- const one=list.length==1&&!list[0].f;const c=list[0].c;
+ const one=list.length==1&&!list[0].f&&!GMODE;const c=list[0].c;
  let h=`<h2>${title}</h2><p class="sub">${sub}</p>${tools()}${one?`<button id="bm" class="${marks.includes(c)?'pill':''}">${marks.includes(c)?'★ בסימניות':'☆ הוסף לסימניות'}</button>${doneBtn('ps',c,'קראתי')}`:''}</div>`;
  if(pray)h+=prayer('pre');
- h+=list.map(s=>`<section class="chap">${list.length>1||s.f?`<h3>פרק ${heb(s.c)}${s.f?` <small style="font-size:.6em;color:var(--mute)">פסוקים ${heb(s.f)}–${heb(s.t)}</small>`:''}</h3>`:''}<div class="txt${cm?' cmon':''}">${verses(s.c,s.f,s.t)}</div>${one?'':`<div class="chkrow">${doneBtn('ps',s.c,'קראתי את פרק '+heb(s.c))}</div>`}</section>`).join('');
- if(!one){const cs=[...new Set(list.map(s=>s.c))];h+=`<div class="chkrow"><button class="dnall pill" type="button" data-cs="${cs.join(',')}">✓ סמן שקראתי את כל ${cs.length} הפרקים</button></div>`}
+ h+=list.map(s=>`<section class="chap">${list.length>1||s.f?`<h3>פרק ${heb(s.c)}${s.f?` <small style="font-size:.6em;color:var(--mute)">פסוקים ${heb(s.f)}–${heb(s.t)}</small>`:''}</h3>`:''}<div class="txt${cm?' cmon':''}">${verses(s.c,s.f,s.t)}</div>${one||GMODE?'':`<div class="chkrow">${doneBtn('ps',s.c,'קראתי את פרק '+heb(s.c))}</div>`}</section>`).join('');
+ if(!one&&!GMODE){const cs=[...new Set(list.map(s=>s.c))];h+=`<div class="chkrow"><button class="dnall pill" type="button" data-cs="${cs.join(',')}">✓ סמן שקראתי את כל ${cs.length} הפרקים</button></div>`}
  if(pray)h+=prayer('post');
  if(one)h+=`<div class="chkrow">${doneBtn('ps',c,'קראתי את פרק '+heb(c))}</div>`;
- if(pager)h+=`<div class="pager">${pager}</div>`;
+ if(pager)h+=`<div class="pager${GMODE?' gpg':''}">${pager}</div>`;
  if(cm&&!C[cm]){M.innerHTML=h;loadCm(cm,()=>reader(title,sub,list,pager,pray));return}
  M.innerHTML=h;bindTools(()=>reader(title,sub,list,pager,pray));
  if(one){st.set('last',c);$('#bm').onclick=()=>{marks=marks.includes(c)?marks.filter(x=>x!=c):[...marks,c].sort((a,b)=>a-b);st.set('marks',marks);reader(title,sub,list,pager)}}
@@ -520,7 +542,7 @@ function navPlace(){const ts=document.getElementById('tsub'),nav=document.getEle
 addEventListener('resize',()=>navPlace());
 function view2(k){for(const b of document.querySelectorAll('#tabs button,#tsub button'))b.setAttribute('aria-current',String(b.dataset.v==k));navSync()}
 function view(v){document.body.classList.remove('onhome');document.body.dataset.v=v;TOPEN=null;viewIn(v);navSync();toMain();const a=document.querySelector('#tabs button[aria-current="true"]'),tb=document.getElementById('tabs');if(a&&tb&&tb.scrollWidth>tb.clientWidth){const r=a.getBoundingClientRect(),q=tb.getBoundingClientRect();tb.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2)}}
-function viewIn(v){
+function viewIn(v){GMODE=0;
  for(const b of document.querySelectorAll('#tabs button,#tsub button'))b.setAttribute('aria-current',String(v.startsWith(b.dataset.v)||(v[0]=='p'&&b.dataset.v=='all')||(v[0]=='d'&&b.dataset.v=='month')||(v[0]=='w'&&/^w\d/.test(v)&&b.dataset.v=='week')||(v[0]=='b'&&/^b\d/.test(v)&&b.dataset.v=='books')||(/^sg-/.test(v)&&b.dataset.v=='segulot')||(v=='fq'&&b.dataset.v=='favs')));
  let m;
  if(v=='parasha'||/^parasha-\d+$/.test(v))return parRoute(v);
@@ -1014,6 +1036,7 @@ const dBetween=(a,b)=>Math.round((dOf(ymd(b))-dOf(ymd(a)))/864e5);
 function gParse(q){const out=[];for(const tok of q.replace(/\s*([–\-־])\s*/g,'$1').split(/[,،\s]+/).filter(Boolean)){const r=tok.split(/\s*[–\-־]\s*/);
  const a=parseNum(r[0]),b=r[1]!=null?parseNum(r[1]):a;if(!a||!b)return null;for(let c=Math.min(a,b);c<=Math.max(a,b);c++)if(!out.includes(c))out.push(c)}return out.length?out:null}
 function gPlan(g){if(g._p&&g._pk==g.n+'|'+g.ch.join())return g._p;
+ if(g.m=='rep'){g._p=Array.from({length:g.n},()=>g.ch.map(c=>({c})));g._pk=g.n+'|'+g.ch.join();return g._p}
  const L=g.ch.map(c=>P[c-1].length),V=L.reduce((a,b)=>a+b,0),N=Math.max(1,Math.min(g.n,V)),per=V/N;
  const ends=[];let s=0;L.forEach(l=>{s+=l;ends.push(s)});
  const sub=[];let o=0;g.ch.forEach((c,i)=>{if(c==119)for(let k=8;k<L[i];k+=8)sub.push(o+k);o+=L[i]});
@@ -1025,6 +1048,7 @@ function gPlan(g){if(g._p&&g._pk==g.n+'|'+g.ch.join())return g._p;
  cuts.push(V);const days=[];let a=0;
  for(const b of cuts){const sg=[];let off=0;g.ch.forEach((c,i)=>{const lo=off,hi=off+L[i];off=hi;const x=Math.max(a,lo),y=Math.min(b,hi);if(y>x){const f=x-lo+1,t=y-lo;sg.push(f==1&&t==L[i]?{c}:{c,f,t})}});days.push(sg);a=b}
  g._p=days;g._pk=g.n+'|'+g.ch.join();return days}
+const gL=(g,sg)=>g.m=='rep'?esc(g.t):gLbl(sg);
 function gLbl(sg){const full=s=>!s.f;const pt=(s,end)=>s.f?(end?(s.t<P[s.c-1].length?`${heb(s.c)}:${heb(s.t)}`:heb(s.c)):(s.f>1?`${heb(s.c)}:${heb(s.f)}`:heb(s.c))):heb(s.c);
  if(sg.length==1){const s=sg[0];return full(s)?`פרק ${heb(s.c)}`:`פרק ${heb(s.c)}, פס׳ ${heb(s.f)}–${heb(s.t)}`}
  const cont=sg.every((s,i)=>!i||s.c==sg[i-1].c+1);
@@ -1034,7 +1058,7 @@ function gState(g){const pl=gPlan(g),N=pl.length,ti=dBetween(dOf(g.s),new Date()
 function gStatus(g,S){if(S.fin)return '✓ היעד הושלם';if(S.ti<0)return `מתחיל בעוד ${S.ti==-1?'יום':(-S.ti)+' ימים'}`;
  if(S.ti>=S.N)return `תם הזמן · נשארו ${S.N-S.done} חלקים`;return S.left==1?'נשאר יום אחד':`נשארו ${S.left} ימים`}
 function gCard(g){const S=gState(g),i=Math.min(S.cur,S.N-1),todayOk=S.fin||S.cur>Math.max(S.ti,0);
- return `<button class="hcard gcard${todayOk?' done':''}" data-go="${S.fin?'goal-'+g.id:'goald-'+g.id+'-'+i}"><small>🎯 ${esc(g.t)} · יום ${S.cur+1>S.N?S.N:S.cur+1} מתוך ${S.N}</small><b>${S.fin?'הושלם!':gLbl(S.pl[i])}</b><span>${gStatus(g,S)}${!S.fin&&S.ti>=0&&S.cur<S.ti&&S.ti<S.N?` · פיגור ${S.ti-S.cur==1?'יום':S.ti-S.cur+' ימים'}`:''}</span><em class="gbar"><i style="width:${(S.done/S.N*100).toFixed(1)}%"></i></em>${todayOk&&!S.fin?'<i>✓ החלק של היום</i>':''}</button>`}
+ return `<button class="hcard gcard${todayOk?' done':''}" data-go="${S.fin?'goal-'+g.id:'goald-'+g.id+'-'+i}"><small>🎯 ${g.m=='rep'?'כל יום':esc(g.t)} · יום ${S.cur+1>S.N?S.N:S.cur+1} מתוך ${S.N}</small><b>${S.fin?'הושלם!':gL(g,S.pl[i])}</b><span>${gStatus(g,S)}${!S.fin&&S.ti>=0&&S.cur<S.ti&&S.ti<S.N?` · פיגור ${S.ti-S.cur==1?'יום':S.ti-S.cur+' ימים'}`:''}</span><em class="gbar"><i style="width:${(S.done/S.N*100).toFixed(1)}%"></i></em>${todayOk&&!S.fin?'<i>✓ החלק של היום</i>':''}</button>`}
 function gSave(){st.set('goals',GOALS.map(({_p,_pk,...g})=>g))}
 const GK={book:['כל ספר תהילים',()=>Array.from({length:150},(_,i)=>i+1)],tikun:['התיקון הכללי',()=>TK.slice()]};
 function goalRoute(v){view2('goal');let m;if(v=='goal-new')return goalNew();
@@ -1043,42 +1067,51 @@ function goalRoute(v){view2('goal');let m;if(v=='goal-new')return goalNew();
  return goalHome()}
 function goalHome(){const a=gAct();if(!a.length)return goalNew();
  M.innerHTML=`<h2>יעד קריאה</h2><div class="hgrid">${a.map(gCard).join('')}</div><p class="hmore">${a.map(g=>`<button data-go="goal-${g.id}">${esc(g.t)} · פירוט</button>`).join('')}<button data-go="goal-new" class="pill">＋ יעד חדש</button></p>`}
-function goalNew(){const a=gAct();let kind='book',bk=0,days=30;
+function goalNew(){const a=gAct();let kind='book',bk=0,days=30,mode='split',mTouched=0,sd=0;
+ const seg=(id,opts)=>`<div class="gseg" id="${id}" role="radiogroup">${opts.map(([v,t])=>`<button type="button" role="radio" data-v="${v}">${t}</button>`).join('')}</div>`;
  M.innerHTML=`<h2>יעד קריאה חדש</h2><form id="gf" class="gform">
- <h3 class="sh">מה לקרוא</h3><div class="gch" role="radiogroup">${[['book','כל ספר תהילים'],['tikun','התיקון הכללי'],['bk','אחד מחמשת הספרים'],['cu','פרקים לבחירה']].map(([k,t])=>`<button type="button" data-k="${k}" role="radio">${t}</button>`).join('')}</div>
+ <h3 class="sh">מה לקרוא</h3><div class="gtiles" role="radiogroup">${[['book','כל ספר תהילים'],['tikun','התיקון הכללי'],['bk','חמשת הספרים'],['cu','פרקים לבחירה']].map(([k,t])=>`<button type="button" data-k="${k}" role="radio">${t}</button>`).join('')}</div>
  <div id="gx"></div>
- <h3 class="sh">בכמה ימים</h3><div class="gch gdays">${[3,7,10,30,40].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')}<label class="gnum"><input id="gn" type="number" inputmode="numeric" min="1" max="400" value="30" aria-label="מספר ימים"> ימים</label></div>
- <h3 class="sh">מתחילים</h3><div class="gch gst"><button type="button" data-s="0">היום</button><button type="button" data-s="1">מחר</button></div>
- <p class="gprev" id="gp"></p><p class="hmore"><button class="pill" id="gok">צור יעד</button>${a.length?'<button type="button" data-go="goal">ביטול</button>':''}</p></form>`;
- let sd=0;const f=$('#gf');
+ <h3 class="sh">איך לקרוא</h3>${seg('gm',[['rep','כל יום את הכל'],['split','לחלק לפי ימים']])}
+ <h3 class="sh">כמה ימים</h3><div class="gstep"><button type="button" id="gminus" aria-label="פחות">−</button><label><input id="gn" type="number" inputmode="numeric" min="1" max="400" value="30" aria-label="מספר ימים"><span>ימים</span></label><button type="button" id="gplus" aria-label="יותר">+</button></div>
+ <div class="gquick">${[7,30,40,100].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')}</div>
+ <h3 class="sh">מתחילים</h3>${seg('gs',[['0','היום'],['1','מחר']])}
+ <p class="gprev" id="gp"></p><button class="gok" id="gok">צור יעד</button>${a.length?'<p class="hmore gcan"><button type="button" data-go="goal">ביטול</button></p>':''}</form>`;
+ const f=$('#gf');
  const chap=()=>kind=='book'?GK.book[1]():kind=='tikun'?GK.tikun[1]():kind=='bk'?segs(BOOKS[bk]).map(s=>s.c):gParse(($('#gq')||{}).value||'');
- const upd=()=>{f.querySelectorAll('[data-k]').forEach(b=>{b.classList.toggle('pill',b.dataset.k==kind);b.setAttribute('aria-checked',b.dataset.k==kind)});
-  f.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('pill',+b.dataset.n==days));f.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('pill',+b.dataset.s==sd));
-  const c=chap();if(!c){$('#gp').textContent=kind=='cu'?'':'';$('#gok').disabled=true;return}
-  const V=c.reduce((x,k)=>x+P[k-1].length,0),n=Math.min(days,V);$('#gok').disabled=false;
-  $('#gp').innerHTML=`${c.length==1?'פרק אחד':c.length+' פרקים'} · ${V} פסוקים · <b>כ־${Math.ceil(V/n)} פסוקים ליום</b>`};
- const extra=()=>{$('#gx').innerHTML=kind=='bk'?`<div class="gch">${BNAME.map((t,i)=>`<button type="button" data-b="${i}" class="${i==bk?'pill':''}">${t}</button>`).join('')}</div>`:kind=='cu'?`<input id="gq" class="gin" placeholder="למשל: כ, צא, קכא–קל" aria-label="פרקים" value="${esc(st.get('gq',''))}">`:'';
+ const vs=c=>c.reduce((x,k)=>x+P[k-1].length,0);
+ const upd=()=>{f.querySelectorAll('[data-k]').forEach(b=>{b.classList.toggle('on',b.dataset.k==kind);b.setAttribute('aria-checked',b.dataset.k==kind)});
+  f.querySelectorAll('#gm button').forEach(b=>{b.classList.toggle('on',b.dataset.v==mode);b.setAttribute('aria-checked',b.dataset.v==mode)});
+  f.querySelectorAll('#gs button').forEach(b=>{b.classList.toggle('on',+b.dataset.v==sd);b.setAttribute('aria-checked',+b.dataset.v==sd)});
+  f.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n==days));
+  const c=chap();if(!c){$('#gp').innerHTML='';$('#gok').disabled=true;return}
+  const V=vs(c);$('#gok').disabled=false;
+  $('#gp').innerHTML=mode=='rep'?`${c.length==1?'פרק אחד':c.length+' פרקים'} בכל יום · <b>${days} ימים</b>`:`${c.length==1?'פרק אחד':c.length+' פרקים'} · <b>כ־${Math.ceil(V/Math.min(days,V))} פסוקים ליום</b>`};
+ const extra=()=>{$('#gx').innerHTML=kind=='bk'?`<div class="gseg gbk">${BNAME.map((t,i)=>`<button type="button" data-b="${i}" class="${i==bk?'on':''}">${t.replace('ספר ','')}</button>`).join('')}</div>`:kind=='cu'?`<input id="gq" class="gin" placeholder="למשל: כ, צא, קכא–קל" aria-label="פרקים" value="${esc(st.get('gq',''))}">`:'';
   const q=$('#gq');if(q){q.oninput=upd;setTimeout(()=>q.focus(),0)}f.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bk=+b.dataset.b;extra()});upd()};
- f.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;extra()});
- f.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{days=+b.dataset.n;$('#gn').value=days;upd()});
- f.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sd=+b.dataset.s;upd()});
+ const setDays=n=>{days=Math.max(1,Math.min(400,n||1));$('#gn').value=days;upd()};
+ f.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;if(!mTouched){mode=kind=='tikun'?'rep':'split';if(kind=='tikun'&&days==30)setDays(40)}extra()});
+ f.querySelectorAll('#gm button').forEach(b=>b.onclick=()=>{mode=b.dataset.v;mTouched=1;upd()});
+ f.querySelectorAll('#gs button').forEach(b=>b.onclick=()=>{sd=+b.dataset.v;upd()});
+ f.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>setDays(+b.dataset.n));
+ $('#gminus').onclick=()=>setDays(days-1);$('#gplus').onclick=()=>setDays(days+1);
  $('#gn').oninput=e=>{days=Math.max(1,Math.min(400,+e.target.value||1));upd()};
  f.onsubmit=e=>{e.preventDefault();const c=chap();if(!c)return;if(kind=='cu')st.set('gq',$('#gq').value);
   const t=kind=='book'?'ספר תהילים':kind=='tikun'?'התיקון הכללי':kind=='bk'?BNAME[bk]:(c.length==1?'פרק '+heb(c[0]):'פרקים '+$('#gq').value.trim());
-  const s=new Date();s.setDate(s.getDate()+sd);const g={id:Date.now().toString(36),t,ch:c,n:Math.min(days,c.reduce((x,k)=>x+P[k-1].length,0)),s:ymd(s),d:{},u:Date.now()};
+  const s=new Date();s.setDate(s.getDate()+sd);const g={id:Date.now().toString(36),t,ch:c,m:mode,n:mode=='rep'?days:Math.min(days,vs(c)),s:ymd(s),d:{},u:Date.now()};
   GOALS.push(g);gSave();location.hash='goal-'+g.id};
  extra()}
 function goalOne(g){const S=gState(g),end=dOf(g.s);end.setDate(end.getDate()+S.N-1);
  const fd=d=>d.toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'});
- M.innerHTML=`<h2>🎯 ${esc(g.t)}</h2><p class="sub">${S.N} ימים · עד ${esc(fd(end))}</p>
+ M.innerHTML=`<h2>🎯 ${esc(g.t)}</h2><p class="sub">${g.m=='rep'?'כל יום · ':''}${S.N} ימים · עד ${esc(fd(end))}</p>
  <div class="prog"><div><small>${S.fin?'מצב':'זמן'}</small><b>${gStatus(g,S)}</b></div><div><small>הושלמו</small><b>${S.done} מתוך ${S.N}</b><div class="bar"><i style="width:${(S.done/S.N*100).toFixed(1)}%"></i></div></div></div>
  ${S.fin?'':`<p class="hmore"><button class="pill" data-go="goald-${g.id}-${S.cur}">▶ לקריאת ${S.cur>Math.max(S.ti,0)?'החלק הבא':'היום'}</button></p>`}
- <div class="list glist">${S.pl.map((sg,i)=>{const d=dOf(g.s);d.setDate(d.getDate()+i);return `<button data-go="goald-${g.id}-${i}" class="${i==S.ti?'gtoday':''}">יום ${hebG(i+1)}${g.d[i]?' <b style="color:var(--green)">✓</b>':''}<span>${gLbl(sg)} · ${esc(fd(d))}</span></button>`}).join('')}</div>
+ <div class="list glist">${S.pl.map((sg,i)=>{const d=dOf(g.s);d.setDate(d.getDate()+i);return `<button data-go="goald-${g.id}-${i}" class="${i==S.ti?'gtoday':''}">יום ${hebG(i+1)}${g.d[i]?' <b style="color:var(--green)">✓</b>':''}<span>${g.m=='rep'?'':gLbl(sg)+' · '}${esc(fd(d))}</span></button>`}).join('')}</div>
  <p class="hmore"><button data-go="goal-new">＋ יעד חדש</button><button id="gdel">מחיקת היעד</button></p>`;
  $('#gdel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח? לחצו שוב למחיקה';return}g.x=1;g.u=Date.now();gSave();location.hash='goal'}}
 function goalDay(g,i){const S=gState(g);i=Math.min(S.N-1,Math.max(0,i));const sg=S.pl[i],on=!!g.d[i];
- const pg=`<button class="gdone${on?'':' pill'}" type="button" data-g="${g.id}" data-i="${i}">${on?'✓ הושלם · בטל סימון':'✓ סיימתי את החלק הזה'}</button>${i>0?`<button data-go="goald-${g.id}-${i-1}">→ יום ${hebG(i)}</button>`:''}${i<S.N-1?`<button data-go="goald-${g.id}-${i+1}">יום ${hebG(i+2)} ←</button>`:''}<button data-go="goal-${g.id}">כל הימים</button>`;
- reader(`🎯 ${esc(g.t)} · יום ${i+1} מתוך ${S.N}`,`${gLbl(sg)} · ${vcount(sg)} פסוקים · ${gStatus(g,S)}`,sg,pg)}
+ const pg=`<button class="gdone${on?' was':''}" type="button" data-g="${g.id}" data-i="${i}">${on?'✓ הושלם · ביטול':'✓ סיימתי את קריאת היום'}</button>${i>0?`<button data-go="goald-${g.id}-${i-1}">→ יום ${i}</button>`:''}${i<S.N-1?`<button class="gnx" data-go="goald-${g.id}-${i+1}">יום ${i+2} ←</button>`:''}<button class="gall" data-go="goal-${g.id}">כל הימים</button>`;GMODE=1;
+ reader(`🎯 ${esc(g.t)} · יום ${i+1} מתוך ${S.N}`,`${g.m=='rep'?'':gLbl(sg)+' · '}${vcount(sg)} פסוקים · ${gStatus(g,S)}`,sg,pg)}
 document.addEventListener('click',e=>{const b=e.target.closest('.gdone');if(!b)return;const g=gFind(b.dataset.g);if(!g)return;const i=+b.dataset.i;
  if(g.d[i])delete g.d[i];else{g.d[i]=ymd(new Date());const t=ymd(new Date());gPlan(g)[i].forEach(s=>{if(!s.f&&!DONE.ps[s.c])DONE.ps[s.c]=t});st.set('done',DONE);markDay()}
  g.u=Date.now();gSave();location.hash='goal-'+g.id});
