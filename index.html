@@ -287,6 +287,25 @@ main h2{position:relative;padding-bottom:16px}main h2::after{content:"";position
 .spl i{display:block;width:170px;height:12px;background:var(--orn) no-repeat center/contain}
 .spl span{display:block;font:600 17px/1.6 Heebo,sans-serif;color:#4f8a1c}
 @media(prefers-reduced-motion:no-preference){.spl .tx>*{animation:splIn .6s ease both}.spl i{animation-delay:.1s}.spl span{animation-delay:.18s}@keyframes splIn{from{opacity:0;transform:translateY(8px)}}}
+
+/* reading goal */
+.gch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gch button.pill{background:var(--soft);border-color:var(--green)!important;color:var(--green);font-weight:800}
+.gch button{border:1px solid var(--ga,var(--cardL));background:var(--card);border-radius:999px;padding:9px 16px;color:var(--ink);font-size:15.5px;min-height:42px}
+.gdays button{min-width:52px}
+.gnum{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--mute)}
+.gnum input,.gin{min-height:42px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;font-size:17px;color:var(--ink)}
+.gnum input{width:76px;text-align:center}
+.gin{width:100%;margin-top:10px}
+.gform .sh{margin-top:22px}
+.gprev{margin:22px 0 10px;font-size:16px;color:var(--mute)}.gprev b{color:var(--green)}
+.gcard em.gbar{display:block;align-self:stretch;height:5px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px}
+.gcard em.gbar i{display:block;height:100%;background:var(--green)}
+.gcard small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.glist button.gtoday{border-color:var(--green)!important;background:var(--soft)}
+.pager .gdone{flex-basis:100%}
+.hgrid .gcard{grid-column:1/-1}
+#gok:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -310,6 +329,7 @@ main h2{position:relative;padding-bottom:16px}main h2::after{content:"";position
   <button data-v="books">חמשת הספרים</button>
   <button data-v="name">שם ותאריך לידה</button>
   <button data-v="tikun">התיקון הכללי</button>
+  <button data-v="goal">🎯 יעד קריאה</button>
   <button data-v="segulot">פרקים לסגולה</button>
   <button data-v="group">חלוקה בקבוצה</button>
   </div>
@@ -490,7 +510,7 @@ function parView(idxs,date){
 }
 function parRoute(v){view2('parasha');const go=()=>{let m=v.match(/^parasha-(\d+)$/);if(m){const i=Math.min(53,+m[1]);const s=SCH().find(x=>x[0]>=ymd(now)&&x[1].includes(i));return parView(s?s[1]:[i],s?s[0]:null)}const c=curPar();parView(c[1],c[0])};
  if(PD)return go();M.innerHTML='<p class="sub">טוען…</p>';fetch('parasha.json').then(r=>r.json()).then(d=>{PD=d;go();renderToday()}).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הפרשות.</div>'})}
-let TOPEN=null;const TV=new Set(['all','month','week','books','name','tikun','segulot','group']);
+let TOPEN=null;const TV=new Set(['all','month','week','books','name','tikun','segulot','group','goal']);
 function navSync(){const ts=document.getElementById('tsub'),g=document.getElementById('tgrp');if(!ts||!g)return;const act=!!ts.querySelector('[aria-current="true"]');
  g.classList.toggle('act',act);const open=TOPEN==null?act:TOPEN;ts.classList.toggle('open',open);g.setAttribute('aria-expanded',String(open));navPlace()}
 function tgrpTap(){const ts=document.getElementById('tsub'),act=!!ts.querySelector('[aria-current="true"]');if(!act){TOPEN=null;location.hash='all';return}TOPEN=!ts.classList.contains('open');navSync()}
@@ -505,6 +525,7 @@ function viewIn(v){
  let m;
  if(v=='parasha'||/^parasha-\d+$/.test(v))return parRoute(v);
  if(v=='home')return homeView();
+ if(v.startsWith('goal'))return goalRoute(v);
  if(v=='favs')return favsView();
  if(v=='segulot')return sgView();
  if(v=='fq')return fqView();
@@ -952,18 +973,19 @@ function favsView(){view2('favs');
 /* ---------- sync between devices (Netlify) ---------- */
 const SYNC_OK=()=>!isClaudeHost()&&/^https?:/.test(location.protocol);
 let SYNC_APPLY=0,SYNC_T=null;const _set=st.set.bind(st);
-st.set=(k,v)=>{_set(k,v);if(SYNC_APPLY)return;if(['favs','favdel','hist','done','days','nusach'].includes(k)&&st.get('sync',''))schedSync()};
+st.set=(k,v)=>{_set(k,v);if(SYNC_APPLY)return;if(['favs','favdel','hist','done','days','nusach','goals'].includes(k)&&st.get('sync',''))schedSync()};
 function schedSync(){clearTimeout(SYNC_T);SYNC_T=setTimeout(()=>syncNow().catch(()=>{}),3000)}
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(10));return [...r].map(x=>A[x%A.length]).join('')}
 const fmtCode=c=>c.slice(0,5)+'-'+c.slice(5);
-function localPack(){return{v:1,favs:FAVS,favdel:st.get('favdel',{}),hist:HIST,done:DONE,days:DAYS_L,nusach:st.get('nusach',null)}}
+function localPack(){return{v:1,favs:FAVS,favdel:st.get('favdel',{}),hist:HIST,done:DONE,days:DAYS_L,nusach:st.get('nusach',null),goals:GOALS.map(({_p,_pk,...g})=>g)}}
 function mergePack(a,b){if(!b||!b.v)return a;const o={v:1};
  o.favdel=Object.assign({},b.favdel||{});for(const[k,v]of Object.entries(a.favdel||{}))o.favdel[k]=Math.max(v,o.favdel[k]||0);
  const fm=new Map();[...(a.favs||[]),...(b.favs||[])].forEach(x=>{const y=fm.get(x.h);if(!y||x.ts>y.ts)fm.set(x.h,x)});o.favs=[...fm.values()].filter(x=>!(o.favdel[x.h]>x.ts)).sort((x,y)=>y.ts-x.ts);
  const hm2=new Map();[...(a.hist||[]),...(b.hist||[])].forEach(x=>{const y=hm2.get(x.h);if(!y||x.ts>y.ts)hm2.set(x.h,x)});o.hist=[...hm2.values()].sort((x,y)=>y.ts-x.ts).slice(0,40);
  o.done={};for(const k of ['daf','ps','par'])o.done[k]=Object.assign({},(b.done||{})[k]||{},(a.done||{})[k]||{});
- o.days=[...new Set([...(a.days||[]),...(b.days||[])])].sort().slice(-800);o.nusach=a.nusach||b.nusach;return o}
-function applyPack(o){SYNC_APPLY=1;try{FAVS=o.favs;HIST=o.hist;DONE=o.done;DAYS_L.length=0;DAYS_L.push(...o.days);st.set('favs',FAVS);st.set('favdel',o.favdel);st.set('hist',HIST);st.set('done',DONE);st.set('days',DAYS_L);if(o.nusach)st.set('nusach',o.nusach)}finally{SYNC_APPLY=0}}
+ o.days=[...new Set([...(a.days||[]),...(b.days||[])])].sort().slice(-800);o.nusach=a.nusach||b.nusach;
+ const gm=new Map();[...(b.goals||[]),...(a.goals||[])].forEach(g=>{const y=gm.get(g.id);if(!y)gm.set(g.id,g);else{const n=g.u>=y.u?g:y,o2=n===g?y:g;gm.set(g.id,Object.assign({},n,{d:n.x?n.d:Object.assign({},o2.d||{},n.d||{})}))}});o.goals=[...gm.values()];return o}
+function applyPack(o){SYNC_APPLY=1;try{FAVS=o.favs;HIST=o.hist;DONE=o.done;DAYS_L.length=0;DAYS_L.push(...o.days);st.set('favs',FAVS);st.set('favdel',o.favdel);st.set('hist',HIST);st.set('done',DONE);st.set('days',DAYS_L);if(o.nusach)st.set('nusach',o.nusach);if(o.goals){GOALS=o.goals;gSave()}}finally{SYNC_APPLY=0}}
 async function syncNow(){const c=st.get('sync','');if(!c||!SYNC_OK())return;const u='/api/sync?code='+c;
  const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('get');const remote=await r.json();
  const m=mergePack(localPack(),remote);applyPack(m);const w=await fetch(u,{method:'PUT',body:JSON.stringify(m)});if(!w.ok)throw new Error('put');st.set('sync_at',Date.now());return m}
@@ -983,6 +1005,84 @@ if(st.get('sync','')&&SYNC_OK())setTimeout(()=>syncNow().then(()=>{const h=locat
 function favHome(){const f=FAVS.slice(0,6),h=HIST.filter(x=>!f.some(y=>y.h==x.h)).slice(0,4);if(!f.length&&!h.length)return'';
  return `${f.length?`<h3 class="sh">★ מועדפים</h3><p class="hmore">${f.map(x=>`<button data-go="${esc(x.h)}">${esc(x.t)}</button>`).join('')}</p>`:''}${h.length?`<h3 class="sh">קראתי לאחרונה</h3><p class="hmore">${h.map(x=>`<button data-go="${esc(x.h)}">${esc(x.t)}</button>`).join('')}<button data-go="favs">הכל ←</button></p>`:''}`}
 
+/* ---------- reading goal (יעד קריאה) ---------- */
+let GOALS=st.get('goals',[]);
+const gAct=()=>GOALS.filter(g=>!g.x);
+const gFind=id=>GOALS.find(g=>g.id==id&&!g.x);
+const dOf=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const dBetween=(a,b)=>Math.round((dOf(ymd(b))-dOf(ymd(a)))/864e5);
+function gParse(q){const out=[];for(const tok of q.replace(/\s*([–\-־])\s*/g,'$1').split(/[,،\s]+/).filter(Boolean)){const r=tok.split(/\s*[–\-־]\s*/);
+ const a=parseNum(r[0]),b=r[1]!=null?parseNum(r[1]):a;if(!a||!b)return null;for(let c=Math.min(a,b);c<=Math.max(a,b);c++)if(!out.includes(c))out.push(c)}return out.length?out:null}
+function gPlan(g){if(g._p&&g._pk==g.n+'|'+g.ch.join())return g._p;
+ const L=g.ch.map(c=>P[c-1].length),V=L.reduce((a,b)=>a+b,0),N=Math.max(1,Math.min(g.n,V)),per=V/N;
+ const ends=[];let s=0;L.forEach(l=>{s+=l;ends.push(s)});
+ const sub=[];let o=0;g.ch.forEach((c,i)=>{if(c==119)for(let k=8;k<L[i];k+=8)sub.push(o+k);o+=L[i]});
+ const near=(arr,t)=>arr.reduce((b,x)=>Math.abs(x-t)<Math.abs(b-t)?x:b,-1e9);
+ const cuts=[];let prev=0;
+ for(let i=1;i<N;i++){const t=Math.round(per*i);let e=near(ends,t);
+  if(!(Math.abs(e-t)<=per*.45&&e>prev&&e<V)){e=near(sub,t);if(!(Math.abs(e-t)<=per*.5&&e>prev&&e<V))e=Math.max(prev+1,t)}
+  cuts.push(e);prev=e}
+ cuts.push(V);const days=[];let a=0;
+ for(const b of cuts){const sg=[];let off=0;g.ch.forEach((c,i)=>{const lo=off,hi=off+L[i];off=hi;const x=Math.max(a,lo),y=Math.min(b,hi);if(y>x){const f=x-lo+1,t=y-lo;sg.push(f==1&&t==L[i]?{c}:{c,f,t})}});days.push(sg);a=b}
+ g._p=days;g._pk=g.n+'|'+g.ch.join();return days}
+function gLbl(sg){const full=s=>!s.f;const pt=(s,end)=>s.f?(end?(s.t<P[s.c-1].length?`${heb(s.c)}:${heb(s.t)}`:heb(s.c)):(s.f>1?`${heb(s.c)}:${heb(s.f)}`:heb(s.c))):heb(s.c);
+ if(sg.length==1){const s=sg[0];return full(s)?`פרק ${heb(s.c)}`:`פרק ${heb(s.c)}, פס׳ ${heb(s.f)}–${heb(s.t)}`}
+ const cont=sg.every((s,i)=>!i||s.c==sg[i-1].c+1);
+ return cont?`פרקים ${pt(sg[0],0)}–${pt(sg[sg.length-1],1)}`:'פרקים '+sg.map(s=>s.f?`${heb(s.c)} (${heb(s.f)}–${heb(s.t)})`:heb(s.c)).join(', ')}
+function gState(g){const pl=gPlan(g),N=pl.length,ti=dBetween(dOf(g.s),new Date());let cur=0;while(cur<N&&g.d[cur])cur++;
+ const done=Object.keys(g.d).filter(k=>+k<N).length;return{pl,N,ti,cur,done,left:Math.max(0,N-Math.max(ti,0)),fin:done>=N}}
+function gStatus(g,S){if(S.fin)return '✓ היעד הושלם';if(S.ti<0)return `מתחיל בעוד ${S.ti==-1?'יום':(-S.ti)+' ימים'}`;
+ if(S.ti>=S.N)return `תם הזמן · נשארו ${S.N-S.done} חלקים`;return S.left==1?'נשאר יום אחד':`נשארו ${S.left} ימים`}
+function gCard(g){const S=gState(g),i=Math.min(S.cur,S.N-1),todayOk=S.fin||S.cur>Math.max(S.ti,0);
+ return `<button class="hcard gcard${todayOk?' done':''}" data-go="${S.fin?'goal-'+g.id:'goald-'+g.id+'-'+i}"><small>🎯 ${esc(g.t)} · יום ${S.cur+1>S.N?S.N:S.cur+1} מתוך ${S.N}</small><b>${S.fin?'הושלם!':gLbl(S.pl[i])}</b><span>${gStatus(g,S)}${!S.fin&&S.ti>=0&&S.cur<S.ti&&S.ti<S.N?` · פיגור ${S.ti-S.cur==1?'יום':S.ti-S.cur+' ימים'}`:''}</span><em class="gbar"><i style="width:${(S.done/S.N*100).toFixed(1)}%"></i></em>${todayOk&&!S.fin?'<i>✓ החלק של היום</i>':''}</button>`}
+function gSave(){st.set('goals',GOALS.map(({_p,_pk,...g})=>g))}
+const GK={book:['כל ספר תהילים',()=>Array.from({length:150},(_,i)=>i+1)],tikun:['התיקון הכללי',()=>TK.slice()]};
+function goalRoute(v){view2('goal');let m;if(v=='goal-new')return goalNew();
+ if(m=v.match(/^goald-([a-z0-9]+)-(\d+)$/)){const g=gFind(m[1]);if(!g)return goalHome();return goalDay(g,+m[2])}
+ if(m=v.match(/^goal-([a-z0-9]+)$/)){const g=gFind(m[1]);if(!g)return goalHome();return goalOne(g)}
+ return goalHome()}
+function goalHome(){const a=gAct();if(!a.length)return goalNew();
+ M.innerHTML=`<h2>יעד קריאה</h2><div class="hgrid">${a.map(gCard).join('')}</div><p class="hmore">${a.map(g=>`<button data-go="goal-${g.id}">${esc(g.t)} · פירוט</button>`).join('')}<button data-go="goal-new" class="pill">＋ יעד חדש</button></p>`}
+function goalNew(){const a=gAct();let kind='book',bk=0,days=30;
+ M.innerHTML=`<h2>יעד קריאה חדש</h2><form id="gf" class="gform">
+ <h3 class="sh">מה לקרוא</h3><div class="gch" role="radiogroup">${[['book','כל ספר תהילים'],['tikun','התיקון הכללי'],['bk','אחד מחמשת הספרים'],['cu','פרקים לבחירה']].map(([k,t])=>`<button type="button" data-k="${k}" role="radio">${t}</button>`).join('')}</div>
+ <div id="gx"></div>
+ <h3 class="sh">בכמה ימים</h3><div class="gch gdays">${[3,7,10,30,40].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')}<label class="gnum"><input id="gn" type="number" inputmode="numeric" min="1" max="400" value="30" aria-label="מספר ימים"> ימים</label></div>
+ <h3 class="sh">מתחילים</h3><div class="gch gst"><button type="button" data-s="0">היום</button><button type="button" data-s="1">מחר</button></div>
+ <p class="gprev" id="gp"></p><p class="hmore"><button class="pill" id="gok">צור יעד</button>${a.length?'<button type="button" data-go="goal">ביטול</button>':''}</p></form>`;
+ let sd=0;const f=$('#gf');
+ const chap=()=>kind=='book'?GK.book[1]():kind=='tikun'?GK.tikun[1]():kind=='bk'?segs(BOOKS[bk]).map(s=>s.c):gParse(($('#gq')||{}).value||'');
+ const upd=()=>{f.querySelectorAll('[data-k]').forEach(b=>{b.classList.toggle('pill',b.dataset.k==kind);b.setAttribute('aria-checked',b.dataset.k==kind)});
+  f.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('pill',+b.dataset.n==days));f.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('pill',+b.dataset.s==sd));
+  const c=chap();if(!c){$('#gp').textContent=kind=='cu'?'':'';$('#gok').disabled=true;return}
+  const V=c.reduce((x,k)=>x+P[k-1].length,0),n=Math.min(days,V);$('#gok').disabled=false;
+  $('#gp').innerHTML=`${c.length==1?'פרק אחד':c.length+' פרקים'} · ${V} פסוקים · <b>כ־${Math.ceil(V/n)} פסוקים ליום</b>`};
+ const extra=()=>{$('#gx').innerHTML=kind=='bk'?`<div class="gch">${BNAME.map((t,i)=>`<button type="button" data-b="${i}" class="${i==bk?'pill':''}">${t}</button>`).join('')}</div>`:kind=='cu'?`<input id="gq" class="gin" placeholder="למשל: כ, צא, קכא–קל" aria-label="פרקים" value="${esc(st.get('gq',''))}">`:'';
+  const q=$('#gq');if(q){q.oninput=upd;setTimeout(()=>q.focus(),0)}f.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bk=+b.dataset.b;extra()});upd()};
+ f.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;extra()});
+ f.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{days=+b.dataset.n;$('#gn').value=days;upd()});
+ f.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sd=+b.dataset.s;upd()});
+ $('#gn').oninput=e=>{days=Math.max(1,Math.min(400,+e.target.value||1));upd()};
+ f.onsubmit=e=>{e.preventDefault();const c=chap();if(!c)return;if(kind=='cu')st.set('gq',$('#gq').value);
+  const t=kind=='book'?'ספר תהילים':kind=='tikun'?'התיקון הכללי':kind=='bk'?BNAME[bk]:(c.length==1?'פרק '+heb(c[0]):'פרקים '+$('#gq').value.trim());
+  const s=new Date();s.setDate(s.getDate()+sd);const g={id:Date.now().toString(36),t,ch:c,n:Math.min(days,c.reduce((x,k)=>x+P[k-1].length,0)),s:ymd(s),d:{},u:Date.now()};
+  GOALS.push(g);gSave();location.hash='goal-'+g.id};
+ extra()}
+function goalOne(g){const S=gState(g),end=dOf(g.s);end.setDate(end.getDate()+S.N-1);
+ const fd=d=>d.toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'});
+ M.innerHTML=`<h2>🎯 ${esc(g.t)}</h2><p class="sub">${S.N} ימים · עד ${esc(fd(end))}</p>
+ <div class="prog"><div><small>${S.fin?'מצב':'זמן'}</small><b>${gStatus(g,S)}</b></div><div><small>הושלמו</small><b>${S.done} מתוך ${S.N}</b><div class="bar"><i style="width:${(S.done/S.N*100).toFixed(1)}%"></i></div></div></div>
+ ${S.fin?'':`<p class="hmore"><button class="pill" data-go="goald-${g.id}-${S.cur}">▶ לקריאת ${S.cur>Math.max(S.ti,0)?'החלק הבא':'היום'}</button></p>`}
+ <div class="list glist">${S.pl.map((sg,i)=>{const d=dOf(g.s);d.setDate(d.getDate()+i);return `<button data-go="goald-${g.id}-${i}" class="${i==S.ti?'gtoday':''}">יום ${hebG(i+1)}${g.d[i]?' <b style="color:var(--green)">✓</b>':''}<span>${gLbl(sg)} · ${esc(fd(d))}</span></button>`}).join('')}</div>
+ <p class="hmore"><button data-go="goal-new">＋ יעד חדש</button><button id="gdel">מחיקת היעד</button></p>`;
+ $('#gdel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח? לחצו שוב למחיקה';return}g.x=1;g.u=Date.now();gSave();location.hash='goal'}}
+function goalDay(g,i){const S=gState(g);i=Math.min(S.N-1,Math.max(0,i));const sg=S.pl[i],on=!!g.d[i];
+ const pg=`<button class="gdone${on?'':' pill'}" type="button" data-g="${g.id}" data-i="${i}">${on?'✓ הושלם · בטל סימון':'✓ סיימתי את החלק הזה'}</button>${i>0?`<button data-go="goald-${g.id}-${i-1}">→ יום ${hebG(i)}</button>`:''}${i<S.N-1?`<button data-go="goald-${g.id}-${i+1}">יום ${hebG(i+2)} ←</button>`:''}<button data-go="goal-${g.id}">כל הימים</button>`;
+ reader(`🎯 ${esc(g.t)} · יום ${i+1} מתוך ${S.N}`,`${gLbl(sg)} · ${vcount(sg)} פסוקים · ${gStatus(g,S)}`,sg,pg)}
+document.addEventListener('click',e=>{const b=e.target.closest('.gdone');if(!b)return;const g=gFind(b.dataset.g);if(!g)return;const i=+b.dataset.i;
+ if(g.d[i])delete g.d[i];else{g.d[i]=ymd(new Date());const t=ymd(new Date());gPlan(g)[i].forEach(s=>{if(!s.f&&!DONE.ps[s.c])DONE.ps[s.c]=t});st.set('done',DONE);markDay()}
+ g.u=Date.now();gSave();location.hash='goal-'+g.id});
+
 function homeView(){view2('home');document.body.classList.add('onhome');
  const hr=new Date().getHours(),greet=hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<17?'צהריים טובים':hr<21?'ערב טוב':'לילה טוב';
  const ok=r=>segs(r).every(x=>DONE.ps[x.c]);
@@ -995,6 +1095,7 @@ function homeView(){view2('home');document.body.classList.add('onhome');
  ${prayCard()}
  <div class="hgrid">
  ${(()=>{const m=motzaei();return m?card('br-havd','מוצאי '+m+' · נוסח '+NUS[nusach()],'הבדלה','שבוע טוב',false):''})()}
+ ${gAct().map(gCard).join('')}
  ${card('d'+dm,'תהילים · יום '+hebG(dm)+' בחודש',rlabel(MONTH[dm-1])+(lastDay?' + '+rlabel(MONTH[29]):''),'החלוקה החודשית',mOk)}
  ${card('w'+wd,'תהילים · יום '+DAYS[wd]+' בשבוע',rlabel(WEEK[wd]),'החלוקה השבועית',wOk)}
  ${card('daf','הדף היומי',dafName(DT[0],DT[1]),'גמרא, רש״י ותובנות',dafOk)}
@@ -1003,7 +1104,7 @@ function homeView(){view2('home');document.body.classList.add('onhome');
  ${card('ask','שאל את האור','יש לך שאלה?','בהלכה, בתהילים, בגמרא או בפרשה',false)}
  </div>
  ${favHome()}
- <p class="hmore"><button data-go="all">כל 150 הפרקים</button><button data-go="tikun">התיקון הכללי</button><button data-go="zmanim">זמני היום</button><button data-go="marks">ההתקדמות שלי</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button><button onclick="shareApp()">📤 שתף את האפליקציה</button></p>`}
+ <p class="hmore"><button data-go="all">כל 150 הפרקים</button><button data-go="tikun">התיקון הכללי</button><button data-go="${gAct().length?'goal':'goal-new'}">🎯 יעד קריאה</button><button data-go="zmanim">זמני היום</button><button data-go="marks">ההתקדמות שלי</button><button data-go="install" class="noinst">📲 התקנה בטלפון</button><button onclick="shareApp()">📤 שתף את האפליקציה</button></p>`}
 
 const route=()=>{const h=location.hash.slice(1)||'home';if(P)view(h)};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h='#'+g.dataset.go;if(location.hash==h)route();else location.hash=h;return}
