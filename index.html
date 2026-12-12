@@ -826,13 +826,19 @@ const SQ={shach:['שחרית','0.0','1','2'],brs:['ברכות השחר','0.0.0',
  ay:['אשר יצר','0.0.0.2','1.0','0.1'],chatzot:['תיקון חצות','edot:1','edot:1','1'],chan:['הדלקת נרות חנוכה','2.5.0','33.0','25.0'],meein:['ברכה מעין שלוש','3.1.0.1','11.0','15'],
  challa:['הפרשת חלה','sefard:11.18','11.18','28.6'],trumot:['הפרשת תרומות ומעשרות','sefard:11.19','11.19','28.8'],shonot:['ברכות נוספות','sefard:11.15','11.15','28'],gomel:['ברכת הגומל','0.0.5.1.1','18.9','17.5'],
  levana:['ברכת הלבנה','0.2.10','5','7'],nerot:['הדלקת נרות שבת','sefard:13','13','9'],mila:['ברית מילה','sefard:8.2','8.2','28.2'],sheva:['שבע ברכות','sefard:8.1','8.1','28.1']};
+function ytDay(d){const h=hparts(d),il=LOC.il,m=h.m;if(/^Tish/.test(m))return [1,2,10,15,22].includes(h.d)||(!il&&[16,23].includes(h.d));if(m=='Nisan')return [15,21].includes(h.d)||(!il&&[16,22].includes(h.d));if(m=='Sivan')return h.d==6||(!il&&h.d==7);return false}
+const holyDay=d=>d.getDay()==6||ytDay(d);
+// Motzaei Shabbat / Yom Tov: from nightfall of a holy day (that isn't followed by another) until 4am. Returns 'שבת' / 'חג' / ''.
+function motzaei(){const d=new Date(),z=zmanim(d)||[],tz=z[10]&&z[10][1]||z[9]&&z[9][1];let e;
+ if(tz&&d>tz)e=d;else if(d.getHours()<4)e=new Date(d.getTime()-864e5);else return '';
+ if(!holyDay(e)||holyDay(new Date(e.getTime()+864e5)))return '';return e.getDay()==6?'שבת':'חג'}
 function isChanuka(){let d=new Date();const z=zmanim(d);if(z&&z[9][1]&&d>z[9][1])d=new Date(d.getTime()+864e5);for(let k=0;k<8;k++){const h=hparts(new Date(d.getTime()-k*864e5));if(h.m=='Kislev'&&h.d==25)return true}return false}
 const nusach=()=>st.get('nusach','sefard');
 const sqPath=k=>SQ[k][1+Object.keys(NUS).indexOf(nusach())].replace(':','~');
 function sidIdx(n){return SIDX[n]?Promise.resolve(SIDX[n]):fetch(`siddur/${n}/index.json`).then(r=>r.json()).then(d=>SIDX[n]=d)}
 function sidFile(n,i){const k=n+'/'+i;return SFILE[k]?Promise.resolve(SFILE[k]):fetch(`siddur/${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>SFILE[k]=d)}
 function sidNow(){const d=new Date(),z=zmanim(d)||[],noon=z[5]&&z[5][1],ss=z[9]&&z[9][1],dw=d.getDay(),aft=ss&&d>ss;
- if((dw==5&&aft))return ['kab','sarv'];if(dw==5&&isChanuka()&&z[9]&&d>new Date(z[9][1]-3e6))return ['chan','nerot'];if(dw==6&&!aft)return d<noon?['sshach']:['smin'];if(dw==6&&aft)return ['arvit','havd'];
+ if((dw==5&&aft))return ['kab','sarv'];if(dw==5&&isChanuka()&&z[9]&&d>new Date(z[9][1]-3e6))return ['chan','nerot'];if(dw==6&&!aft)return d<noon?['sshach']:['smin'];if(motzaei())return ['arvit','havd'];
  const ch=isChanuka()&&(aft||d>(z[8]&&z[8][1]))?['chan']:[];
  if(aft||d.getHours()<4)return [...ch,'arvit','ksm'];return noon&&d<noon?['brs','shach']:['mincha']}
 function sidRoute(v){view2('siddur');const n=nusach();M.innerHTML='<p class="sub">טוען את הסידור…</p>';
@@ -882,7 +888,7 @@ const brShown=n=>BRL.filter(it=>it[2+NK.indexOf(n)]!='-');
 function sidNode(n,path){const pa=path.split('.').map(Number);return sidFile(n,pa[0]).then(r=>{let x=r;for(const i of pa.slice(1))x=x&&x.c&&x.c[i];if(!x)throw 0;return x})}
 function brRoute(v){view2('brachot');const k=v.slice(3);if(v=='brachot'||!BRL.some(it=>it[0]==k))return brHome();brRead(k)}
 function brHome(){const n=nusach();
- M.innerHTML=`<h2>ברכות</h2>${nusPick(n)}${BR.map(([g,l])=>{const x=l.filter(it=>it[2+NK.indexOf(n)]!='-');return x.length?`<h3 class="sh">${g}</h3><div class="list brl">${x.map(it=>`<button data-go="br-${it[0]}">${it[1]}</button>`).join('')}</div>`:''}).join('')}
+ const mz=motzaei();M.innerHTML=`<h2>ברכות</h2>${nusPick(n)}${mz?`<div class="hgrid"><button class="hcard" data-go="br-havd"><small>מוצאי ${mz} · עכשיו</small><b>הבדלה</b><span>נוסח ${NUS[n]}</span></button></div>`:''}${BR.map(([g,l])=>{const x=l.filter(it=>it[2+NK.indexOf(n)]!='-');return x.length?`<h3 class="sh">${g}</h3><div class="list brl">${x.map(it=>`<button data-go="br-${it[0]}">${it[1]}</button>`).join('')}</div>`:''}).join('')}
  <p class="note">מקור הנוסח: ספריא (Sefaria).</p>`;bindNus()}
 function brRead(k){const n=nusach(),it=BRL.find(x=>x[0]==k),[rn,ps]=brPaths(it,n),L=brShown(n),i=L.findIndex(x=>x[0]==k);
  M.innerHTML='<p class="sub">טוען…</p>';
@@ -987,6 +993,7 @@ function homeView(){view2('home');document.body.classList.add('onhome');
  M.innerHTML=`<h2>${greet}</h2>${stv?`<p class="sub">רצף לימוד: <b>${stv==1?'יום אחד':stv+' ימים'}</b> 🔥</p>`:''}
  ${prayCard()}
  <div class="hgrid">
+ ${(()=>{const m=motzaei();return m?card('br-havd','מוצאי '+m+' · נוסח '+NUS[nusach()],'הבדלה','שבוע טוב',false):''})()}
  ${card('d'+dm,'תהילים · יום '+hebG(dm)+' בחודש',rlabel(MONTH[dm-1])+(lastDay?' + '+rlabel(MONTH[29]):''),'החלוקה החודשית',mOk)}
  ${card('w'+wd,'תהילים · יום '+DAYS[wd]+' בשבוע',rlabel(WEEK[wd]),'החלוקה השבועית',wOk)}
  ${card('daf','הדף היומי',dafName(DT[0],DT[1]),'גמרא, רש״י ותובנות',dafOk)}
