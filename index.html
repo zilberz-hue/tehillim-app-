@@ -360,6 +360,7 @@ main h2{position:relative;padding-bottom:16px}main h2::after{content:"";position
   <button data-v="brachot">ברכות</button>
   <button data-v="parasha">פרשת השבוע</button>
   <button data-v="daf">דף יומי</button>
+  <button data-v="tanya">תניא</button>
   <button data-v="zmanim">זמני היום</button>
   <button data-v="ask">שאל את האור</button>
   <span class="sep" aria-hidden="true"></span>
@@ -556,6 +557,7 @@ function viewIn(v){GMODE=0;
  if(v=='install')return installView();
  if(v=='siddur'||v.startsWith('siddur-'))return sidRoute(v);
  if(v=='brachot'||v.startsWith('br-'))return brRoute(v);
+ if(v=='tanya'||v.startsWith('tanya-'))return tyRoute(v);
  if(v=='zmanim')return zmView();
  if(v=='ask')return askView();
  if(v=='group')return groupView(null);
@@ -655,7 +657,7 @@ function zmanim(d){const {lat,lon}=LOC;const ne=sunAt(d,lat,lon,-0.833,1),sh=sun
 function zmView(){view2('zmanim');const z=zmanim(new Date());const nowT=new Date();
  M.innerHTML=`<h2>זמני היום</h2><p class="sub">${esc(hdate(now))} · ${esc(LOC.city)}</p>${locBar()}${z?`<div class="list">${z.filter(x=>x[1]).map(([n,t])=>`<div class="zrow${t<nowT?' past':''}"><span>${n}</span><b>${hm(t)}</b></div>`).join('')}</div>`:'<div class="empty">לא ניתן לחשב זמנים למיקום הזה.</div>'}<p class="note">זמנים משוערים. לפסק הלכה בדקו לוח מוסמך.</p>`;bindLoc()}
 /* ---------- progress tracker ---------- */
-let DONE=st.get('done',{daf:{},ps:{},par:{}});const DAYS_L=st.get('days',[]);
+let DONE=st.get('done',{daf:{},ps:{},par:{}});DONE.ty=DONE.ty||{};const DAYS_L=st.get('days',[]);
 function markDay(){const t=ymd(new Date());if(!DAYS_L.includes(t)){DAYS_L.push(t);st.set('days',DAYS_L.slice(-800))}}
 function streak(){let s=0;const d=new Date();if(!DAYS_L.includes(ymd(d)))d.setDate(d.getDate()-1);while(DAYS_L.includes(ymd(d))){s++;d.setDate(d.getDate()-1)}return s}
 function doneBtn(kind,key,label){const on=!!DONE[kind][key];return `<button class="dn${on?' pill':''}" data-dk="${kind}" data-dkey="${key}" type="button">${on?'✓ '+label:'סמן ש'+label}</button>`}
@@ -663,7 +665,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('.dnall');if(!a)r
 document.addEventListener('click',e=>{const b=e.target.closest('.dn');if(!b)return;const k=b.dataset.dk,key=b.dataset.dkey;if(DONE[k][key])delete DONE[k][key];else{DONE[k][key]=ymd(new Date());markDay()}st.set('done',DONE);const on=!!DONE[k][key];b.classList.toggle('pill',on);b.textContent=on?b.textContent.replace(/^סמן ש/,'✓ '):b.textContent.replace(/^✓ /,'סמן ש')});
 function progressHtml(){const nd=Object.keys(DONE.daf).length,np=Object.keys(DONE.ps).length,npar=Object.keys(DONE.par).length;
  const bar=(n,t)=>`<div class="bar"><i style="width:${Math.min(100,n/t*100).toFixed(1)}%"></i></div>`;
- return `<div class="prog"><div><small>רצף לימוד</small><b>${streak()==1?'יום אחד':streak()+' ימים'}</b></div><div><small>פרקי תהילים שקראתי</small><b>${np} מתוך 150</b>${bar(np,150)}</div><div><small>דפי גמרא שלמדתי</small><b>${nd} מתוך 2,711</b>${bar(nd,2711)}</div><div><small>פרשות שלמדתי</small><b>${npar} מתוך 54</b>${bar(npar,54)}</div></div>`}
+ return `<div class="prog"><div><small>רצף לימוד</small><b>${streak()==1?'יום אחד':streak()+' ימים'}</b></div><div><small>פרקי תהילים שקראתי</small><b>${np} מתוך 150</b>${bar(np,150)}</div><div><small>דפי גמרא שלמדתי</small><b>${nd} מתוך 2,711</b>${bar(nd,2711)}</div><div><small>פרשות שלמדתי</small><b>${npar} מתוך 54</b>${bar(npar,54)}</div><div><small>ימי תניא יומי</small><b>${Object.keys(DONE.ty||{}).length}</b></div></div>`}
 /* ---------- read aloud ---------- */
 let TTS=null,speaking=false;if(window.claude)claude.use('tts').then(t=>{TTS=t}).catch(()=>{});
 function chunks(s){const out=[];let cur='';for(const part of s.split(/(?<=[׃.:])\s+/)){if((cur+' '+part).length>1500){if(cur)out.push(cur);cur=part}else cur=cur?cur+' '+part:part}if(cur)out.push(cur);return out}
@@ -943,6 +945,45 @@ function brRead(k){const n=nusach(),it=BRL.find(x=>x[0]==k),[rn,ps]=brPaths(it,n
   <div class="pager">${rn!=n?`<p class="note">אינה מופיעה בנוסח ${NUS[n]} במאגר, ולכן מוצגת בנוסח ${NUS[rn]}.</p>`:''}${pv?`<button data-go="br-${pv[0]}">→ ${pv[1]}</button>`:'<span></span>'}${nx?`<button data-go="br-${nx[0]}">${nx[1]} ←</button>`:'<span></span>'}</div>`;
   st.set('sidlast',[rn,ps[0],it[1]])}).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הברכה. בדקו את החיבור ורעננו.</div>'})}
 
+/* ---------- tanya tab ---------- */
+// TYM: [part,key,title,paragraphs] in book order; text in tanya/<part>.json (array of units, each array of paragraphs)
+const TYM=[["la","tp","שער הספר",5],["la","ap","הסכמות",25],["la","cf","הקדמת המלקט",15],["la","1","פרק א׳",18],["la","2","פרק ב׳",14],["la","3","פרק ג׳",15],["la","4","פרק ד׳",14],["la","5","פרק ה׳",13],["la","6","פרק ו׳",12],["la","7","פרק ז׳",16],["la","8","פרק ח׳",11],["la","9","פרק ט׳",8],["la","10","פרק י׳",8],["la","11","פרק י״א",8],["la","12","פרק י״ב",13],["la","13","פרק י״ג",14],["la","14","פרק י״ד",8],["la","15","פרק ט״ו",12],["la","16","פרק ט״ז",11],["la","17","פרק י״ז",8],["la","18","פרק י״ח",14],["la","19","פרק י״ט",14],["la","20","פרק כ׳",8],["la","21","פרק כ״א",9],["la","22","פרק כ״ב",8],["la","23","פרק כ״ג",14],["la","24","פרק כ״ד",18],["la","25","פרק כ״ה",15],["la","26","פרק כ״ו",9],["la","27","פרק כ״ז",14],["la","28","פרק כ״ח",9],["la","29","פרק כ״ט",26],["la","30","פרק ל׳",18],["la","31","פרק ל״א",18],["la","32","פרק ל״ב",7],["la","33","פרק ל״ג",12],["la","34","פרק ל״ד",9],["la","35","פרק ל״ה",13],["la","36","פרק ל״ו",11],["la","37","פרק ל״ז",29],["la","38","פרק ל״ח",15],["la","39","פרק ל״ט",22],["la","40","פרק מ׳",15],["la","41","פרק מ״א",28],["la","42","פרק מ״ב",20],["la","43","פרק מ״ג",11],["la","44","פרק מ״ד",18],["la","45","פרק מ״ה",4],["la","46","פרק מ״ו",14],["la","47","פרק מ״ז",4],["la","48","פרק מ״ח",13],["la","49","פרק מ״ט",15],["la","50","פרק נ׳",7],["la","51","פרק נ״א",9],["la","52","פרק נ״ב",16],["la","53","פרק נ״ג",8],["sy","ck","חינוך קטן",12],["sy","1","פרק א׳",9],["sy","2","פרק ב׳",7],["sy","3","פרק ג׳",5],["sy","4","פרק ד׳",8],["sy","5","פרק ה׳",3],["sy","6","פרק ו׳",8],["sy","7","פרק ז׳",26],["sy","8","פרק ח׳",6],["sy","9","פרק ט׳",7],["sy","10","פרק י׳",6],["sy","11","פרק י״א",8],["sy","12","פרק י״ב",8],["it","1","פרק א׳",12],["it","2","פרק ב׳",7],["it","3","פרק ג׳",13],["it","4","פרק ד׳",19],["it","5","פרק ה׳",9],["it","6","פרק ו׳",11],["it","7","פרק ז׳",16],["it","8","פרק ח׳",5],["it","9","פרק ט׳",11],["it","10","פרק י׳",7],["it","11","פרק י״א",13],["it","12","פרק י״ב",5],["ik","1","אגרת א׳",12],["ik","2","אגרת ב׳",5],["ik","3","אגרת ג׳",11],["ik","4","אגרת ד׳",15],["ik","5","אגרת ה׳",24],["ik","6","אגרת ו׳",14],["ik","7","אגרת ז׳",15],["ik","8","אגרת ח׳",11],["ik","9","אגרת ט׳",3],["ik","10","אגרת י׳",15],["ik","11","אגרת י״א",9],["ik","12","אגרת י״ב",19],["ik","13","אגרת י״ג",14],["ik","14","אגרת י״ד",11],["ik","15","אגרת ט״ו",34],["ik","16","אגרת ט״ז",10],["ik","17","אגרת י״ז",11],["ik","18","אגרת י״ח",11],["ik","19","אגרת י״ט",23],["ik","20","אגרת כ׳",37],["ik","21","אגרת כ״א",8],["ik","22","אגרת כ״ב",22],["ik","23","אגרת כ״ג",14],["ik","24","אגרת כ״ד",9],["ik","25","אגרת כ״ה",40],["ik","26","אגרת כ״ו",36],["ik","27","אגרת כ״ז",19],["ik","28","אגרת כ״ח",9],["ik","29","אגרת כ״ט",27],["ik","30","אגרת ל׳",5],["ik","31","אגרת ל״א",9],["ik","32","אגרת ל״ב",10],["ka","1","סימן א׳",6],["ka","2","סימן ב׳",6],["ka","3","סימן ג׳",7],["ka","4","סימן ד׳",58],["ka","5","סימן ה׳",10],["ka","6","סימן ו׳",15],["ka","7","סימן ז׳",6],["ka","8","סימן ח׳",8],["ka","9","סימן ט׳",12]];
+const TYP={la:['ליקוטי אמרים','חלק ראשון'],sy:['שער היחוד והאמונה','חלק שני'],it:['אגרת התשובה','חלק שלישי'],ik:['אגרת הקודש','חלק רביעי'],ka:['קונטרס אחרון','חלק חמישי']};
+const TYS=[];{let g=0;for(const u of TYM){TYS.push(g);g+=u[3]}TYS.push(g)}
+const TYT={};let TYY=null;
+function tyAt(g){let i=0;while(i<TYM.length-1&&TYS[i+1]<=g)i++;return [i,g-TYS[i]]}
+function tyLbl(g){const [i,p]=tyAt(g),u=TYM[i];return TYP[u[0]][0]+' · '+u[2]}
+function tyLoad(p){return TYT[p]?Promise.resolve(TYT[p]):fetch(`tanya/${p}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>TYT[p]=d)}
+function tyYomi(){return TYY?Promise.resolve(TYY):fetch('tanya/yomi.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>TYY=d)}
+// Hayom Yom schedule: cycle starts 19 Kislev; leap table if the cycle's starting year has Adar II. Portion = from today's start to tomorrow's start.
+function tyStart(d){const h=hparts(new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())));const cy=(/^(Tishri|Heshvan)$/.test(h.m)||(h.m=='Kislev'&&h.d<19))?h.y-1:h.y;const t=TYY[hLeap(cy)?'leap':'regular'];
+ const m=h.m=='Adar'&&!t.Adar?'Adar II':h.m;return t[m][h.d-1]}
+function tyDay(d){const s=tyStart(d),n=tyStart(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1));return [s,n>s?n:TYS[TYS.length-1]]}
+function tyRange(a,b){const parts=[...new Set(TYM.slice(tyAt(a)[0],tyAt(b-1)[0]+1).map(u=>u[0]))];
+ return Promise.all(parts.map(tyLoad)).then(()=>{let h='',cur=-1,lastPart='';for(let g=a;g<b;g++){const [i,p]=tyAt(g),u=TYM[i];
+  if(i!=cur){if(cur>=0)h+='</section>';cur=i;h+=`<section><h3 class="sth">${u[0]!=lastPart?TYP[u[0]][0]+' · ':''}${u[2]}${p?' <small>(המשך)</small>':''}</h3>`;lastPart=u[0]}
+  const ix=TYM.filter(x=>x[0]==u[0]).indexOf(u);h+=`<p class="sp">${TYT[u[0]][ix][p]}</p>`}return h+'</section>'})}
+// after sunset the Hebrew day (and its portion) is already tomorrow's, like the header date
+function tyToday(){const d=new Date();let a=false;try{const ss=sunAt(d,LOC.lat,LOC.lon,-0.833,0);a=!!ss&&d>ss}catch(e){}return new Date(d.getFullYear(),d.getMonth(),d.getDate()+(a?1:0))}
+function tyDate(k){const m=/^(\d{4})(\d\d)(\d\d)$/.exec(k||'');return m?new Date(+m[1],+m[2]-1,+m[3]):tyToday()}
+const ymd8=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+function tyRoute(v){view2('tanya');let m;M.innerHTML='<p class="sub">טוען…</p>';
+ tyYomi().then(()=>{if(v=='tanya')return tyHome();if(v=='tanya-yomi')return tyDayView(tyToday());if(m=v.match(/^tanya-d(\d{8})$/))return tyDayView(tyDate(m[1]));
+  if(m=v.match(/^tanya-([a-z]{2})-([a-z0-9]+)$/)){const i=TYM.findIndex(u=>u[0]==m[1]&&u[1]==m[2]);if(i>=0)return tyUnit(i)}tyHome()}).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את התניא. בדקו את החיבור ורעננו.</div>'})}
+function tyHome(){const d=tyToday(),[a]=tyDay(d),done=!!DONE.ty[ymd(d)];
+ M.innerHTML=`<h2>תניא</h2><p class="sub">ספר של בינונים · לרבנו שניאור זלמן מליאדי, בעל התניא</p>
+ <div class="hgrid"><button class="hcard${done?' done':''}" data-go="tanya-yomi"><small>תניא יומי · ${esc(hdate(d))}</small><b>${TYM[tyAt(a)[0]][2]}</b><span>${TYP[TYM[tyAt(a)[0]][0]][0]}</span>${done?'<i>✓ הושלם</i>':''}</button>
+ ${(()=>{const l=st.get('tylast',null);return l!=null&&TYM[l]?`<button class="hcard" data-go="tanya-${TYM[l][0]}-${TYM[l][1]}"><small>המשך לימוד</small><b>${TYM[l][2]}</b><span>${TYP[TYM[l][0]][0]}</span></button>`:''})()}</div>
+ ${Object.entries(TYP).map(([p,[n,c]])=>{const us=TYM.map((u,i)=>[u,i]).filter(([u])=>u[0]==p);const nm=us.filter(([u])=>/^\d+$/.test(u[1])),sp=us.filter(([u])=>!/^\d+$/.test(u[1]));
+  return `<h3 class="sh">${n} <small style="color:var(--mute);font-weight:400">${c}</small></h3>${sp.length?`<div class="list brl">${sp.map(([u])=>`<button data-go="tanya-${p}-${u[1]}">${u[2]}</button>`).join('')}</div>`:''}<div class="grid">${nm.map(([u])=>`<button data-go="tanya-${p}-${u[1]}">${heb(+u[1])}</button>`).join('')}</div>`}).join('')}
+ <p class="note">התניא היומי לפי החלוקה של ״היום יום״: מסיימים את כל הספר בכל שנה, מי״ט כסלו עד י״ח כסלו. מקור הנוסח: ספריא (Sefaria), מהדורת קה״ת.</p>`}
+function tyDayView(d){const [a,b]=tyDay(d),k=ymd(d),today=k==ymd(tyToday()),pv=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1),nx=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+ tyRange(a,b).then(h=>{M.innerHTML=`<p class="crumb"><a href="#tanya">תניא</a></p><h2>תניא יומי</h2><p class="sub">${today?'היום, ':''}${esc(hdate(d))} · ${tyLbl(a)}</p><div class="txt sid">${h}</div><div class="chkrow">${doneBtn('ty',k,'למדתי את התניא היומי')}</div>
+  <div class="pager"><button data-go="tanya-d${ymd8(pv)}">→ אתמול</button>${today?'<span></span>':'<button data-go="tanya-yomi">להיום</button>'}<button data-go="tanya-d${ymd8(nx)}">מחר ←</button></div>`}).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הטקסט. בדקו את החיבור ורעננו.</div>'})}
+function tyUnit(i){const u=TYM[i],pv=TYM[i-1],nx=TYM[i+1];st.set('tylast',i);
+ tyRange(TYS[i],TYS[i+1]).then(h=>{M.innerHTML=`<p class="crumb"><a href="#tanya">תניא · ${TYP[u[0]][0]}</a></p><h2>${TYP[u[0]][0]} · ${u[2]}</h2><div class="txt sid">${h.replace(/<h3 class="sth">[^]*?<\/h3>/,'')}</div>
+  <div class="pager">${pv?`<button data-go="tanya-${pv[0]}-${pv[1]}">→ ${pv[0]!=u[0]?TYP[pv[0]][0]+' · ':''}${pv[2]}</button>`:'<span></span>'}${nx?`<button data-go="tanya-${nx[0]}-${nx[1]}">${nx[0]!=u[0]?TYP[nx[0]][0]+' · ':''}${nx[2]} ←</button>`:'<span></span>'}</div>`}).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הטקסט. בדקו את החיבור ורעננו.</div>'})}
+
 function installView(){view2('');const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),inClaude=/claude|anthropic|usercontent/.test(location.hostname),site='https://oryomi.netlify.app/';
  let h=`<h2>התקנת האפליקציה בטלפון</h2>`;
  if(STANDALONE||document.body.classList.contains('installed'))h+=`<div class="ins"><h4>✓ האפליקציה כבר מותקנת</h4><p style="margin:0">אפשר לפתוח אותה מהסמל במסך הבית.</p></div>`;
@@ -1004,10 +1045,10 @@ function mergePack(a,b){if(!b||!b.v)return a;const o={v:1};
  o.favdel=Object.assign({},b.favdel||{});for(const[k,v]of Object.entries(a.favdel||{}))o.favdel[k]=Math.max(v,o.favdel[k]||0);
  const fm=new Map();[...(a.favs||[]),...(b.favs||[])].forEach(x=>{const y=fm.get(x.h);if(!y||x.ts>y.ts)fm.set(x.h,x)});o.favs=[...fm.values()].filter(x=>!(o.favdel[x.h]>x.ts)).sort((x,y)=>y.ts-x.ts);
  const hm2=new Map();[...(a.hist||[]),...(b.hist||[])].forEach(x=>{const y=hm2.get(x.h);if(!y||x.ts>y.ts)hm2.set(x.h,x)});o.hist=[...hm2.values()].sort((x,y)=>y.ts-x.ts).slice(0,40);
- o.done={};for(const k of ['daf','ps','par'])o.done[k]=Object.assign({},(b.done||{})[k]||{},(a.done||{})[k]||{});
+ o.done={};for(const k of ['daf','ps','par','ty'])o.done[k]=Object.assign({},(b.done||{})[k]||{},(a.done||{})[k]||{});
  o.days=[...new Set([...(a.days||[]),...(b.days||[])])].sort().slice(-800);o.nusach=a.nusach||b.nusach;
  const gm=new Map();[...(b.goals||[]),...(a.goals||[])].forEach(g=>{const y=gm.get(g.id);if(!y)gm.set(g.id,g);else{const n=g.u>=y.u?g:y,o2=n===g?y:g;gm.set(g.id,Object.assign({},n,{d:n.x?n.d:Object.assign({},o2.d||{},n.d||{})}))}});o.goals=[...gm.values()];return o}
-function applyPack(o){SYNC_APPLY=1;try{FAVS=o.favs;HIST=o.hist;DONE=o.done;DAYS_L.length=0;DAYS_L.push(...o.days);st.set('favs',FAVS);st.set('favdel',o.favdel);st.set('hist',HIST);st.set('done',DONE);st.set('days',DAYS_L);if(o.nusach)st.set('nusach',o.nusach);if(o.goals){GOALS=o.goals;gSave()}}finally{SYNC_APPLY=0}}
+function applyPack(o){SYNC_APPLY=1;try{FAVS=o.favs;HIST=o.hist;DONE=o.done;DONE.ty=DONE.ty||{};DAYS_L.length=0;DAYS_L.push(...o.days);st.set('favs',FAVS);st.set('favdel',o.favdel);st.set('hist',HIST);st.set('done',DONE);st.set('days',DAYS_L);if(o.nusach)st.set('nusach',o.nusach);if(o.goals){GOALS=o.goals;gSave()}}finally{SYNC_APPLY=0}}
 async function syncNow(){const c=st.get('sync','');if(!c||!SYNC_OK())return;const u='/api/sync?code='+c;
  const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('get');const remote=await r.json();
  const m=mergePack(localPack(),remote);applyPack(m);const w=await fetch(u,{method:'PUT',body:JSON.stringify(m)});if(!w.ok)throw new Error('put');st.set('sync_at',Date.now());return m}
@@ -1132,6 +1173,7 @@ function homeView(){view2('home');document.body.classList.add('onhome');
  ${card('d'+dm,'תהילים · יום '+hebG(dm)+' בחודש',rlabel(MONTH[dm-1])+(lastDay?' + '+rlabel(MONTH[29]):''),'החלוקה החודשית',mOk)}
  ${card('w'+wd,'תהילים · יום '+DAYS[wd]+' בשבוע',rlabel(WEEK[wd]),'החלוקה השבועית',wOk)}
  ${card('daf','הדף היומי',dafName(DT[0],DT[1]),'גמרא, רש״י ותובנות',dafOk)}
+ ${(()=>{try{const td=tyToday(),r=tyDay(td);return card('tanya-yomi','תניא יומי',TYM[tyAt(r[0])[0]][2],TYP[TYM[tyAt(r[0])[0]][0]][0],!!DONE.ty[ymd(td)])}catch(e){return ''}})()}
  ${par}
  ${last?card('p'+last,'המשך קריאה','פרק '+heb(last),'מהמקום שעצרתם',false):''}
  ${card('ask','שאל את האור','יש לך שאלה?','בהלכה, בתהילים, בגמרא או בפרשה',false)}
@@ -1148,6 +1190,7 @@ $('#hs').onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(!q)ret
  PQ=q;if(location.hash=='#find')route();else location.hash='#find';$('#hq').blur();setTimeout(()=>$('#m').scrollIntoView(),50)};
 renderToday();
 fetch('parasha.json').then(r=>r.json()).then(d=>{PD=d;renderToday();if(document.body.classList.contains('onhome'))homeView()}).catch(()=>{});
+tyYomi().then(()=>{if(P&&document.body.classList.contains('onhome'))homeView()}).catch(()=>{});
 fetch('psalms.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{P=d;route();M.insertAdjacentHTML('afterend','')}).catch(()=>{M.innerHTML='<div class="empty">לא ניתן היה לטעון את הטקסט. רעננו את הדף.</div>'});
 document.body.insertAdjacentHTML('beforeend','<p class="note" style="max-width:760px;margin:0 auto;padding:0 16px 30px">נוסח: כתב יד לנינגרד (WLC) דרך Open Scriptures, עם הקרי במקום הכתיב. הגמרא ורש״י על הדף היומי, וכן הפירושים (מצודת דוד, מצודת ציון, רש״י, מלבי״ם) מתוך מאגר jbs-text של הטכניון. התאריך העברי מחושב לפי התאריך הלועזי של המכשיר.</p>');
 }
